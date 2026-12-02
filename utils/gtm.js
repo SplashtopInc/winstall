@@ -13,6 +13,7 @@ export const GTM_EVENT = {
   packInstall: "ws_pack_install",
   share: "ws_share",
   adClick: "ws_ad_click",
+  like: "ws_like",
 };
 
 export const GTM_FIELD = {
@@ -30,6 +31,8 @@ export const GTM_FIELD = {
   adId: "ad_id",
   adPlacement: "ad_placement",
   adProduct: "ad_product",
+  likeAction: "like_action",
+  likeType: "like_type",
   pagePath: "page_path",
   pageLocation: "page_location",
   pageTitle: "page_title",
@@ -71,6 +74,14 @@ export const GTM_VALUE = {
     appDetail: "app-detail",
     packList: "pack-list",
   },
+  likeAction: {
+    like: "like",
+    unlike: "unlike",
+  },
+  likeType: {
+    app: "app",
+    pack: "pack",
+  },
 };
 
 const INSTALL_ACTIONS = new Set(Object.values(GTM_VALUE.installAction));
@@ -88,6 +99,8 @@ const SHARE_TYPES = new Set(Object.values(GTM_VALUE.shareType));
 const SHARE_CHANNELS = new Set(Object.values(GTM_VALUE.shareChannel));
 const AD_PLACEMENTS = new Set(Object.values(GTM_VALUE.adPlacement));
 const COMMAND_TYPES = new Set(Object.values(GTM_VALUE.commandType));
+const LIKE_ACTIONS = new Set(Object.values(GTM_VALUE.likeAction));
+const LIKE_TYPES = new Set(Object.values(GTM_VALUE.likeType));
 
 function hasAnalyticsConsent() {
   return window.Osano?.cm?.analytics === true;
@@ -252,4 +265,26 @@ export function trackAdClick({ adId, adPlacement, adProduct } = {}) {
     [GTM_FIELD.adPlacement]: adPlacement,
     [GTM_FIELD.adProduct]: adProduct ? String(adProduct) : String(adId),
   });
+}
+
+/**
+ * Push after the server confirms a like state change. Never carries counts.
+ * @param {{
+ *   likeAction: "like" | "unlike",
+ *   likeType: "app" | "pack",
+ *   targetId: string,
+ * }} input
+ */
+export function trackLike({ likeAction, likeType, targetId } = {}) {
+  if (!targetId || !LIKE_ACTIONS.has(likeAction) || !LIKE_TYPES.has(likeType)) return;
+  const params = {
+    [GTM_FIELD.likeAction]: likeAction,
+    [GTM_FIELD.likeType]: likeType,
+  };
+  if (likeType === GTM_VALUE.likeType.app) {
+    params[GTM_FIELD.appId] = String(targetId);
+  } else {
+    params[GTM_FIELD.packId] = String(targetId);
+  }
+  pushGtmEvent(GTM_EVENT.like, params);
 }

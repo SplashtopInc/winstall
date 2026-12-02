@@ -9,6 +9,7 @@ import {
   setResourceLike,
 } from "../utils/engagementApi";
 import { isStatsDisplayEnabled } from "../utils/statsDisplay";
+import { GTM_VALUE, trackLike } from "../utils/gtm";
 
 function emptyStats() {
   return { views: 0, downloads: 0, likeCount: 0, liked: false };
@@ -104,6 +105,13 @@ export default function useResourceEngagement({
     if (like) {
       likeSurfaceReady.current = true;
       setStats((prev) => applyLikeResult(prev, like));
+      if (like.liked === true) {
+        trackLike({
+          likeAction: GTM_VALUE.likeAction.like,
+          likeType: targetType,
+          targetId,
+        });
+      }
     }
   }, [targetId, pending, targetType, loadLike]);
 
@@ -117,6 +125,13 @@ export default function useResourceEngagement({
     if (like) {
       likeSurfaceReady.current = true;
       setStats((prev) => applyLikeResult(prev, like));
+      if (like.liked === false) {
+        trackLike({
+          likeAction: GTM_VALUE.likeAction.unlike,
+          likeType: targetType,
+          targetId,
+        });
+      }
     }
   }, [targetId, pending, targetType]);
 
