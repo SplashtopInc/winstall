@@ -80,6 +80,9 @@ export default function Footer({ className = "" }) {
           </a> */}
         </li>
         <li>
+          <a href="/terms">Terms of Use</a>
+        </li>
+        <li>
           <Link href="/eli5">Help</Link>
         </li>
         <li>

@@ -1,0 +1,31 @@
+// Small additions on top of the global `article` styles used by /privacy.
+.terms {
+  h3 {
+    display: block;
+    font-size: 22px;
+    margin: 36px 0 0;
+  }
+
+  ul {
+    margin: 10px 0 10px 30px;
+    font-size: 20px;
+    font-weight: 400;
+
+    li + li {
+      margin-top: 6px;
+    }
+  }
+}
+
+.licenseBlock {
+  background-color: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0 10px;
+  font-family: monospace;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--textColor);
+}
