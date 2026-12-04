@@ -25,8 +25,8 @@
 ## 5. 上线前运维（由项目成员手动执行）
 
 - [ ] 5.1 与 Jenkins 脚本维护者确认 `url_upload` / `url_callback` 被原样使用
-- [ ] 5.2 为应用 S3 凭证增加 `uploads/*` 的 `s3:PutObject`、`s3:GetObject`、`s3:DeleteObject` 权限
-- [ ] 5.3 为 `uploads/` 前缀配置短期生命周期规则
+- [ ] 5.2 确认应用 S3 凭证对 bucket 内对象的权限包含 `s3:DeleteObject`（`s3:GetObject` / `s3:PutObject` 现已具备）
+- [ ] 5.3 （可选）为 `uploads/` 前缀单独配置短期生命周期规则；现有 30 天规则若覆盖整个 bucket 则已兜底
 - [ ] 5.4 删除 `installers/` 下全部现有对象
 
 ## Workflow follow-up

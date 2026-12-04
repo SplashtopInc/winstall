@@ -92,11 +92,14 @@ GET /api/installer/status   → 值非 '0' → 签发 GET URL，200
   - *Mitigation*: 上线前与 Jenkins 脚本维护者确认（见 Open Questions）；失败表现为构建任务报错，不会产生错误的缓存对象。
 - **[回调延迟增加]** 回调内同步执行 `CopyObject`，响应时间增加数百毫秒。
   - *Mitigation*: 安装包体积远小于 `CopyObject` 单次 5GB 上限；构建器回调通常不敏感于该延迟。
-- **[S3 权限不足]** 应用凭证缺少 `uploads/*` 的读/删权限时回调返回 500，任务被清除。
-  - *Mitigation*: 上线前按 `proposal.md` Impact 调整 IAM 策略。
+- **[S3 权限不足]** 当前凭证对整个 bucket 有读写权限，复制所需的 `GetObject` / `PutObject` 已具备；若缺少 `DeleteObject`，暂存对象删除失败只记录错误，不影响任务完成。
+  - *Mitigation*: 上线前确认凭证包含 `s3:DeleteObject`，否则由生命周期规则清理暂存对象。
 - **[暂存对象残留]** 构建失败或删除失败会遗留 `uploads/` 下的对象。
   - *Mitigation*: 配置 `uploads/` 短期生命周期规则。
 
 ## Open Questions
 
-1. Jenkins 脚本是否原样使用 `url_upload`（HTTP PUT，带 `Content-Type: application/octet-stream`）和 `url_callback`（HTTP GET，保留完整查询串）？需要 Jenkins 脚本维护者确认。
+1. Jenkins 脚本是否原样使用两个 URL？需要 Jenkins 脚本维护者确认：
+   - `url_upload`：变更后仅路径由 `installers/<hash>.exe` 变为 `uploads/<uuid>.exe`，查询串结构不变。要求脚本把整串作为不透明字符串发起 HTTP PUT（请求体为 exe），不从中解析 bucket / key。签名只覆盖 `host` 头（`X-Amz-SignedHeaders=host`），`Content-Type` 不影响签名。
+   - `url_callback`：变更后由 `?taskId=<hash>` 变为 `?taskId=<hash>&token=<token>`。要求脚本对整串发起 HTTP GET 并保留完整查询串，不自行拼接回调地址；若以未加引号的方式插入 shell 命令，`&` 会截断命令（`url_upload` 已含 `&`，若两者用法一致则不受影响）。
+   - 若无法确认，备选方案：回调 URL 只携带单个参数 `?token=<token>`，服务端以 token 反查任务，避免 URL 中出现 `&`；代价是回调接口参数形式变化更大。

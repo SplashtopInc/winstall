@@ -37,9 +37,9 @@ Jenkins 是运行在私有网络中的可信服务器。本变更的目标是：
   - `/api/installer/callback` 新增必需查询参数 `token`；缺失或错误返回 403。构建器只需原样调用收到的 `url_callback` / `callback_url`，无需改动（待确认，见 `design.md` Open Questions）。
   - `/api/installer`、`/api/installer/status` 的请求与响应不变。
 - S3：
-  - 新增 `uploads/` 前缀用于暂存。
-  - 应用使用的 S3 凭证需要：`uploads/*` 的 `s3:PutObject`（签发上传 URL）、`s3:GetObject`（复制源）、`s3:DeleteObject`（删除暂存）；`installers/*` 现有的 `s3:PutObject` / `s3:GetObject` 保持。
-  - 建议为 `uploads/` 配置短期（如 1 天）生命周期规则，清理构建失败遗留的暂存对象。
+  - 在现有 bucket 内新增 `uploads/` 前缀用于暂存（不是新 bucket，前缀在首次上传时自动出现）。
+  - 应用使用的 S3 凭证需要对 bucket 内对象具备 `s3:GetObject`、`s3:PutObject`、`s3:DeleteObject`。当前凭证对整个 bucket 有读写权限，只需确认包含 `s3:DeleteObject`；缺少时功能不受影响，仅暂存对象不能即时删除，由生命周期规则清理。
+  - 生命周期规则配置在 bucket 上：现有 30 天规则若覆盖整个 bucket，也会清理 `uploads/`；可选为 `uploads/` 单独配置更短（如 1 天）的规则。
 - 运维（由项目成员手动执行，不属于代码任务）：上线前删除 `installers/` 下全部现有对象，确保不残留旧流程上传的 exe；不调整 `WINSTALL_BUILDER_RC_UPDATE_ID`。
 - 依赖：零新增依赖（`@aws-sdk/client-s3` 已提供 `CopyObjectCommand` / `DeleteObjectCommand`）。
 - 前置依赖：`redact-installer-presigned-url-logs` 先落地。
