@@ -1,6 +1,13 @@
 // S3 client utilities for generating pre-signed URLs
 
-const { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
+const {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  CopyObjectCommand,
+  DeleteObjectCommand,
+} = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
 let s3Client = null;
@@ -27,10 +34,10 @@ function initS3Client() {
       },
     };
 
-    // Support MinIO and S3-compatible services
+    // Support S3-compatible services via a custom endpoint
     if (endpoint) {
       clientConfig.endpoint = endpoint;
-      clientConfig.forcePathStyle = true; // Required for MinIO
+      clientConfig.forcePathStyle = true; // Most S3-compatible services expect path-style addressing
       console.log(`[S3] Using custom endpoint: ${endpoint}`);
     }
 
@@ -46,12 +53,13 @@ function isS3Configured() {
   return s3Client !== null && s3Bucket !== null;
 }
 
-async function generatePutPresignedUrl(taskId, expiresIn = 900) {
+// Uploads go to a per-build staging key; only the server writes the shared installers/ key
+async function generatePutPresignedUrl(uploadId, expiresIn = 900) {
   if (!s3Client || !s3Bucket) {
     return null;
   }
 
-  const key = `installers/${taskId}.exe`;
+  const key = `uploads/${uploadId}.exe`;
 
   const command = new PutObjectCommand({
     Bucket: s3Bucket,
@@ -80,6 +88,33 @@ async function generateGetPresignedUrl(taskId, filename = 'installer.exe', expir
   return url;
 }
 
+// Copy a staged upload to the shared cache key with server credentials, then drop the staging object
+async function promoteUpload(uploadId, taskId) {
+  if (!s3Client || !s3Bucket) {
+    return false;
+  }
+
+  const sourceKey = `uploads/${uploadId}.exe`;
+
+  await s3Client.send(new CopyObjectCommand({
+    Bucket: s3Bucket,
+    Key: `installers/${taskId}.exe`,
+    CopySource: `${s3Bucket}/${sourceKey}`,
+  }));
+
+  try {
+    await s3Client.send(new DeleteObjectCommand({
+      Bucket: s3Bucket,
+      Key: sourceKey,
+    }));
+  } catch (err) {
+    // Lifecycle rules clean up leftovers; a failed delete must not fail the build
+    console.error(`[S3] Failed to delete staged upload ${sourceKey}:`, err);
+  }
+
+  return true;
+}
+
 async function checkS3FileExists(taskId) {
   if (!s3Client || !s3Bucket) {
     return false;
@@ -106,5 +141,6 @@ module.exports = {
   isS3Configured,
   generatePutPresignedUrl,
   generateGetPresignedUrl,
+  promoteUpload,
   checkS3FileExists,
 };

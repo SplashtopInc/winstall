@@ -59,7 +59,9 @@ test('callback and status routes handle 64-character hash taskId correctly', asy
   });
 
   const s3ClientModule = require('../utils/s3Client');
-  s3ClientModule.initS3Client();
+  const mockS3Client = s3ClientModule.initS3Client();
+  // Callback promotes the staged upload; mock S3 at the client boundary
+  mockS3Client.send = async () => ({});
 
   const { initRedisClient, getClient } = require('../utils/redisClient');
   await initRedisClient();
@@ -70,6 +72,11 @@ test('callback and status routes handle 64-character hash taskId correctly', asy
 
   // 1. Initially mark as '0' (in progress)
   await redis.setEx(cacheKey, 3600, '0');
+  await redis.setEx(
+    `installer:upload:${hashTaskId}`,
+    3600,
+    JSON.stringify({ uploadId: 'lifecycle-upload', callbackToken: 'lifecycle-token' }),
+  );
 
   const statusHandler = loadNextApiRoute(require.resolve('../pages/api/installer/status.js'));
   const callbackHandler = loadNextApiRoute(require.resolve('../pages/api/installer/callback.js'));
@@ -88,7 +95,7 @@ test('callback and status routes handle 64-character hash taskId correctly', asy
   // 3. Callback called -> updates status
   const callbackReq = {
     method: 'GET',
-    query: { taskId: hashTaskId },
+    query: { taskId: hashTaskId, token: 'lifecycle-token' },
   };
   const callbackRes = createMockRes();
   await callbackHandler(callbackReq, callbackRes);

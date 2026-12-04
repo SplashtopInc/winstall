@@ -57,7 +57,12 @@ export default async function handler(req, res) {
 		if (!downloadUrl) {
 			return res.status(500).json({ error: 'S3 not configured, cannot generate download URL' });
 		}
-		console.log('[Installer] S3 GetPresignUrl:', JSON.stringify(downloadUrl));
+		// Presigned URLs are bearer credentials; only log them in development
+		if (process.env.NODE_ENV === 'development') {
+			console.log('[Installer] S3 GetPresignUrl:', JSON.stringify(downloadUrl));
+		} else {
+			console.log('[Installer] S3 GetPresignUrl generated for TaskId:', taskId);
+		}
 
 		return res.status(200).json({
 			downloadUrl,
