@@ -23,7 +23,7 @@
 - 确立服务端日志分级原则（`server-logging`），作为后续新增业务的规划依据。
 - 非开发环境（包括 `NODE_ENV` 未设置）的任何日志输出中都不出现预签名 PUT/GET URL、其签名查询参数或 Jenkins 响应体。
 - 非开发环境保留足以判断问题性质的证据：`taskId`（可推出对象键 `installers/<taskId>.exe`）、webhook 的 HTTP 状态码、`correlationId`。
-- 开发环境保持现有完整日志，方便本地联调（MinIO 等）。
+- 开发环境保持现有完整日志，方便本地联调。
 - 改动最小、零依赖、不改变任何 API 契约。
 
 **Non-Goals:**
