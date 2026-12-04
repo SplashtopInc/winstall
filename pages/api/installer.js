@@ -1,4 +1,4 @@
-const { randomUUID } = require('node:crypto');
+const { randomUUID, randomBytes } = require('node:crypto');
 const { initRedisClient, getClient } = require('../../utils/redisClient');
 const { initS3Client, generatePutPresignedUrl, generateGetPresignedUrl, checkS3FileExists } = require('../../utils/s3Client');
 const { computeInstallerHash } = require('../../utils/installerHash');
@@ -86,18 +86,23 @@ export default async function handler(req, res) {
 		if (!siteOrigin) {
 			return res.status(500).json({ error: 'Public origin not configured' });
 		}
+		// Per-build staging key and one-time callback token; only the callback holder can complete the task
+		const uploadId = randomUUID();
+		const callbackToken = randomBytes(32).toString('base64url');
+		await redisClient.setEx(`installer:upload:${taskId}`, 3600, JSON.stringify({ uploadId, callbackToken }));
 		const callbackUrlObj = new URL('/api/installer/callback', siteOrigin);
 		callbackUrlObj.searchParams.set('taskId', taskId);
+		callbackUrlObj.searchParams.set('token', callbackToken);
 		const callbackUrl = callbackUrlObj.toString();
-		const uploadUrl = await generatePutPresignedUrl(taskId, 900);
+		const uploadUrl = await generatePutPresignedUrl(uploadId, 900);
 		if (uploadUrl) {
-			// Presigned URLs are bearer credentials; only log them in development
+			// Presigned and callback URLs are bearer credentials; only log them in development
 			if (process.env.NODE_ENV === 'development') {
 				console.log('[Installer] S3 PutPresignUrl:', uploadUrl);
+				console.log('[Installer] CallbackUrl:', callbackUrl);
 			} else {
 				console.log('[Installer] S3 PutPresignUrl generated for TaskId:', taskId);
 			}
-			console.log('[Installer] CallbackUrl:', callbackUrl);
 		}
 		if (process.env.NODE_ENV === 'development') {
 			console.log('[Installer] Config:', JSON.stringify(config, null, 2));
