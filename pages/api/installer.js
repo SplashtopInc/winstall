@@ -91,7 +91,12 @@ export default async function handler(req, res) {
 		const callbackUrl = callbackUrlObj.toString();
 		const uploadUrl = await generatePutPresignedUrl(taskId, 900);
 		if (uploadUrl) {
-			console.log('[Installer] S3 PutPresignUrl:', uploadUrl);
+			// Presigned URLs are bearer credentials; only log them in development
+			if (process.env.NODE_ENV === 'development') {
+				console.log('[Installer] S3 PutPresignUrl:', uploadUrl);
+			} else {
+				console.log('[Installer] S3 PutPresignUrl generated for TaskId:', taskId);
+			}
 			console.log('[Installer] CallbackUrl:', callbackUrl);
 		}
 		if (process.env.NODE_ENV === 'development') {
@@ -139,10 +144,15 @@ export default async function handler(req, res) {
 			});
 
 			if (!webhookResponse.ok) {
-				const responseText = await webhookResponse.text();
-				throw new Error(
-					`Webhook request failed (${webhookResponse.status}): ${responseText.slice(0, 500)}`,
-				);
+				// The response body may echo request secrets; keep it out of non-development logs
+				let detail = '';
+				if (process.env.NODE_ENV === 'development') {
+					detail = `: ${(await webhookResponse.text()).slice(0, 500)}`;
+				} else {
+					// Release the unread body so the connection is not held until GC
+					await webhookResponse.body?.cancel();
+				}
+				throw new Error(`Webhook request failed (${webhookResponse.status})${detail}`);
 			}
 		} else {
 			const payload = {
