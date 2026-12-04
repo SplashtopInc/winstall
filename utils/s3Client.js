@@ -34,10 +34,10 @@ function initS3Client() {
       },
     };
 
-    // Support MinIO and S3-compatible services
+    // Support S3-compatible services via a custom endpoint
     if (endpoint) {
       clientConfig.endpoint = endpoint;
-      clientConfig.forcePathStyle = true; // Required for MinIO
+      clientConfig.forcePathStyle = true; // Most S3-compatible services expect path-style addressing
       console.log(`[S3] Using custom endpoint: ${endpoint}`);
     }
 
