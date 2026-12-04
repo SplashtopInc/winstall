@@ -8,8 +8,8 @@
 
 ## 2. 验证与回归测试
 
-- [ ] 2.1 新增 `test/installerPresignLogRedaction.test.js`：在 `NODE_ENV=production` 下断言 `installer.js`（缓存未命中）与 `status.js`（完成分支）的 `console.log` 输出不含 `X-Amz-Signature` 与返回的 `downloadUrl`、包含 `taskId`；在 `NODE_ENV=development` 下断言仍输出完整 URL
-- [ ] 2.2 执行 `npm test`，确认全部测试通过、现有客户端行为与 API 响应无变化
+- [ ] 2.1 执行 `npm test`，确认现有测试全部通过（现有测试覆盖安装包路由的 HTTP 状态码与响应体契约；本次不改变接口，不新增单元测试，单元测试中不对日志输出做断言）
+- [ ] 2.2 人工核验日志（由评审人执行）：分别在 `NODE_ENV=production` 与 `NODE_ENV=development` 下触发一次缓存未命中构建与一次完成状态查询，确认生产环境日志不含预签名 URL 及签名参数，开发环境日志保持原样
 
 ## Workflow follow-up
 

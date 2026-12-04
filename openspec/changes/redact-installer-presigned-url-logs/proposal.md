@@ -16,7 +16,7 @@
 - 修改 `pages/api/installer.js`：仅当 `NODE_ENV === 'development'` 时记录完整的预签名 PUT URL；其他环境改为记录 `taskId`（不含 URL 及任何签名参数）。`CallbackUrl` 日志保持不变（不含凭证）。
 - 修改 `pages/api/installer/status.js`：仅当 `NODE_ENV === 'development'` 时记录完整的预签名 GET URL；其他环境改为记录 `taskId`。
 - 复核 `utils/s3Client.js`：确认其中没有其他记录预签名 URL 的日志（现状已确认没有，无需改动）。
-- 新增单元测试：在 `NODE_ENV=production` 下调用两个路由，断言任何 `console.log` 输出中都不出现预签名 URL 或 `X-Amz-Signature`；在 `NODE_ENV=development` 下仍保留完整 URL 日志。
+- 测试：不新增单元测试（单元测试只覆盖接口契约，不对日志输出断言）；执行 `npm test` 回归，日志脱敏效果由人工核验。
 - 不改变任何 API 响应：客户端仍然拿到同样的 `downloadUrl`，构建器仍然拿到同样的 `url_upload` / `upload_url`。
 
 ## Capabilities
@@ -30,7 +30,7 @@
 ## Impact
 
 - 受影响代码：`pages/api/installer.js`、`pages/api/installer/status.js`
-- 新增测试：`test/installerPresignLogRedaction.test.js`
+- 测试：无新增；日志人工核验。
 - API 响应：无变化。
 - 日志：生产/预发等非开发环境的日志中不再出现预签名 URL，改为 `taskId`；开发环境日志不变。依赖完整 URL 日志排查问题的运维流程需改为按 `taskId` 检索（S3 对象键为 `installers/<taskId>.exe`）。
 - 依赖：零新增依赖。

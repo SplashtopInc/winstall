@@ -60,11 +60,12 @@
 ### 决策 3: `utils/s3Client.js` 不做改动
 - **原因**: 已逐行确认该模块的三处日志（未配置提示、自定义 endpoint、初始化完成）均不包含预签名 URL；URL 生成函数不写日志。
 
-### 决策 4: 用单元测试固化行为
-- **方案**: 新增 `test/installerPresignLogRedaction.test.js`，沿用现有 `test/installerSanitizeError.test.js` / `test/installerCacheRoute.test.js` 的加载方式（`next/babel` 转译 + mock Redis / S3 client），捕获 `console.log`：
-  - `NODE_ENV=production`：`installer.js` 缓存未命中与 `status.js` 完成分支的日志中不包含 `X-Amz-Signature`，也不包含返回给客户端的 `downloadUrl`；包含 `taskId`。
-  - `NODE_ENV=development`：仍输出完整 URL。
-- **原因**: 防止后续修改把凭证日志加回去而测试无感知。
+### 决策 4: 不新增单元测试，日志由人工核验
+- **方案**: 单元测试只覆盖接口契约（HTTP 状态码、响应体），不对日志输出做断言。本次改动不改变任何接口，因此不新增测试，仅执行 `npm test` 回归；日志脱敏效果由评审人在 `production` / `development` 两种环境下人工核验。
+- **原因**: 日志文案属于实现细节，对其断言需要 mock S3 / Redis 内部状态并捕获 `console`，属于白盒过度测试，违反项目测试规范。
+- **替代方案**:
+  - 新增捕获 `console.log` 的日志断言测试：被拒绝，理由同上。
+  - 拦截 `fetch` 断言发给构建器的上传 URL 未变：被拒绝，属于白盒交互测试；该契约由代码评审保证（本次不改动相关代码）。
 
 ## Risks / Trade-offs
 
