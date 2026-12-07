@@ -1,4 +1,5 @@
 export const SHELF_SLUGS = Object.freeze([
+  "ai",
   "browser",
   "development",
   "documents",
@@ -12,11 +13,11 @@ export const SHELF_SLUGS = Object.freeze([
   "photo",
   "game",
   "screenshots",
-  "runtimes",
 ]);
 
 export const CATEGORY_LABELS = Object.freeze({
   all: "All",
+  ai: "AI Tools",
   browser: "Browsers",
   development: "Developer Tools",
   documents: "Office",
@@ -30,7 +31,6 @@ export const CATEGORY_LABELS = Object.freeze({
   photo: "Photos",
   game: "Games",
   screenshots: "Screenshots",
-  runtimes: "Runtimes",
 });
 
 export const ALL_CATEGORY_PATH = "/category";

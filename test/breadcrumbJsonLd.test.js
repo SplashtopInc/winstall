@@ -104,6 +104,25 @@ test("multiple shelves keep only the first in shelf order", async () => {
   });
 });
 
+test("an ai app with another shelf uses AI Tools as the shelf level", async () => {
+  await withOrigin("https://winstall.app", async () => {
+    const { buildAppBreadcrumbJsonLd } = await loadBuilder();
+    const data = buildAppBreadcrumbJsonLd({
+      _id: "Example.AiEditor",
+      name: "AI Editor",
+      categories: ["development", "ai"],
+    });
+
+    assert.deepEqual(names(data), [
+      "winstall",
+      "Apps",
+      "AI Tools",
+      "AI Editor",
+    ]);
+    assert.equal(items(data)[2], "https://winstall.app/category/ai");
+  });
+});
+
 test("an app with no known shelf returns null", async () => {
   await withOrigin("https://winstall.app", async () => {
     const { buildAppBreadcrumbJsonLd } = await loadBuilder();
