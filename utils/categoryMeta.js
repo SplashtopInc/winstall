@@ -24,6 +24,7 @@ export const CATEGORY_SLUGS = Object.freeze(["all", ...SHELF_SLUGS]);
 
 export const CATEGORY_ICONS = Object.freeze({
   all: FiGrid,
+  ai: FiCpu,
   browser: FiGlobe,
   development: FiCode,
   documents: FiFileText,
@@ -37,7 +38,6 @@ export const CATEGORY_ICONS = Object.freeze({
   photo: FiImage,
   game: FiTarget,
   screenshots: FiCrop,
-  runtimes: FiCpu,
 });
 
 export const TOP_CATEGORY_SLUGS = Object.freeze([

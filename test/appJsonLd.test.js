@@ -147,11 +147,18 @@ test("buildAppJsonLd maps the first mappable shelf and skips unmapped shelves", 
     assert.equal(mapped.applicationCategory, "DeveloperApplication");
 
     const unmapped = buildAppJsonLd({
-      _id: "Example.Runtime",
-      name: "Runtime",
-      categories: ["runtimes"],
+      _id: "Example.Ai",
+      name: "Ai",
+      categories: ["ai"],
     });
     assert.equal(Object.hasOwn(unmapped, "applicationCategory"), false);
+
+    const aiWithDev = buildAppJsonLd({
+      _id: "Example.AiEditor",
+      name: "AI Editor",
+      categories: ["ai", "development"],
+    });
+    assert.equal(aiWithDev.applicationCategory, "DeveloperApplication");
   });
 });
 

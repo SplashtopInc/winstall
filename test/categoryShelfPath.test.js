@@ -12,6 +12,7 @@ test("shelf paths and titles use the existing labels", async () => {
   );
 
   assert.equal(SHELF_SLUGS.length, 14);
+  assert.equal(SHELF_SLUGS[0], "ai");
   assert.deepEqual(CATEGORY_SLUGS, ["all", ...SHELF_SLUGS]);
   assert.equal(categoryPagePath("all"), "/category");
   assert.equal(categoryPagePath("nope"), "/category");
@@ -30,6 +31,7 @@ test("shelf paths and titles use the existing labels", async () => {
     );
   }
 
+  assert.equal(categoryDocumentTitle("ai"), "AI Tools - winstall");
   assert.equal(categoryDocumentTitle("browser"), "Browsers - winstall");
   assert.equal(
     categoryDocumentTitle("development"),
@@ -60,8 +62,8 @@ test("detail shelf links keep shelf order and known labels", async () => {
   } = await import("../utils/categoryShelfPath.js");
 
   assert.deepEqual(
-    detailShelfSlugs(["runtimes", "development", "development", "others", "all"]),
-    ["development", "runtimes"]
+    detailShelfSlugs(["development", "ai", "development", "others", "all"]),
+    ["ai", "development"]
   );
   assert.deepEqual(detailShelfSlugs(undefined), []);
   assert.deepEqual(detailShelfSlugs([]), []);
