@@ -57,6 +57,12 @@
   letter-spacing: -0.02em;
 }
 
+.toneAi {
+  --categoryFill: #fbdcf1;
+  --categoryBadge: #f6c2e6;
+  --categoryInk: #7a2a62;
+}
+
 .toneBrowser {
   --categoryFill: #efdeff;
   --categoryBadge: #e3c4ff;
@@ -81,10 +87,10 @@
   --categoryInk: #3c3a88;
 }
 
-.toneUtilities {
-  --categoryFill: #d8eeec;
-  --categoryBadge: #c1eeea;
-  --categoryInk: #1a5860;
+:global(.dark) .toneAi {
+  --categoryFill: #3f1c34;
+  --categoryBadge: #652953;
+  --categoryInk: #e0aed1;
 }
 
 :global(.dark) .toneBrowser {
@@ -109,12 +115,6 @@
   --categoryFill: #1c353f;
   --categoryBadge: #295365;
   --categoryInk: #aed1e0;
-}
-
-:global(.dark) .toneUtilities {
-  --categoryFill: #243836;
-  --categoryBadge: #2f605b;
-  --categoryInk: #bbd3d1;
 }
 
 @media (max-width: 1100px) {

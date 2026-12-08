@@ -23,7 +23,6 @@ SHELF_SLUGS / CATEGORY_LABELS / CATEGORY_ICONS
 
 **Non-Goals:**
 
-- 首页 Top Categories 的 AI 展示（待定，另起变更）。`TOP_CATEGORY_SLUGS` 不动。
 - Express 页的静态分类数据。
 - 为 `runtimes` 做别名或专门验证。
 
@@ -57,13 +56,20 @@ SHELF_SLUGS / CATEGORY_LABELS / CATEGORY_ICONS
 
 **理由：** 与 `Developer Tools` 对仗，比 `AI` 更适合做标题，覆盖面比 `AI Assistants` 更广（包括本地模型运行器、AI 编辑器）。
 
+### D5：首页 AI 卡片放第一张，替换 Utilities
+
+**选择：** `TOP_CATEGORY_SLUGS` 改为 `ai`、`browser`、`development`、`documents`、`communication`。`components/topCategories.js` 新增 `toneAi`，删掉不再使用的 `toneUtilities`。AI 卡片用洋红色调，排在 Browsers 的紫色之前，延续五张卡片从洋红到青蓝的色相渐变；明暗两套色值与其它卡片保持同样的亮度层级。
+
+**理由：** 首页五张卡片仍然正好是 `all` 之后的前五个标签，延续既有约定，从首页点进去后对应标签在收起行可见。保持五张卡片，网格列数不用改。
+
+**备选：** 做成第六张卡片。否决：网格是五列，需要改列数，并且打破“首页卡片等于前五个标签”的约定。
+
 ## Risks / Trade-offs
 
 - **[Risk] 前端先于后端上线，AI 货架为空。** → 空分类展示空网格（既有规格），不报错。上线顺序按 Migration Plan 执行。
 - **[Risk] 后端先移除 `runtimes` 数据，前端 Runtimes 货架为空。** → 同上，影响为空网格；尽快发前端即可。
 - **[Risk] 后端存的分类值不是 `ai`（例如 `AI`、`artificial_intelligence`）。** → 在 `utils/fetchCategoryApps.js` 的 `CATEGORY_API_LABEL_BY_SLUG` 中加映射，公开 slug 仍为 `ai`。实现前先抽检 `GET /apps/categories/ai`。
 - **[Trade-off] 多货架应用的面包屑从 `Developer Tools` 变为 `AI Tools`。** → 见 D1，接受。
-- **[Trade-off] 首页五张卡片不再是 `all` 之后的前五个分类。** `ai` 插到第一位后，`utilities` 退到第 6 个标签。窄视口下从首页点 Utilities，目标标签可能落在收起行之外；按既有规格，分类页会保持展开，行为正确，只是不如原先整齐。首页 AI 展示方案确定时一并处理。
 
 ## Migration Plan
 
