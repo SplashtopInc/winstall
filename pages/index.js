@@ -3,6 +3,7 @@ import styles from "../styles/home.module.scss";
 import MetaTags from "../components/MetaTags";
 import HomeCarousel from "../components/homeCarousel";
 import TopCategories from "../components/topCategories";
+import HomeAiSection from "../components/homeAiSection";
 import TrendingApps from "../components/trendingApps";
 import TrendingPacks from "../components/trendingPacks";
 
@@ -12,15 +13,32 @@ import {
   fetchAppTrending,
   fetchPackTrending,
 } from "../utils/trendingApi";
+import { fetchCategoryApps } from "../utils/fetchCategoryApps";
+import { AI_SECTION_LIMIT } from "../utils/homeAiSection";
 import Error from "../components/Error";
 import { useState, useEffect } from "react";
 import { getRevalidateTime } from "../utils/revalidateCache";
 import { useAppsTotal } from "../ctx/appsTotalContext";
 
+// AI shelf for the homepage section; a failed read hides the section only.
+async function fetchAiShelf() {
+  try {
+    const result = await fetchCategoryApps({
+      slug: "ai",
+      offset: 0,
+      limit: AI_SECTION_LIMIT,
+    });
+    return result.error ? [] : result.items;
+  } catch {
+    return [];
+  }
+}
+
 function Home({
   appsTotal,
   trendingApps = [],
   trendingPacks = [],
+  aiApps = [],
   error,
   buildTime,
 }) {
@@ -29,6 +47,7 @@ function Home({
     appsTotal: appsTotal || 0,
     trendingApps,
     trendingPacks,
+    aiApps,
   });
   const [isLoading, setIsLoading] = useState(Boolean(buildTime) && !error);
   const [clientError, setClientError] = useState(null);
@@ -42,8 +61,9 @@ function Home({
       fetchWinstallAPI("/apps"),
       fetchAppTrending(),
       fetchPackTrending(),
+      fetchAiShelf(),
     ])
-      .then(([appsResult, appTrendingResult, packTrendingResult]) => {
+      .then(([appsResult, appTrendingResult, packTrendingResult, aiApps]) => {
         const response = appsResult.response;
         const total = typeof response?.total === "number" ? response.total : 0;
 
@@ -51,6 +71,7 @@ function Home({
           appsTotal: total,
           trendingApps: appTrendingResult.items,
           trendingPacks: packTrendingResult.items,
+          aiApps,
         });
         setIsLoading(false);
       })
@@ -94,6 +115,8 @@ function Home({
 
       <TopCategories />
 
+      <HomeAiSection apps={data.aiApps} />
+
       <TrendingApps apps={data.trendingApps} />
       <TrendingPacks packs={data.trendingPacks} />
 
@@ -113,16 +136,18 @@ export async function getStaticProps(){
         appsTotal: 0,
         trendingApps: [],
         trendingPacks: [],
+        aiApps: [],
         buildTime: true
       },
       revalidate: 1
     };
   }
 
-  const [appsResult, appTrendingResult, packTrendingResult] = await Promise.all([
+  const [appsResult, appTrendingResult, packTrendingResult, aiApps] = await Promise.all([
     fetchWinstallAPI("/apps"),
     fetchAppTrending(),
     fetchPackTrending(),
+    fetchAiShelf(),
   ]);
   const { response: apps, error: appsError } = appsResult;
   const trendingApps = appTrendingResult.error
@@ -147,6 +172,7 @@ export async function getStaticProps(){
         appsTotal: 0,
         trendingApps,
         trendingPacks,
+        aiApps,
         error: errorMsg
       },
       revalidate
@@ -155,7 +181,7 @@ export async function getStaticProps(){
 
   const revalidate = getRevalidateTime('index', true);
   console.log(
-    `[getStaticProps /] Success: ${appsTotal} apps, ${trendingApps.length} trending apps, ${trendingPacks.length} trending packs, revalidate in ${revalidate}s`
+    `[getStaticProps /] Success: ${appsTotal} apps, ${trendingApps.length} trending apps, ${trendingPacks.length} trending packs, ${aiApps.length} ai apps, revalidate in ${revalidate}s`
   );
 
   return {
@@ -163,6 +189,7 @@ export async function getStaticProps(){
       appsTotal,
       trendingApps,
       trendingPacks,
+      aiApps,
     },
     revalidate
   };

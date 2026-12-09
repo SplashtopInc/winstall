@@ -9,11 +9,11 @@ import { categoryPagePath } from "../utils/categoryShelfPath";
 import styles from "../styles/topCategories.module.scss";
 
 const TOP_CATEGORY_TONES = {
-  ai: styles.toneAi,
   browser: styles.toneBrowser,
   development: styles.toneDevelopment,
   documents: styles.toneDocuments,
   communication: styles.toneCommunication,
+  utilities: styles.toneUtilities,
 };
 
 export default function TopCategories() {

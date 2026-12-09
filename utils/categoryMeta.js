@@ -41,9 +41,9 @@ export const CATEGORY_ICONS = Object.freeze({
 });
 
 export const TOP_CATEGORY_SLUGS = Object.freeze([
-  "ai",
   "browser",
   "development",
   "documents",
   "communication",
+  "utilities",
 ]);
