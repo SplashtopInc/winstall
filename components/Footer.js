@@ -79,9 +79,11 @@ export default function Footer({ className = "" }) {
             Privacy Policy
           </a> */}
         </li>
+        {/* Terms of Use temporarily disabled: /terms returns 404.
         <li>
           <a href="/terms">Terms of Use</a>
         </li>
+        */}
         <li>
           <Link href="/eli5">Help</Link>
         </li>
