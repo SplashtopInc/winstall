@@ -57,6 +57,19 @@ function downloadFile(url, filename = null) {
   document.body.removeChild(a);
 }
 
+/**
+ * Hand the first-response outcome to the caller right away, before polling.
+ * Never lets a reporting failure break the download.
+ */
+function reportBuildResolved(onBuildResolved, cached) {
+  if (typeof onBuildResolved !== "function") return;
+  try {
+    onBuildResolved({ cached });
+  } catch (error) {
+    // Reporting is best effort and must not affect the download.
+  }
+}
+
 async function pollStatus(statusUrl, timeoutMs = 60000) {
   const startTime = Date.now();
   const pollInterval = 1000;
@@ -91,7 +104,12 @@ export function installerFilename(apps) {
   return `winstall-${appSlug}${apps.length > 1 ? "-etc" : ""}.exe`;
 }
 
-export async function downloadInstantInstaller(apps, filters = {}, command = "install") {
+export async function downloadInstantInstaller(
+  apps,
+  filters = {},
+  command = "install",
+  onBuildResolved
+) {
   if (!apps || apps.length === 0) {
     throw new Error("No apps selected");
   }
@@ -120,15 +138,19 @@ export async function downloadInstantInstaller(apps, filters = {}, command = "in
   if (contentType.includes("application/json")) {
     const data = await response.json();
     if (data.downloadUrl) {
+      reportBuildResolved(onBuildResolved, true);
       downloadFile(data.downloadUrl);
       return;
     }
     if (data.statusUrl) {
+      reportBuildResolved(onBuildResolved, false);
       await pollStatus(data.statusUrl);
       return;
     }
     throw new Error(data.error || "Invalid response: missing downloadUrl or statusUrl");
   }
+
+  reportBuildResolved(onBuildResolved, false);
 
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);

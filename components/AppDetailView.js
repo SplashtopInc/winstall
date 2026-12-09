@@ -18,7 +18,12 @@ import useResourceEngagement from "../hooks/useResourceEngagement";
 import { formatCount } from "../utils/engagementStats";
 import { isStatsDisplayEnabled } from "../utils/statsDisplay";
 import { trackAppStats } from "../utils/trackAppStats";
-import { GTM_VALUE, trackAppInstall, trackShare } from "../utils/gtm";
+import {
+  GTM_VALUE,
+  trackAppInstall,
+  trackInstallerBuild,
+  trackShare,
+} from "../utils/gtm";
 import { DEFAULT_INSTALL_FILTERS } from "../utils/defaultInstallOptions";
 import { downloadInstantInstaller } from "../utils/downloadInstantInstaller";
 import { publisherAppsPagePath } from "../utils/parsePublisherQuery";
@@ -207,7 +212,13 @@ export default function AppDetailView({ app }) {
           },
         ],
         DEFAULT_INSTALL_FILTERS,
-        commandTab
+        commandTab,
+        ({ cached }) =>
+          trackInstallerBuild({
+            installerCached: cached,
+            appCount: 1,
+            appId: app._id,
+          })
       );
       trackAppStats(app._id, "download");
       trackAppInstall({

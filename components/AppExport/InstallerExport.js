@@ -7,7 +7,13 @@ import {
 } from "../../utils/downloadInstantInstaller";
 import { GTM_VALUE } from "../../utils/gtm";
 
-const InstallerExport = ({ apps, filters = {}, onExportDownload, onInstallTracked }) => {
+const InstallerExport = ({
+    apps,
+    filters = {},
+    onExportDownload,
+    onInstallTracked,
+    onBuildResolved,
+}) => {
     const [isProcessing, setIsProcessing] = useState(false);
     const [countdown, setCountdown] = useState(10);
     const countdownTimerRef = useRef(null);
@@ -35,7 +41,7 @@ const InstallerExport = ({ apps, filters = {}, onExportDownload, onInstallTracke
         }, 1000);
 
         try {
-            await downloadInstantInstaller(apps, filters);
+            await downloadInstantInstaller(apps, filters, "install", onBuildResolved);
 
             if (typeof onExportDownload === "function") onExportDownload();
             if (typeof onInstallTracked === "function") {

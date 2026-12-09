@@ -9,7 +9,7 @@ import GenericExport from "./GenericExport";
 import InstallerExport from "./InstallerExport";
 import AdvancedConfig from "./AdvancedConfig";
 import { reportExportDownload } from "../../utils/trackExportDownload";
-import { GTM_VALUE, trackPackInstall } from "../../utils/gtm";
+import { GTM_VALUE, trackInstallerBuild, trackPackInstall } from "../../utils/gtm";
 
 const ExportApps = ({
     apps,
@@ -51,6 +51,15 @@ const ExportApps = ({
         });
     }, [gtmPackId, packId, apps]);
 
+    const reportGtmInstallerBuild = useCallback(({ cached }) => {
+        const id = gtmPackId || packId;
+        trackInstallerBuild({
+            installerCached: cached,
+            appCount: Array.isArray(apps) ? apps.length : 0,
+            packId: typeof id === "string" ? id : "",
+        });
+    }, [gtmPackId, packId, apps]);
+
     const resolvedInitialFilters = useMemo(
         () => ({
             ...DEFAULT_INSTALL_FILTERS,
@@ -64,7 +73,7 @@ const ExportApps = ({
             {
                 title: "Download installer",
                 key: ".installer",
-                element: <InstallerExport apps={apps} filters={filters} onExportDownload={handleExportDownload} onInstallTracked={reportGtmInstall} />
+                element: <InstallerExport apps={apps} filters={filters} onExportDownload={handleExportDownload} onInstallTracked={reportGtmInstall} onBuildResolved={reportGtmInstallerBuild} />
             },
             {
                 title: "Batch",

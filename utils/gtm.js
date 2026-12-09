@@ -14,6 +14,7 @@ export const GTM_EVENT = {
   share: "ws_share",
   adClick: "ws_ad_click",
   like: "ws_like",
+  installerBuild: "ws_installer_build",
 };
 
 export const GTM_FIELD = {
@@ -33,6 +34,7 @@ export const GTM_FIELD = {
   adProduct: "ad_product",
   likeAction: "like_action",
   likeType: "like_type",
+  installerCached: "installer_cached",
   pagePath: "page_path",
   pageLocation: "page_location",
   pageTitle: "page_title",
@@ -287,4 +289,35 @@ export function trackLike({ likeAction, likeType, targetId } = {}) {
     params[GTM_FIELD.packId] = String(targetId);
   }
   pushGtmEvent(GTM_EVENT.like, params);
+}
+
+/**
+ * Push as soon as the first response to an installer build request arrives,
+ * before polling starts. A build that later times out still leaves this record,
+ * so the denominator stays the number of build requests.
+ * @param {{
+ *   installerCached: boolean,
+ *   appCount: number,
+ *   appId?: string,
+ *   packId?: string,
+ * }} input
+ */
+export function trackInstallerBuild({ installerCached, appCount, appId, packId } = {}) {
+  if (typeof installerCached !== "boolean") return;
+  if (!finiteCount(appCount) || appCount < 1) return;
+
+  const app = typeof appId === "string" ? appId.trim() : "";
+  const pack = typeof packId === "string" ? packId.trim() : "";
+  if (Boolean(app) === Boolean(pack)) return;
+
+  const params = {
+    [GTM_FIELD.installerCached]: installerCached,
+    [GTM_FIELD.appCount]: appCount,
+  };
+  if (app) {
+    params[GTM_FIELD.appId] = app;
+  } else {
+    params[GTM_FIELD.packId] = pack;
+  }
+  pushGtmEvent(GTM_EVENT.installerBuild, params);
 }
