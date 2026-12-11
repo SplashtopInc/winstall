@@ -1,10 +1,3 @@
-// Terms of Use temporarily disabled: /terms returns 404.
-// To restore: delete the placeholder exports at the bottom of this file,
-// uncomment the original page below, and re-enable the footer link
-// (components/Footer.js) and the sitemap entry (pages/sitemap-static.xml.js).
-// Search for "Terms of Use temporarily disabled" to find every spot.
-
-/*
 import Link from "next/link";
 import MetaTags from "../components/MetaTags";
 import Footer from "../components/Footer";
@@ -116,14 +109,4 @@ export default function Terms() {
 
 export async function getStaticProps() {
   return getDocumentShellStaticProps();
-}
-*/
-
-// Placeholder default export: Pages Router requires a component in every page file.
-export default function Terms() {
-  return null;
-}
-
-export async function getStaticProps() {
-  return { notFound: true };
 }
