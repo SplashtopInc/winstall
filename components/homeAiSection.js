@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import Link from "next/link";
-import { FiCheck } from "react-icons/fi";
+import { FiCheck, FiChevronRight } from "react-icons/fi";
 
 import AppIcon from "./AppIcon";
 import SelectedContext from "../ctx/SelectedContext";
@@ -94,7 +94,8 @@ export default function HomeAiSection({ apps = [] }) {
             {label}
           </h2>
           <Link href={categoryPagePath(AI_SLUG)} className={styles.browseAll}>
-            Browse all →
+            Browse all
+            <FiChevronRight aria-hidden="true" />
           </Link>
         </div>
 
