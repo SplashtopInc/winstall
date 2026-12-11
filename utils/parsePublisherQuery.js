@@ -28,6 +28,11 @@ export function parseAppsListQuery(q) {
   return { kind: "search", q: trimmed };
 }
 
+/** True when `/apps?q=` carries any non-blank query (search or filter results: noindex, follow). */
+export function isAppsQueryPage(q) {
+  return parseAppsListQuery(q).kind !== "list";
+}
+
 export function listScopeKey(parsed) {
   if (!parsed || parsed.kind === "list") return "list";
   if (parsed.kind === "publisher") return `publisher:${parsed.publisher}`;

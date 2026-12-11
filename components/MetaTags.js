@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { buildSiteUrl, getSiteOrigin } from "../utils/helpers";
 
-const MetaTags = ({ title, desc="Bulk install Windows apps quickly with Windows Package Manager.", path = "/", noindex = false }) => {
+const MetaTags = ({ title, desc="Bulk install Windows apps quickly with Windows Package Manager.", path = "/", noindex = false, robots }) => {
   const siteOrigin = getSiteOrigin();
   const coverUrl = siteOrigin ? buildSiteUrl("/cover.png") : undefined;
   const appleTouchIcon = buildSiteUrl("/logo192.png") || "/logo192.png";
@@ -10,6 +10,8 @@ const MetaTags = ({ title, desc="Bulk install Windows apps quickly with Windows 
   // Canonical URL: strip trailing slash except for root, no query params
   const normalizedPath = path === "/" ? "/" : path.replace(/\/$/, "");
   const canonicalUrl = siteOrigin ? `${siteOrigin}${normalizedPath}` : undefined;
+  // Explicit robots directive wins over the legacy noindex flag.
+  const robotsContent = robots || (noindex ? "noindex" : null);
 
     return (
       <Head>
@@ -22,7 +24,7 @@ const MetaTags = ({ title, desc="Bulk install Windows apps quickly with Windows 
           name="description"
           content={desc}
         ></meta>
-        {noindex ? <meta name="robots" content="noindex" /> : null}
+        {robotsContent ? <meta key="robots" name="robots" content={robotsContent} /> : null}
 
         <link rel="icon" href="/favicon.ico" />
         {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}

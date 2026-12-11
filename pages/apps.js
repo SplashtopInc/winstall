@@ -8,12 +8,14 @@ import MetaTags from "../components/MetaTags";
 import Search from "../components/Search";
 import ShelfListSkeleton from "../components/shelfListSkeleton";
 
+import Head from "next/head";
 import { useRouter } from "next/router";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { getRevalidateTime } from "../utils/revalidateCache";
 import { getIconBase } from "../utils/runtimeConfig";
 import {
   parseAppsListQuery,
+  isAppsQueryPage,
   appsListPath,
   listScopeKey,
 } from "../utils/parsePublisherQuery";
@@ -122,6 +124,9 @@ function Store({ data, error, buildTime }) {
       ? searchInput
       : queryFromRouter || "";
   const listQuery = parseAppsListQuery(queryText);
+  // Static HTML has no q; decide from the URL only after hydration to avoid mismatches.
+  const robotsDirective =
+    router.isReady && isAppsQueryPage(queryFromRouter) ? "noindex, follow" : undefined;
   const hasActiveQuery = listQuery.kind !== "list";
   const currentScope = listScopeKey(listQuery);
   const listReady = loadedScope === currentScope;
@@ -309,8 +314,15 @@ function Store({ data, error, buildTime }) {
     </>
   );
 
-  if (error) return <Error detail={error} />;
-  if (clientError) return <Error detail={clientError} />;
+  // Query pages must keep noindex even when the API fails (e.g. crawlers blocked from the API).
+  const errorRobotsMeta = robotsDirective ? (
+    <Head>
+      <meta key="robots" name="robots" content={robotsDirective} />
+    </Head>
+  ) : null;
+
+  if (error) return <>{errorRobotsMeta}<Error detail={error} /></>;
+  if (clientError) return <>{errorRobotsMeta}<Error detail={clientError} /></>;
 
   const gridClassName = `${styles.all} ${styles.storeList}`;
   const showSkeleton = isLoading && apps.length === 0;
@@ -321,7 +333,7 @@ function Store({ data, error, buildTime }) {
 
   return (
     <div className={styles.page}>
-      <MetaTags title="Apps - winstall" path="/apps" />
+      <MetaTags title="Apps - winstall" path="/apps" robots={robotsDirective} />
 
       <div className={styles.controls}>
         <Title />

@@ -95,3 +95,24 @@ test("appsPagePath encodes special characters in query strings", async () => {
   const url = new URL(`http://localhost${publisherAppsPagePath("Notepad++ Team")}`);
   assert.equal(url.searchParams.get("q"), "publisher: Notepad++ Team");
 });
+
+test("isAppsQueryPage flags any non-blank /apps query", async () => {
+  const { isAppsQueryPage } = await import("../utils/parsePublisherQuery.js");
+
+  for (const q of [
+    "tags: reading-ruler",
+    "publisher: IRCCloud Ltd.",
+    "Tags:browser",
+    "  PUBLISHER:   Mozilla  ",
+    "chrome",
+    "name: chrome",
+    "tags:",
+    "publisher:   ",
+  ]) {
+    assert.equal(isAppsQueryPage(q), true, q);
+  }
+
+  for (const q of ["", "   ", undefined, null]) {
+    assert.equal(isAppsQueryPage(q), false, String(q));
+  }
+});
