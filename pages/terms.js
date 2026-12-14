@@ -70,8 +70,8 @@ export default function Terms() {
             </ul>
 
             <h3>8. Reporting a Listing</h3>
-            <p>To request a correction to an app's details (such as its description, version, or links), you can submit a pull request to the underlying manifest in <a href="https://github.com/microsoft/winget-pkgs" target="_blank" rel="noopener noreferrer">winget-pkgs</a>. winstall generally reflects updates after they are merged, but we do not guarantee that any update will appear immediately or that a listing will be accurate or current.</p>
-            <p>For reports of a listing that allegedly infringes a trademark or other right, or links to unsafe software, email <a href="mailto:winstall@splashtop.com">winstall@splashtop.com</a> with:</p>
+            <p><strong>To request a correction to an app's details (such as its description, version, or links), you can submit a pull request to the underlying manifest in <a href="https://github.com/microsoft/winget-pkgs" target="_blank" rel="noopener noreferrer">winget-pkgs</a>. winstall generally reflects updates after they are merged, but we do not guarantee that any update will appear immediately or that a listing will be accurate or current.</strong></p>
+            <p><strong>For reports of a listing that allegedly infringes a trademark or other right, or links to unsafe software, email <a href="mailto:winstall@splashtop.com">winstall@splashtop.com</a> with:</strong></p>
             <ul>
               <li>The winstall page URL of the listing</li>
               <li>What the problem is, and the rights or work concerned</li>
