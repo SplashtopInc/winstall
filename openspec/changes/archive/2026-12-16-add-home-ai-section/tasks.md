@@ -10,7 +10,7 @@
 
 ## 3. 板块组件
 
-- [x] 3.1 新增 `components/homeAiSection.js`：无应用时返回 `null`；左侧聚焦应用（AI pick 标签、图标、名称、发行方、描述、Select/Selected、Details），右侧 AI Tools 标题、Browse all（`/category/ai`）与最多 6 个可勾选应用
+- [x] 3.1 新增 `components/homeAiSection.js`：无应用时返回 `null`；左侧聚焦应用（AI Tools 分类图标与标题、应用图标、名称、发行方、描述、Select/Selected、Details），右侧 Browse all（`/category/ai`）与最多 6 个可勾选应用
 - [x] 3.2 新增 `styles/homeAiSection.module.scss`：左右分栏、窄视口上下排列、列表两列到一列、AI 明暗两套色调、勾选控件 hover/焦点/触控可见
 - [x] 3.3 `pages/index.js` 在 Top Categories 与 Trending Apps 之间渲染该板块
 

@@ -45,12 +45,12 @@ export default function HomeAiSection({ apps = [] }) {
   return (
     <section className={styles.section} aria-labelledby="home-ai-title">
       <div className={styles.spotlight}>
-        <span className={styles.pick}>
-          <span className={styles.pickIcon} aria-hidden="true">
+        <h2 id="home-ai-title" className={styles.title}>
+          <span className={styles.titleIcon} aria-hidden="true">
             {CategoryIcon ? <CategoryIcon /> : null}
           </span>
-          AI pick
-        </span>
+          {label}
+        </h2>
 
         <Link href={appPath(featured)} prefetch={false} className={styles.featured}>
           <Icon app={featured} className={styles.featuredIcon} />
@@ -87,12 +87,6 @@ export default function HomeAiSection({ apps = [] }) {
 
       <div className={styles.listPane}>
         <div className={styles.listHead}>
-          <h2 id="home-ai-title" className={styles.title}>
-            <span className={styles.titleIcon} aria-hidden="true">
-              {CategoryIcon ? <CategoryIcon /> : null}
-            </span>
-            {label}
-          </h2>
           <Link href={categoryPagePath(AI_SLUG)} className={styles.browseAll}>
             Browse all
             <FiChevronRight aria-hidden="true" />

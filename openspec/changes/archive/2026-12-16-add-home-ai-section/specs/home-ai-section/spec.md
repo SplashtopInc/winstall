@@ -38,7 +38,7 @@ AI 板块 MUST 位于 Top Categories 之后、周榜板块（Trending Apps、Fea
 
 ### Requirement: 聚焦应用展示 AI 货架第一个应用
 
-聚焦应用 MUST 为 AI 货架接口返回的第一个应用。系统 MUST 展示文案为 AI pick 的标签、该应用的目录图标与名称；发行方与描述有值时 MUST 展示，无值时 MUST 省略。描述 MUST 最多显示三行。激活应用图标或名称 MUST 进入该应用详情页 `/apps/:id`。系统 MUST 提供 Select 与 Details 两个操作：激活 Select MUST 把该应用加入首页现有安装脚本选择集，应用已选中时该按钮 MUST 显示为 Selected 且再次激活 MUST 将其移出；激活 Details MUST 进入该应用详情页。
+聚焦应用 MUST 为 AI 货架接口返回的第一个应用。系统 MUST 展示分类标题 AI Tools（左侧为与分类页 AI Tools 标签相同的图标）、该应用的目录图标与名称；发行方与描述有值时 MUST 展示，无值时 MUST 省略。描述 MUST 最多显示三行。激活应用图标或名称 MUST 进入该应用详情页 `/apps/:id`。系统 MUST 提供 Select 与 Details 两个操作：激活 Select MUST 把该应用加入首页现有安装脚本选择集，应用已选中时该按钮 MUST 显示为 Selected 且再次激活 MUST 将其移出；激活 Details MUST 进入该应用详情页。
 
 #### Scenario: 聚焦第一个应用
 
@@ -57,7 +57,7 @@ AI 板块 MUST 位于 Top Categories 之后、周榜板块（Trending Apps、Fea
 
 ### Requirement: 右侧列表展示其余 AI 应用并链接 AI 货架
 
-右侧 MUST 展示标题 AI Tools，标题左侧为与分类页 AI Tools 标签相同的图标；并 MUST 展示文案为 Browse all 的链接，激活后导航到 `/category/ai`。列表 MUST 为 AI 货架第 2 至第 7 个应用（最多 6 个），按接口顺序，宽视口两列、窄视口一列。每项 MUST 展示目录图标、名称，发行方有值时展示发行方。每项的选中控件 MUST 默认隐藏，在该项 hover 或获得焦点时可见，触控设备上始终可见；激活 MUST 把该应用加入或移出首页安装脚本选择集，已选中项 MUST 有可见的选中态。激活应用身份 MUST 进入该应用详情页。当 AI 货架只有一个应用时，列表为空，但标题与 Browse all MUST 仍展示。
+右侧 MUST 展示文案为 Browse all 的链接，激活后导航到 `/category/ai`。列表 MUST 为 AI 货架第 2 至第 7 个应用（最多 6 个），按接口顺序，宽视口两列、窄视口一列。每项 MUST 展示目录图标、名称，发行方有值时展示发行方。每项的选中控件 MUST 默认隐藏，在该项 hover 或获得焦点时可见，触控设备上始终可见；激活 MUST 把该应用加入或移出首页安装脚本选择集，已选中项 MUST 有可见的选中态。激活应用身份 MUST 进入该应用详情页。当 AI 货架只有一个应用时，列表为空，但 Browse all MUST 仍展示。
 
 #### Scenario: Browse all 进入 AI 货架
 
@@ -77,4 +77,4 @@ AI 板块 MUST 位于 Top Categories 之后、周榜板块（Trending Apps、Fea
 #### Scenario: 只有一个应用
 
 - **WHEN** AI 货架只返回一个应用
-- **THEN** 聚焦位展示该应用，右侧仍展示 AI Tools 标题与 Browse all，列表为空
+- **THEN** 聚焦位展示该应用，右侧仍展示 Browse all，列表为空

@@ -36,34 +36,6 @@
   background: linear-gradient(150deg, var(--aiFill), var(--aiGlow));
 }
 
-.pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  padding: 0 10px 0 4px;
-  border-radius: 999px;
-  background: var(--aiBadge);
-  color: var(--aiInk);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.pickIcon {
-  display: grid;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--aiFill);
-
-  svg {
-    width: 13px;
-    height: 13px;
-    stroke-width: 2.4px;
-  }
-}
-
 .featured {
   display: flex;
   min-width: 0;
@@ -80,11 +52,11 @@
 
 .featuredIcon {
   display: grid;
-  width: 72px;
-  height: 72px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 18px;
+  border-radius: 12px;
   overflow: hidden;
 
   > :is(img, picture, span) {
@@ -211,7 +183,7 @@
 .listHead {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin-bottom: 8px;
 }
@@ -220,9 +192,10 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -410,13 +383,11 @@
     grid-template-columns: 1fr;
   }
 
-  .featuredIcon {
-    width: 60px;
-    height: 60px;
-    border-radius: 15px;
-  }
-
   .featuredCopy strong {
     font-size: 21px;
+  }
+
+  .title {
+    font-size: 14px;
   }
 }
