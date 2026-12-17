@@ -218,6 +218,7 @@ function Nav() {
 
         <span
           className={`mobileDD ${styles.dropdown}`}
+          data-favorites-fallback=""
           onClick={toggleDD}
           role="button"
           aria-label="Menu"
@@ -238,6 +239,7 @@ function NavFavorites() {
       href="/my/favorites"
       className={`${styles.navBtn} ${styles.navBtnIcon}`}
       aria-label="My favorites"
+      data-favorites-target=""
     >
       <FiHeart size={18} />
       <p className={styles.ddOnly}>My favorites</p>

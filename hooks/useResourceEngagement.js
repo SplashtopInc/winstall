@@ -10,6 +10,7 @@ import {
 } from "../utils/engagementApi";
 import { isStatsDisplayEnabled } from "../utils/statsDisplay";
 import { GTM_VALUE, trackLike } from "../utils/gtm";
+import { flyToFavorites } from "../utils/flyToFavorites";
 
 function emptyStats() {
   return { views: 0, downloads: 0, likeCount: 0, liked: false };
@@ -141,13 +142,18 @@ export default function useResourceEngagement({
     callbackUrl,
   });
 
-  const onLikeClick = useCallback(() => {
-    if (stats?.liked) {
-      unlike();
-      return;
-    }
-    requireAuth();
-  }, [stats?.liked, unlike, requireAuth]);
+  const onLikeClick = useCallback(
+    (event) => {
+      if (stats?.liked) {
+        unlike();
+        return;
+      }
+      // Signed-out clicks open the login modal instead, so no flight there.
+      if (isSignedIn) flyToFavorites(event?.currentTarget);
+      requireAuth();
+    },
+    [stats?.liked, unlike, requireAuth, isSignedIn]
+  );
 
   return { stats, pending, onLikeClick, reloadStats: loadStats };
 }
