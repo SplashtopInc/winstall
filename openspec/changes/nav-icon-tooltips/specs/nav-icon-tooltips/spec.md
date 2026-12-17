@@ -19,6 +19,15 @@
 - **WHEN** 用户把鼠标移到收藏按钮上
 - **THEN** 按钮下方显示提示 “My favorites”
 
+### Requirement: Splashtop 胶囊使用同款提示
+
+顶栏的 Splashtop 胶囊在鼠标悬停或获得键盘焦点时 MUST 显示提示 “Visit splashtop.com”，样式 MUST 与顶栏图标按钮的提示一致，并 MUST 与胶囊左边缘对齐。胶囊 MUST NOT 再使用浏览器原生 `title` 提示。该提示 MUST NOT 改变胶囊的无障碍名称。悬停时胶囊 MUST 保持四边完整的边框。
+
+#### Scenario: 悬停 Splashtop 胶囊
+
+- **WHEN** 用户在胶囊可见的宽度下把鼠标移到 Splashtop 胶囊上
+- **THEN** 胶囊下方左对齐显示 “Visit splashtop.com”，不出现浏览器原生提示，且胶囊底边仍然可见
+
 ### Requirement: 窄屏下拉菜单显示文字而非提示
 
 窄屏（≤ 900px）下拉菜单中，顶栏图标按钮 MUST NOT 显示悬停提示。收藏项 MUST 在心形图标旁显示文字 “My favorites”；主题项继续显示 “Switch theme”。

@@ -99,6 +99,7 @@
 }
 
 .brandPartner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -113,13 +114,22 @@
     background-color 0.15s ease,
     border-color 0.15s ease;
 
+  // Full shorthand: the shared `.brandPartner:hover` reset above drops
+  // border-bottom, so only setting border-color would lose the bottom edge
   &:hover {
     background: var(--nav-hover-bg, #f7f6f9) !important;
-    border-color: var(--nav-border-hover, #d0cfd4) !important;
+    border: 1px solid var(--nav-border-hover, #d0cfd4) !important;
   }
 
   &:focus-visible {
     outline-offset: 2px;
+  }
+
+  &:hover .navTooltip,
+  &:focus-visible .navTooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
   }
 
   .partnerLogo {
@@ -354,6 +364,12 @@
   visibility: hidden;
   transform: translateY(-4px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+// Left-aligned variant for anchors on the left side of the header
+.navTooltipStart {
+  left: 0;
+  right: auto;
 }
 
 .userAvatar {

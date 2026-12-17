@@ -121,7 +121,6 @@ function Nav() {
             rel="noopener noreferrer"
             className={styles.brandPartner}
             aria-label="Splashtop (opens in a new tab)"
-            title="Visit splashtop.com"
           >
             <img
               src="/assets/splashtopLogo.svg"
@@ -141,6 +140,13 @@ function Nav() {
               strokeWidth={2.5}
               aria-hidden="true"
             />
+            {/* Visual hint only; the aria-label already names the link */}
+            <span
+              className={`${styles.navTooltip} ${styles.navTooltipStart}`}
+              aria-hidden="true"
+            >
+              Visit splashtop.com
+            </span>
           </a>
         </div>
 
