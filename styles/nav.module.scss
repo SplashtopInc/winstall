@@ -20,6 +20,9 @@
   --nav-border-hover: #d0cfd4;
   --nav-muted: #8e8e9f;
   --nav-btn-color: #5c5c70;
+  // Official winstall logo gradient (light asset), used by the active nav bar
+  --nav-active-from: #6d1cdd;
+  --nav-active-to: #fc3aa2;
 }
 
 .inner {
@@ -32,42 +35,109 @@
   box-sizing: border-box;
 }
 
-.brand {
+// Brand area: winstall home link | divider | Splashtop external capsule.
+// Logos must keep their official colors, so hover/focus never touches them.
+.brandGroup {
   display: flex;
   align-items: center;
-  margin-right: 28px;
+  margin-right: 36px;
   flex-shrink: 0;
+}
+
+:global(.dark) .brandGroup {
+  .brandLogoLight {
+    display: none;
+  }
+
+  .brandLogoDark {
+    display: block;
+  }
+}
+
+.brand,
+.brandPartner {
   text-decoration: none !important;
   border-bottom: none !important;
-  padding: 0 !important;
-  background: transparent !important;
   box-shadow: none !important;
-  height: auto !important;
+  margin: 0 !important;
   font-size: inherit !important;
   color: inherit !important;
 
   &:hover {
     border-bottom: none !important;
-    opacity: 0.85;
+    opacity: 1;
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  height: auto !important;
+  border-radius: 6px;
 
   .brandLogo {
     display: block;
-    height: 36px;
+    height: 30px;
+    width: auto;
+  }
+}
+
+.brandDivider {
+  width: 1px;
+  height: 24px;
+  margin: 0 16px 0 18px;
+  background: var(--nav-border, #e5e4e8);
+  flex-shrink: 0;
+}
+
+.brandPartner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px !important;
+  border: 1px solid var(--nav-border, #e5e4e8) !important;
+  border-radius: 999px;
+  background: transparent !important;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background: var(--nav-hover-bg, #f7f6f9) !important;
+    border-color: var(--nav-border-hover, #d0cfd4) !important;
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .partnerLogo {
+    display: block;
+    height: 14px;
     width: auto;
   }
 
-  .brandLogoDark {
-    display: none;
+  .partnerArrow {
+    flex-shrink: 0;
+    color: var(--nav-muted, #8e8e9f);
   }
 }
 
-:global(.dark) .brandLogoLight {
+// Must come after the logo display rules above (same specificity);
+// the :global(.dark) block re-shows it with higher specificity.
+.brandGroup .brandLogoDark {
   display: none;
-}
-
-:global(.dark) .brandLogoDark {
-  display: block;
 }
 
 .nav {
@@ -101,12 +171,33 @@
     }
 
     &.selected {
-      color: var(--accent) !important;
+      position: relative;
+      font-weight: 700;
+      color: var(--textColor) !important;
       border-bottom: none !important;
 
       &:hover {
         border-bottom: none !important;
-        color: var(--accent) !important;
+        color: var(--textColor) !important;
+      }
+
+      // Gradient bar resting on the header's bottom border. The link is
+      // 36px tall (20px * 1.2 + 2 * 6px) and vertically centered in the
+      // 63px content box, so its bottom sits 13.5px above the border.
+      &::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: -14.5px;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: linear-gradient(
+          90deg,
+          var(--nav-active-from),
+          var(--nav-active-to)
+        );
+        pointer-events: none;
       }
     }
   }
@@ -117,6 +208,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  // Take the remaining row width so the search trigger can sit at its
+  // 440px basis and shrink (down to 200px) before the header overflows
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+
+  // Only the search trigger may shrink; icon buttons keep their size
+  & > * {
+    flex-shrink: 0;
+  }
 
   .ddOnly {
     display: none;
@@ -127,7 +228,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 440px;
+  flex: 0 1 440px;
+  min-width: 200px;
   height: 40px;
   padding: 0 16px;
   margin-right: 4px;
@@ -313,6 +415,9 @@
   --nav-border-hover: #4a4b4e;
   --nav-muted: rgba(255, 255, 255, 0.55);
   --nav-btn-color: rgba(255, 255, 255, 0.7);
+  // Official winstall logo gradient (dark asset)
+  --nav-active-from: #9447ff;
+  --nav-active-to: #ff67b9;
 }
 
 :global(.dark) .nav .mainLink {
@@ -320,14 +425,6 @@
 
   &:hover {
     color: #fff !important;
-  }
-
-  &.selected {
-    color: var(--accent) !important;
-
-    &:hover {
-      color: var(--accent) !important;
-    }
   }
 }
 
@@ -337,6 +434,15 @@
 
 :global(.dark) .navBtn {
   background: var(--main-bg) !important;
+}
+
+// Mid widths: the full nav is still shown, so the Splashtop capsule would
+// push the header past the viewport. Splashtop stays reachable from the footer.
+@media (min-width: 901px) and (max-width: 1180px) {
+  .brandDivider,
+  .brandPartner {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -353,6 +459,7 @@
   }
 
   .searchTrigger {
+    flex: none;
     min-width: 0;
   }
 
@@ -420,8 +527,18 @@
 }
 
 @media (max-width: 520px) {
-  .brand {
+  .brandGroup {
     margin-right: 12px;
+  }
+
+  .brand .brandLogo {
+    height: 26px;
+  }
+
+  // Splashtop stays reachable from the footer on small screens
+  .brandDivider,
+  .brandPartner {
+    display: none;
   }
 
   .inner {
