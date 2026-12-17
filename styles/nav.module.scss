@@ -310,19 +310,27 @@
   padding: 0 !important;
 }
 
-.userMenuAnchor {
+.userMenuAnchor,
+.tooltipAnchor {
   position: relative;
   display: flex;
   align-items: center;
 
-  &:hover .avatarTooltip {
+  &:hover .navTooltip {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
   }
 }
 
-.avatarTooltip {
+// Keyboard users get the hint too (theme/favorites; the avatar opens a menu)
+.tooltipAnchor:focus-within .navTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.navTooltip {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
@@ -520,8 +528,14 @@
       line-height: 1;
     }
 
-    .userMenuAnchor {
+    .userMenuAnchor,
+    .tooltipAnchor {
       width: 100%;
+    }
+
+    // The dropdown already shows text labels, so hover hints are redundant
+    .navTooltip {
+      display: none;
     }
   }
 }

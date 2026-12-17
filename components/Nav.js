@@ -189,16 +189,23 @@ function Nav() {
             <FiSearch size={15} strokeWidth={2.5} />
             <span className={styles.searchTriggerText}>{searchHint}</span>
           </button>
-          <span
-            onClick={switchTheme}
-            className={`${styles.navBtn} ${styles.navBtnIcon}`}
-            role="button"
-            aria-label="Switch theme"
-          >
-            <FiMoon className="moon" size={18} />
-            <FiSun className="sun" size={18} />
-            <p className={styles.ddOnly}>Switch theme</p>
-          </span>
+          <div className={styles.tooltipAnchor}>
+            <span
+              onClick={switchTheme}
+              className={`${styles.navBtn} ${styles.navBtnIcon}`}
+              role="button"
+              aria-label="Switch theme"
+            >
+              <FiMoon className="moon" size={18} />
+              <FiSun className="sun" size={18} />
+              <p className={styles.ddOnly}>Switch theme</p>
+            </span>
+            {/* The global .moon/.sun rules show the label for the active theme */}
+            <span className={styles.navTooltip} role="tooltip">
+              <span className="moon">Switch to dark mode</span>
+              <span className="sun">Switch to light mode</span>
+            </span>
+          </div>
           <NavFavorites />
           <NavUser />
         </div>
@@ -220,30 +227,37 @@ function NavFavorites() {
   const { data: session, status } = useSession();
   const { openLogin } = useAuthGate();
 
-  if (session) {
-    return (
-      <Link
-        href="/my/favorites"
-        className={`${styles.navBtn} ${styles.navBtnIcon}`}
-        aria-label="Favorites"
-      >
-        <FiHeart size={18} />
-      </Link>
-    );
-  }
-
-  return (
+  const button = session ? (
+    <Link
+      href="/my/favorites"
+      className={`${styles.navBtn} ${styles.navBtnIcon}`}
+      aria-label="My favorites"
+    >
+      <FiHeart size={18} />
+      <p className={styles.ddOnly}>My favorites</p>
+    </Link>
+  ) : (
     <button
       type="button"
       className={`${styles.navBtn} ${styles.navBtnIcon}`}
-      aria-label="Favorites"
+      aria-label="My favorites"
       onClick={() => {
         if (status === "loading") return;
         openLogin({ callbackUrl: "/my/favorites" });
       }}
     >
       <FiHeart size={18} />
+      <p className={styles.ddOnly}>My favorites</p>
     </button>
+  );
+
+  return (
+    <div className={styles.tooltipAnchor}>
+      {button}
+      <span className={styles.navTooltip} role="tooltip">
+        My favorites
+      </span>
+    </div>
   );
 }
 
@@ -313,7 +327,7 @@ const NavUser = () => {
         <p className={styles.ddOnly}>{isLoggedIn ? "Account" : "Log in"}</p>
       </span>
       {isLoggedIn && (
-        <span className={styles.avatarTooltip} role="tooltip">
+        <span className={styles.navTooltip} role="tooltip">
           {session.user?.name || session.user?.email || "User"}
         </span>
       )}

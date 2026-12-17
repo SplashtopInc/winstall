@@ -249,7 +249,7 @@ export default function MyFavoritesPage() {
   return (
     <PageWrapper>
       <MetaTags
-        title="Favorites"
+        title="My favorites"
         desc="Your favorite apps and packs."
         path="/my/favorites"
       />
@@ -259,7 +259,7 @@ export default function MyFavoritesPage() {
 
       <div className={packStyles.page}>
         <header className={styles.header}>
-          <h1 className={styles.title}>Favorites</h1>
+          <h1 className={styles.title}>My favorites</h1>
           <p className={styles.lead}>Your favorite apps and packs.</p>
         </header>
 
@@ -291,7 +291,7 @@ export default function MyFavoritesPage() {
 
         {sessionReady && userId && (
           <>
-            <div className={packStyles.tabs} role="tablist" aria-label="Favorites">
+            <div className={packStyles.tabs} role="tablist" aria-label="My favorites">
               <button
                 type="button"
                 role="tab"
