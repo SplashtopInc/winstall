@@ -3,6 +3,6 @@ repos:
     hooks:
       - id: betterleaks
         name: betterleaks
-        entry: betterleaks protect --staged --verbose
+        entry: bash -c 'git diff --cached --no-color --no-ext-diff | betterleaks stdin --git-diff --redact'
         language: system
         files: ''
