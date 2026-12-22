@@ -9,7 +9,7 @@
 
 | 位置 | 按钮 | 提示文案 |
 |---|---|---|
-| App 详情页、已下架 App 页、Pack 详情页 | 点赞 | 未点赞时 “Like”，已点赞时 “Unlike” |
+| App 详情页、已下架 App 页、Pack 详情页 | 点赞 | 未点赞时 “Favorite”，已点赞时 “Unfavorite” |
 | App 详情页、Pack 详情页 | 分享 | “Share” |
 | Pack 详情页（拥有者可见） | Pack 选项 | “Pack options” |
 | Pack 详情页与 `/generate` 的每张 App 卡片 | App 选项 | “Options for {App 名称}” |
@@ -38,12 +38,12 @@
 
 ### Requirement: 点赞按钮的提示随状态变化
 
-点赞按钮的提示 MUST 与当前点赞状态一致：未点赞时为 “Like”，已点赞时为 “Unlike”。状态改变后，提示文案 MUST 立即变为新状态对应的文案。
+点赞按钮的提示 MUST 与当前点赞状态一致：未点赞时为 “Favorite”，已点赞时为 “Unfavorite”。状态改变后，提示文案 MUST 立即变为新状态对应的文案。
 
 #### Scenario: 点赞后提示随之变化
 
 - **WHEN** 已登录用户在 App 详情页悬停未点赞的点赞按钮并点击它
-- **THEN** 提示从 “Like” 变为 “Unlike”
+- **THEN** 提示从 “Favorite” 变为 “Unfavorite”
 
 ### Requirement: 提示完整显示在视口内
 

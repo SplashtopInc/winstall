@@ -7,7 +7,7 @@ export default function LikeButton({
   onClick,
   className,
 }) {
-  const label = liked ? "Unlike" : "Like";
+  const label = liked ? "Unfavorite" : "Favorite";
   return (
     <IconTooltip label={label}>
       <button

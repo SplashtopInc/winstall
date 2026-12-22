@@ -361,8 +361,8 @@ function FavoritesEmpty({ kind }) {
       </h2>
       <p className={styles.emptyText}>
         {isApps
-          ? "Like an app from its page to save it here for quick access later."
-          : "Like a pack from its page to bookmark it here for quick access."}
+          ? "Favorite an app from its page to save it here for quick access later."
+          : "Favorite a pack from its page to bookmark it here for quick access."}
       </p>
       <Link
         href={isApps ? "/category" : "/packs"}
