@@ -3,6 +3,7 @@ import styles from "../styles/footer.module.scss";
 import Link from "next/link";
 import { FiChevronUp } from "react-icons/fi";
 import SelectedContext from "../ctx/SelectedContext";
+import IconTooltip from "./iconTooltip";
 
 export default function Footer({ className = "" }) {
   const { selectedApps, setSelectedApps } = useContext(SelectedContext);
@@ -90,15 +91,22 @@ export default function Footer({ className = "" }) {
         </li>
       </ul>
 
-      <span
-        id="btnTop"
-        title="Go to top"
-        onClick={topFunction}
-        className={`${styles.backToTop} ${selectedApps.length !== 0 ? styles.selectionOpen : ""
-          }`}
+      <IconTooltip
+        label="Go to top"
+        placement="top"
+        className={styles.backToTopAnchor}
       >
-        <FiChevronUp />
-      </span>
+        <button
+          type="button"
+          id="btnTop"
+          aria-label="Go to top"
+          onClick={topFunction}
+          className={`${styles.backToTop} ${selectedApps.length !== 0 ? styles.selectionOpen : ""
+            }`}
+        >
+          <FiChevronUp />
+        </button>
+      </IconTooltip>
     </div>
   );
 }

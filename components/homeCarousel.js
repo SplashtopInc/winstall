@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
 import useHomeBannerAds from "../hooks/useHomeBannerAds";
+import IconTooltip from "./iconTooltip";
 import styles from "../styles/homeCarousel.module.scss";
 import { GTM_VALUE, trackAdClick } from "../utils/gtm";
 
@@ -163,32 +164,36 @@ export default function HomeCarousel() {
 
       {bannerAds.length > 1 && (
         <div className={styles.controls} aria-label="Carousel controls">
-          <button
-            type="button"
-            className={styles.ctrl}
-            onClick={() =>
-              setActiveIndex(
-                (current) =>
-                  (current - 1 + bannerAds.length) % bannerAds.length
-              )
-            }
-            aria-label="Previous slide"
-          >
-            <FiChevronLeft />
-          </button>
+          <IconTooltip label="Previous slide">
+            <button
+              type="button"
+              className={styles.ctrl}
+              onClick={() =>
+                setActiveIndex(
+                  (current) =>
+                    (current - 1 + bannerAds.length) % bannerAds.length
+                )
+              }
+              aria-label="Previous slide"
+            >
+              <FiChevronLeft />
+            </button>
+          </IconTooltip>
           <span className={styles.status} aria-live="polite">
             {activeIndex + 1} / {bannerAds.length}
           </span>
-          <button
-            type="button"
-            className={styles.ctrl}
-            onClick={() =>
-              setActiveIndex((current) => (current + 1) % bannerAds.length)
-            }
-            aria-label="Next slide"
-          >
-            <FiChevronRight />
-          </button>
+          <IconTooltip label="Next slide">
+            <button
+              type="button"
+              className={styles.ctrl}
+              onClick={() =>
+                setActiveIndex((current) => (current + 1) % bannerAds.length)
+              }
+              aria-label="Next slide"
+            >
+              <FiChevronRight />
+            </button>
+          </IconTooltip>
         </div>
       )}
     </section>

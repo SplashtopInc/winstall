@@ -1,4 +1,5 @@
 import { FiHeart } from "react-icons/fi";
+import IconTooltip from "./iconTooltip";
 
 export default function LikeButton({
   liked = false,
@@ -6,16 +7,19 @@ export default function LikeButton({
   onClick,
   className,
 }) {
+  const label = liked ? "Unlike" : "Like";
   return (
-    <button
-      type="button"
-      className={className}
-      aria-pressed={liked}
-      aria-label={liked ? "Unlike" : "Like"}
-      disabled={pending}
-      onClick={onClick}
-    >
-      <FiHeart aria-hidden="true" />
-    </button>
+    <IconTooltip label={label}>
+      <button
+        type="button"
+        className={className}
+        aria-pressed={liked}
+        aria-label={label}
+        disabled={pending}
+        onClick={onClick}
+      >
+        <FiHeart aria-hidden="true" />
+      </button>
+    </IconTooltip>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import IconTooltip from "./iconTooltip";
 import Link from "next/link";
 import {
   FiClock,
@@ -32,6 +33,7 @@ export default function PackDetailAppCard({
   allowUnpinnedVersion = false,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const optionsLabel = `Options for ${app.name}`;
   const menuRef = useRef(null);
 
   const { unavailable, removed } = packAppAvailability(app);
@@ -197,15 +199,17 @@ export default function PackDetailAppCard({
 
         {canManage && (
           <div className={styles.appMenuWrapper} ref={menuRef}>
-            <button
-              type="button"
-              className={styles.appMenu}
-              aria-label={`Options for ${app.name}`}
-              aria-expanded={menuOpen}
-              onClick={handleMenuToggle}
-            >
-              <FiMoreVertical aria-hidden="true" />
-            </button>
+            <IconTooltip label={optionsLabel} suppressed={menuOpen}>
+              <button
+                type="button"
+                className={styles.appMenu}
+                aria-label={optionsLabel}
+                aria-expanded={menuOpen}
+                onClick={handleMenuToggle}
+              >
+                <FiMoreVertical aria-hidden="true" />
+              </button>
+            </IconTooltip>
             {menuOpen && (
               <div className={styles.appMenuDropdown}>
                 <button

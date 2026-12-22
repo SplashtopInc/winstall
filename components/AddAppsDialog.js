@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { FiTrash, FiPlus, FiSearch } from "react-icons/fi";
 
 import AddAppPickerCard from "./AddAppPickerCard";
+import IconTooltip from "./iconTooltip";
 import CategoryFilterSelect from "./categoryFilterSelect";
 import ShelfListSkeleton from "./shelfListSkeleton";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
@@ -616,15 +617,17 @@ export default function AddAppsDialog({
                   {selectedApps.length === 1 ? "app" : "apps"} so far
                 </p>
                 <div className={dialogStyles.selectionBarControls}>
-                  <button
-                    type="button"
-                    className={dialogStyles.clearButton}
-                    onClick={handleClearSelection}
-                    title="Clear selections"
-                    disabled={adding}
-                  >
-                    <FiTrash />
-                  </button>
+                  <IconTooltip label="Clear selections">
+                    <button
+                      type="button"
+                      className={dialogStyles.clearButton}
+                      onClick={handleClearSelection}
+                      aria-label="Clear selections"
+                      disabled={adding}
+                    >
+                      <FiTrash />
+                    </button>
+                  </IconTooltip>
                   <button
                     type="button"
                     className={dialogStyles.addButton}

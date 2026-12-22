@@ -2,6 +2,7 @@ import { useState, useContext, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { FiPlus, FiShare2, FiExternalLink, FiCode, FiDownload, FiGrid, FiInfo } from "react-icons/fi";
 import { FaFacebook, FaLinkedin } from "react-icons/fa";
+import IconTooltip from "./iconTooltip";
 import { FaXTwitter } from "react-icons/fa6";
 import { IoIosLink } from "react-icons/io";
 
@@ -519,17 +520,18 @@ export default function AppDetailView({ app }) {
         />
 
         <div className={styles.shareWrap} ref={shareRef}>
-          <button
-            type="button"
-            className={styles.btnGhost}
-            onClick={() => setShareOpen((v) => !v)}
-            title="Share"
-            aria-label="Share"
-            aria-expanded={shareOpen}
-            aria-haspopup="true"
-          >
-            <FiShare2 />
-          </button>
+          <IconTooltip label="Share" suppressed={shareOpen}>
+            <button
+              type="button"
+              className={styles.btnGhost}
+              onClick={() => setShareOpen((v) => !v)}
+              aria-label="Share"
+              aria-expanded={shareOpen}
+              aria-haspopup="true"
+            >
+              <FiShare2 />
+            </button>
+          </IconTooltip>
 
           {shareOpen && (
             <div className={styles.shareMenu} role="menu">

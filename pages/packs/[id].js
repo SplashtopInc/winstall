@@ -25,6 +25,7 @@ import AddAppsDialog from "../../components/AddAppsDialog";
 import Toast from "../../components/Toast";
 import PackShareCard from "../../components/PackShareCard";
 import LikeButton from "../../components/LikeButton";
+import IconTooltip from "../../components/iconTooltip";
 import useRequireAuth from "../../hooks/useRequireAuth";
 import useResourceEngagement from "../../hooks/useResourceEngagement";
 import { formatCount } from "../../utils/engagementStats";
@@ -683,15 +684,17 @@ export default function PackDetailPage() {
                 className={`${styles.packMenuWrapper} ${styles.shareWrap}`}
                 ref={shareWrapRef}
               >
-                <button
-                  type="button"
-                  className={styles.shareTrigger}
-                  aria-label="Share"
-                  aria-expanded={showShareCard}
-                  onClick={handleShareClick}
-                >
-                  <FiShare2 aria-hidden="true" />
-                </button>
+                <IconTooltip label="Share" suppressed={showShareCard}>
+                  <button
+                    type="button"
+                    className={styles.shareTrigger}
+                    aria-label="Share"
+                    aria-expanded={showShareCard}
+                    onClick={handleShareClick}
+                  >
+                    <FiShare2 aria-hidden="true" />
+                  </button>
+                </IconTooltip>
                 {showShareCard && (
                   <PackShareCard
                     pack={pack}
@@ -706,18 +709,20 @@ export default function PackDetailPage() {
 
             {isOwner && (
               <div className={styles.packMenuWrapper} ref={menuRef}>
-                <button
-                  type="button"
-                  className={styles.packMenu}
-                  aria-label="Pack options"
-                  aria-expanded={menuOpen}
-                  onClick={() => {
-                    setShowShareCard(false);
-                    setMenuOpen((open) => !open);
-                  }}
-                >
-                  <FiMoreVertical aria-hidden="true" />
-                </button>
+                <IconTooltip label="Pack options" suppressed={menuOpen}>
+                  <button
+                    type="button"
+                    className={styles.packMenu}
+                    aria-label="Pack options"
+                    aria-expanded={menuOpen}
+                    onClick={() => {
+                      setShowShareCard(false);
+                      setMenuOpen((open) => !open);
+                    }}
+                  >
+                    <FiMoreVertical aria-hidden="true" />
+                  </button>
+                </IconTooltip>
                 {menuOpen && (
                   <div className={styles.packMenuDropdown}>
                     <button

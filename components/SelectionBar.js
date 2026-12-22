@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 
 import AppIcon from "./AppIcon";
+import IconTooltip from "./iconTooltip";
 import PackSelectDropdown from "./PackSelectDropdown";
 import CreatePackModal from "./CreatePackModal";
 import Toast from "./Toast";
@@ -249,15 +250,16 @@ function SelectionBar({ router }) {
                         />
                       </div>
                       <span className={barStyles.appName}>{app.name}</span>
-                      <button
-                        type="button"
-                        className={barStyles.removeBtn}
-                        onClick={() => handleRemoveApp(app._id)}
-                        title={`Remove ${app.name}`}
-                        aria-label={`Remove ${app.name}`}
-                      >
-                        <FiX />
-                      </button>
+                      <IconTooltip label={`Remove ${app.name}`} placement="top">
+                        <button
+                          type="button"
+                          className={barStyles.removeBtn}
+                          onClick={() => handleRemoveApp(app._id)}
+                          aria-label={`Remove ${app.name}`}
+                        >
+                          <FiX />
+                        </button>
+                      </IconTooltip>
                     </div>
                   ))}
                 </div>
@@ -304,13 +306,15 @@ function SelectionBar({ router }) {
                 </button>
 
                 <div className="controls">
-                  <button
-                    className="clear small"
-                    onClick={() => handleClear()}
-                    title="Clear selections"
-                  >
-                    <FiTrash />
-                  </button>
+                  <IconTooltip label="Clear selections" placement="top">
+                    <button
+                      className="clear small"
+                      onClick={() => handleClear()}
+                      aria-label="Clear selections"
+                    >
+                      <FiTrash />
+                    </button>
+                  </IconTooltip>
                   <Link href="/generate">
                     <button>
                       <FiDownload />
