@@ -20,3 +20,5 @@
 - [x] 4.2 本地 `next build && next start` 后用 `curl -I` 检查 `/apps?q=tags:%20browser`、`/apps?q=publisher:%20Mozilla`、`/apps?q=chrome` 带 `X-Robots-Tag: noindex, follow`，`/apps`、`/apps?page=2`、`/apps/Microsoft.PowerToys` 不带
 - [x] 4.3 在浏览器打开带 `q` 的 `/apps`，确认水合无报错、`<head>` 中恰有一个 `<meta name="robots" content="noindex, follow">`（含 API 出错的错误页）；页内切换到查询后出现、切回 `/apps` 后消失
 - [ ] 4.4 上线后用 `curl -I` 核对生产 nginx 未剥离 `X-Robots-Tag`，并在 Search Console 对 Soft 404 发起"验证修正"
+
+> 2026-12-24 按用户要求归档：生产环境 `curl -I` 已核对，`/apps?q=tags:%20browser`、`/apps?q=publisher:%20Mozilla`、`/apps?q=chrome` 均带 `x-robots-tag: noindex, follow`，`/apps`、`/apps?page=2`、`/apps/Microsoft.PowerToys` 不带，nginx 未剥离。Search Console 的"验证修正"需在仓库外操作，归档时尚未确认，故 4.4 仍未勾选。
