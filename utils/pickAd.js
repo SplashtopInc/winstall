@@ -22,6 +22,16 @@ export function pickAd(ads) {
   return ad;
 }
 
+/**
+ * The ad a `?ad=<id>` preview asks for, disabled ads included so they can be
+ * checked before going live. Does not read or write the session choice.
+ * @returns {object | null}
+ */
+export function findPreviewAd(ads, id) {
+  if (!Array.isArray(ads) || typeof id !== "string" || !id) return null;
+  return ads.find((ad) => ad?.id === id) || null;
+}
+
 export function buildAdHref(ad, placement = "unknown", contentSuffix = "a") {
   if (!ad?.targetUrl) return "#";
 

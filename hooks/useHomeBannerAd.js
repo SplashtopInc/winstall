@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import homeBannerAds from "../data/homeBannerAds.json";
+import { currentAdPreviewId } from "../utils/adPreview";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import {
   HOME_AD_ARMS_KEY,
@@ -7,6 +8,7 @@ import {
   HOME_BANNER_TIMEOUT_MS,
   adIdsFromApiResult,
   buildHomeBannerHref,
+  findHomeBannerPreviewAd,
   parseStoredArms,
   selectHomeBannerAd,
 } from "../utils/homeBannerAd";
@@ -47,6 +49,17 @@ export default function useHomeBannerAd() {
 
   useEffect(() => {
     if (homeBannerAds.length === 0) return undefined;
+
+    // `?ad=<id>` preview: show that ad at once, with no API call and no A/B
+    // assignment read or written. An unknown id falls through to the normal flow.
+    const previewAd = findHomeBannerPreviewAd(homeBannerAds, currentAdPreviewId());
+    if (previewAd) {
+      setState({
+        status: "resolved",
+        ad: { ...previewAd, href: buildHomeBannerHref(previewAd), preview: true },
+      });
+      return undefined;
+    }
 
     let settled = false;
     let mounted = true;

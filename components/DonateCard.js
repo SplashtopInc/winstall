@@ -31,6 +31,7 @@ const DonateCard = ({ addMargin = "both", placement = "home" }) => {
           rel="sponsored noopener"
           target="_blank"
           onClick={() => {
+            if (ad.preview) return;
             if (!Object.values(GTM_VALUE.adPlacement).includes(placement)) return;
             trackAdClick({
               adId: ad.id,

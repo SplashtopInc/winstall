@@ -45,12 +45,13 @@ function clearPointerOnCta(event) {
  */
 export default function HomeCarousel() {
   const { status, ad } = useHomeBannerAd();
-  // Counts once the ad is chosen and rendered; the placeholder never counts.
+  // Counts once the ad is chosen and rendered; the placeholder and `?ad=`
+  // previews never count.
   useAdImpression({
     adId: ad?.id,
     adPlacement: GTM_VALUE.adPlacement.homeCarousel,
     adProduct: ad?.product,
-    enabled: status === "resolved" && Boolean(ad),
+    enabled: status === "resolved" && Boolean(ad) && !ad.preview,
   });
 
   if (status === "empty") return null;
@@ -75,13 +76,14 @@ export default function HomeCarousel() {
         target="_blank"
         onMouseMove={trackPointerOnCta}
         onMouseLeave={clearPointerOnCta}
-        onClick={() =>
+        onClick={() => {
+          if (ad.preview) return;
           trackAdClick({
             adId: ad.id,
             adPlacement: GTM_VALUE.adPlacement.homeCarousel,
             adProduct: ad.product,
-          })
-        }
+          });
+        }}
       >
         {ad.cta}
       </a>

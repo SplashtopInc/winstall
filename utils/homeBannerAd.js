@@ -84,6 +84,17 @@ export function selectHomeBannerAd(list, adIds, options = {}) {
 }
 
 /**
+ * The ad a `?ad=<id>` preview asks for: any ad of `list` with that id and a
+ * known layout, whatever its experiment. Does not read window or storage.
+ * @returns {object | null}
+ */
+export function findHomeBannerPreviewAd(list, id) {
+  if (!Array.isArray(list) || typeof id !== "string" || !id) return null;
+  const ad = list.find((candidate) => candidate?.id === id);
+  return ad && isKnownLayout(ad) ? ad : null;
+}
+
+/**
  * Parse the stored A/B assignments; anything unusable counts as empty.
  * @returns {Record<string,string>}
  */
