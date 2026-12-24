@@ -6,7 +6,6 @@ import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
 import styles from "../styles/nav.module.scss";
 import {
-  FiArrowUpRight,
   FiMoon,
   FiSun,
   FiChevronDown,
@@ -99,56 +98,20 @@ function Nav() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <div className={styles.brandGroup}>
-          <Link href="/" className={styles.brand} aria-label="winstall home">
-            <img
-              src="/assets/winstallLogoHorizontal.svg"
-              alt=""
-              className={`${styles.brandLogo} ${styles.brandLogoLight}`}
-              draggable={false}
-            />
-            <img
-              src="/assets/winstallLogoHorizontalDark.svg"
-              alt=""
-              className={`${styles.brandLogo} ${styles.brandLogoDark}`}
-              draggable={false}
-            />
-          </Link>
-          <span className={styles.brandDivider} aria-hidden="true" />
-          <a
-            href="https://www.splashtop.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.brandPartner}
-            aria-label="Splashtop (opens in a new tab)"
-          >
-            <img
-              src="/assets/splashtopLogo.svg"
-              alt=""
-              className={`${styles.partnerLogo} ${styles.brandLogoLight}`}
-              draggable={false}
-            />
-            <img
-              src="/assets/splashtopLogoDark.svg"
-              alt=""
-              className={`${styles.partnerLogo} ${styles.brandLogoDark}`}
-              draggable={false}
-            />
-            <FiArrowUpRight
-              className={styles.partnerArrow}
-              size={12}
-              strokeWidth={2.5}
-              aria-hidden="true"
-            />
-            {/* Visual hint only; the aria-label already names the link */}
-            <span
-              className={`${styles.navTooltip} ${styles.navTooltipStart}`}
-              aria-hidden="true"
-            >
-              Visit splashtop.com
-            </span>
-          </a>
-        </div>
+        <Link href="/" className={styles.brand}>
+          <img
+            src="/assets/winstall_logo.svg"
+            alt="winstall"
+            className={`${styles.brandLogo} ${styles.brandLogoLight}`}
+            draggable={false}
+          />
+          <img
+            src="/assets/winstall_logo_dark.svg"
+            alt="winstall"
+            className={`${styles.brandLogo} ${styles.brandLogoDark}`}
+            draggable={false}
+          />
+        </Link>
 
         <div className={styles.nav}>
           <Link
