@@ -40,4 +40,5 @@
 - [x] 6.4 精简 `data/homeBannerAds.json`：去掉 `titleAccent`、`here`、`there`、`stats`、`stamp`，插画固定文字移到 `components/homeAds/creativeContent.js`，标题用 `\n` 分行并由 `components/homeAds/accentTitle.js` 高亮最后一行；删除 `sra_dm_dev_b1`；测试补上 `sba_home_ab_2` 两组文案一致、插画文字与文案一致两项
 - [x] 6.5 删除兜底广告 `sba-remote-access`，列表只留 4 条（`sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`）；兜底改为在列表第 1 条所属的实验内按分组选择，hook 每次都读取分组记录；补上兜底分组的单元测试
 - [x] 6.6 删除已无广告引用的配图 `public/assets/ads/home/remoteAccessSetup.svg`（原 `sba-remote-access` 使用）
+- [x] 6.7 修复悬停问题：去掉 CTA 悬停位移（会让铺满 banner 的点击层缩回按钮大小，造成闪烁）；广告外层从 `<article>` 改为 `<div>`，避开全站 `article a` 的紫色下边框和悬停半透明；按钮悬停样式只在鼠标位于按钮本身时出现（外壳用 `data-pointer-on-cta` 标记），整块仍可点击
 - [ ] 6.2 和市场确认三条新广告的最终 `utmCampaign` / `utmContent`，以及 "50% cheaper than AnyDesk, guaranteed" 的法务意见

@@ -27,10 +27,6 @@ $share: 52%;
 
 .cta {
   @include base.cta(#3397fa, #fff, rgba(51, 151, 250, 0.28));
-
-  .root:hover & {
-    box-shadow: 0 0 0 4px rgba(51, 151, 250, 0.28);
-  }
 }
 
 .art {

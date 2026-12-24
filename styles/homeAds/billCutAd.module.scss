@@ -39,10 +39,6 @@ $paper: #fbfaf6;
 
 .cta {
   @include base.cta(#ffd23f, #0a3e73, rgba(255, 210, 63, 0.35));
-
-  .root:hover & {
-    box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.35);
-  }
 }
 
 .note {

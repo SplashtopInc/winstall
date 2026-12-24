@@ -14,6 +14,28 @@ const LAYOUT_COMPONENTS = {
   billCut: BillCutAd,
 };
 
+// The CTA's ::after covers the whole ad, so `:hover` on the link is true
+// anywhere over the ad. Mark when the pointer is over the button itself, and
+// style the button's hover state from that mark instead.
+const POINTER_ON_CTA = "data-pointer-on-cta";
+
+function trackPointerOnCta(event) {
+  const link = event.currentTarget;
+  const box = link.getBoundingClientRect();
+  const onButton =
+    event.clientX >= box.left &&
+    event.clientX <= box.right &&
+    event.clientY >= box.top &&
+    event.clientY <= box.bottom;
+  if (link.hasAttribute(POINTER_ON_CTA) !== onButton) {
+    link.toggleAttribute(POINTER_ON_CTA, onButton);
+  }
+}
+
+function clearPointerOnCta(event) {
+  event.currentTarget.removeAttribute(POINTER_ON_CTA);
+}
+
 /**
  * Home page sponsored slot: one geo-targeted ad from data/homeBannerAds.json,
  * rendered by its layout component. The shell owns the placeholder, the slot
@@ -43,6 +65,8 @@ export default function HomeCarousel() {
         href={ad.href}
         rel="sponsored noopener"
         target="_blank"
+        onMouseMove={trackPointerOnCta}
+        onMouseLeave={clearPointerOnCta}
         onClick={() =>
           trackAdClick({
             adId: ad.id,

@@ -56,10 +56,6 @@ $split: polygon(28% 0, 100% 0, 100% 100%, 10% 100%);
 
 .cta {
   @include base.cta(#ffd66b, #1b1d3a, rgba(255, 214, 107, 0.3));
-
-  .root:hover & {
-    box-shadow: 0 0 0 4px rgba(255, 214, 107, 0.3);
-  }
 }
 
 .art {

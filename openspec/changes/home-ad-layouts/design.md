@@ -100,7 +100,15 @@
 - 每个版式的样式都包含 `@media (prefers-reduced-motion: reduce)`：关闭动画，并直接把元素设为最终状态（`billCut` 隐藏右半张、剪刀和剪切线，直接显示印章；`fpsHud` 固定显示 60、指针不动；`hereThere` 光点停在显示器一端）。不依赖"把动画时长设为 0"的通用写法，避免最终状态取决于浏览器的实现细节。
 - 大部分动画只改 `transform`、`opacity` 和 `stroke-dashoffset`。例外是 `billCut` 剪刀的 `top` 和 `fpsHud` 指针的 `left`/`top`：都是配图框内的小元素，重排范围只在配图框内，可以接受。
 
-### 7. 角标
+### 7. 悬停样式只跟随按钮本身
+
+- 整块可点击靠 CTA 的 `::after` 铺满 banner，所以链接的 `:hover` 在 banner 任何位置都成立。用户不希望鼠标落在空白处时按钮就变成悬停态。
+- 外壳在 CTA 上监听 `mousemove` / `mouseleave`，用 CTA 自身的 `getBoundingClientRect()`（不含 `::after`）判断指针是否在按钮上，并切换 `data-pointer-on-cta` 属性；各版式的按钮悬停样式改为 `[data-pointer-on-cta]` 和 `:focus-visible`。只改 DOM 属性、不触发 React 渲染。
+- 替代方案：另放一个不可聚焦的整块链接负责点击，CTA 单独负责悬停。这样 banner 里会有两个 `<a>`，违反"只有一个链接"的要求，否决。
+- 按钮悬停时不能用 `transform`：带变换的元素会成为其绝对定位后代的包含块，`::after` 会缩回按钮大小，悬停随即消失又出现，造成闪烁。
+- 广告外层用 `<div>` 而不是 `<article>`：`base.scss` 对 `article a` 加了紫色下边框和悬停半透明，对 `article h2/p` 也有样式，会漏进广告。
+
+### 8. 角标
 
 - `fromSplashtopTag.js` 渲染左上角角标：白底小方块里的 `assets/ads/home/splashtopMark.svg` 加文字 "From Splashtop"。图标 `alt=""`，文字可被读屏读出。
 - 只有新版式渲染角标；`classic` 继续用自己的 eyebrow，展示不变。

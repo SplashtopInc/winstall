@@ -109,9 +109,9 @@ $pad-y: 36px;
   text-decoration: none;
   transition: 0.2s background ease, 0.2s color ease, 0.2s border-color ease;
 
-  &:hover,
-  &:focus-visible,
-  .adSlide:hover & {
+  // See the shell: hover state only when the pointer is on the button itself.
+  &[data-pointer-on-cta],
+  &:focus-visible {
     border-color: #15151c;
     background: #15151c;
     color: #fff;

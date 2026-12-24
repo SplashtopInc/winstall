@@ -84,10 +84,11 @@
   white-space: nowrap;
   transition: box-shadow 0.15s ease;
 
-  // No transform here: a transformed CTA becomes the containing block of its
-  // full-banner ::after, the hit area shrinks to the button, hover drops, the
-  // transform goes away and hover comes back - the banner flickers.
-  &:hover,
+  // Hover state only when the pointer is on the button itself (the shell sets
+  // data-pointer-on-cta); plain :hover is true anywhere over the ad because of
+  // the full-banner ::after. No transform here either: a transformed CTA
+  // becomes the containing block of that ::after, which makes the ad flicker.
+  &[data-pointer-on-cta],
   &:focus-visible {
     box-shadow: 0 0 0 4px $ring;
     outline: none;

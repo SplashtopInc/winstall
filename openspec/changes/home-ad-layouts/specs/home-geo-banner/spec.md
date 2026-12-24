@@ -131,6 +131,37 @@ banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张�
 - **WHEN** 访客在宽度 375px 的视口中查看任一版式的 banner
 - **THEN** 配图位于文字区上方，标题、副标题（若有）和 CTA 依次排在配图下方
 
+### Requirement: banner 的出站链接与点击上报
+
+整个 banner MUST 可点击：在 banner 任意位置（包括文字、配图、CTA 和空白处）点击，效果 MUST 与点击 CTA 相同。鼠标悬停在 banner 任意位置时，指针 MUST 显示为可点击。只有当鼠标位于 CTA 按钮本身之上，或 CTA 获得键盘焦点时，CTA MUST 呈现悬停样式；鼠标位于 banner 其它位置时，CTA MUST NOT 呈现悬停样式。banner 内 MUST 只有一个链接，即 CTA，读屏软件和键盘 Tab 只会遇到这一个链接。
+
+CTA MUST 在新标签页打开该条广告的目标链接，链接 MUST 带 `rel="sponsored noopener"`。链接 MUST 带 `utm_source=winstall.app`、`utm_medium=referral`，以及该条广告各自的 `utm_campaign` 与 `utm_content`。已同意的用户点击 banner 时，站点 MUST 推送且只推送一条 `ws_ad_click`，其中 `ad_placement` 为 `home-carousel`，`ad_id` 为该条广告的 `id`，`ad_product` 为该条广告的 `product`。仅展示广告 MUST NOT 推送 `ws_ad_click`。
+
+#### Scenario: 点击 banner CTA
+
+- **WHEN** 已同意的用户点击 `sba_bill_cut` 的 CTA
+- **THEN** 新标签页打开带 `utm_source=winstall.app` 与 `utm_medium=referral` 的目标链接，`dataLayer` 出现一条 `ws_ad_click`，`ad_placement` 为 `home-carousel`，`ad_id` 为 `sba_bill_cut`
+
+#### Scenario: 点击 banner 的标题或配图
+
+- **WHEN** 已同意的用户点击 `sba_bill_cut` 的标题或配图
+- **THEN** 新标签页打开与 CTA 相同的目标链接，`dataLayer` 出现且只出现一条 `ws_ad_click`，`ad_id` 为 `sba_bill_cut`
+
+#### Scenario: 键盘只经过一个链接
+
+- **WHEN** 键盘用户用 Tab 键经过 banner
+- **THEN** 焦点只在 CTA 上停留一次
+
+#### Scenario: 只看不点不上报
+
+- **WHEN** 已同意的用户看到 banner 但没有点击
+- **THEN** `dataLayer` 不出现 `ws_ad_click`
+
+#### Scenario: 只有指向按钮时按钮才呈现悬停样式
+
+- **WHEN** 鼠标停在 banner 的标题、配图或空白处
+- **THEN** 指针显示为可点击，CTA 保持常态样式；鼠标移到 CTA 按钮上时，CTA 才呈现悬停样式
+
 ## ADDED Requirements
 
 ### Requirement: 同一实验内的分组保持不变
