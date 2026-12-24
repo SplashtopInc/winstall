@@ -29,12 +29,11 @@ function AdArt({ image, imageStatic }) {
 }
 
 /**
- * Classic layout: eyebrow, title, subtitle, CTA and trademark note on the
- * left; art image on the right; gradient from the ad's start/end colors.
+ * Classic layout: title, subtitle, CTA and trademark note on the left; art
+ * image on the right; gradient from the ad's start/end colors. The corner tag
+ * carries "From Splashtop", so there is no eyebrow line.
  */
 export default function ClassicAd({ ad, Cta }) {
-  const eyebrowIconSrc = publicAssetSrc(ad.eyebrowIcon);
-
   return (
     <div
       className={styles.adSlide}
@@ -49,14 +48,6 @@ export default function ClassicAd({ ad, Cta }) {
       </div>
       <div className={styles.adCopy}>
         <div className={styles.adTop}>
-          {ad.eyebrow ? (
-            <p className={styles.adEyebrow}>
-              {eyebrowIconSrc ? (
-                <img src={eyebrowIconSrc} alt="" width={14} height={14} />
-              ) : null}
-              {ad.eyebrow}
-            </p>
-          ) : null}
           <h2 className={styles.adName}>{ad.title}</h2>
           <p className={styles.adHeadline}>{ad.subtitle}</p>
         </div>

@@ -43,4 +43,6 @@
 - [x] 6.7 修复悬停问题：去掉 CTA 悬停位移（会让铺满 banner 的点击层缩回按钮大小，造成闪烁）；广告外层从 `<article>` 改为 `<div>`，避开全站 `article a` 的紫色下边框和悬停半透明；按钮悬停样式只在鼠标位于按钮本身时出现（外壳用 `data-pointer-on-cta` 标记），整块仍可点击
 - [x] 6.8 `classic` 版式也显示 From Splashtop 角标（`fromSplashtopTag` 新增 `tone="light"`），窄屏顶部内边距加到 44px 避免压住配图
 - [x] 6.9 去掉 From Splashtop 角标的 `backdrop-filter`（模糊会把圆角外的深色页面背景拉进广告，在角标左上角形成阴影），并给角标加与广告位一致的 22px 左上圆角
-- [ ] 6.2 和市场确认三条新广告的最终 `utmCampaign` / `utmContent`，以及 "50% cheaper than AnyDesk, guaranteed" 的法务意见
+- [x] 6.10 `utmCampaign` 按规则写死为 `261224_WW_WW_EN_Winstall_SBA_{HereThere|FpsHud|AnyDeskAlt|BillCut}`，`utmContent` 为 `home-1` 到 `home-4`；测试检查格式、产品码和唯一性
+- [x] 6.11 删除 `classic` 的 eyebrow（组件、样式、规范与场景），测试拒绝数据里出现 `eyebrow` / `eyebrowIcon`
+- [ ] 6.2 确认实际上线日期（与 `utmCampaign` 的 `261224` 不同时改日期段），以及 "50% cheaper than AnyDesk, guaranteed" 的法务意见

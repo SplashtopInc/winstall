@@ -190,8 +190,9 @@ const LAYOUT_KEYS = {
   fpsHud: ["subtitle"],
   billCut: ["subtitle"],
 };
-// Illustration text lives in components/homeAds/creativeContent.js, not in the data.
-const MOVED_KEYS = ["titleAccent", "here", "there", "stats", "stamp"];
+// Illustration text lives in components/homeAds/creativeContent.js, not in the
+// data; eyebrow lines were dropped (the corner tag says "From Splashtop").
+const MOVED_KEYS = ["titleAccent", "here", "there", "stats", "stamp", "eyebrow", "eyebrowIcon"];
 
 function assertText(ad, key) {
   assert.equal(typeof ad[key], "string", `${ad.id} missing ${key}`);
@@ -218,7 +219,7 @@ test("home banner ad list is non-empty with unique ids and complete entries", as
     assert.ok(HOME_AD_LAYOUTS.includes(layout), `${ad.id} has unknown layout ${layout}`);
     for (const key of [...COMMON_KEYS, ...LAYOUT_KEYS[layout]]) assertText(ad, key);
     for (const key of MOVED_KEYS) {
-      assert.equal(ad[key], undefined, `${ad.id} still sets ${key}; it belongs to the layout`);
+      assert.equal(ad[key], undefined, `${ad.id} still sets ${key}; no layout reads it from the data`);
     }
   }
 });
@@ -255,6 +256,18 @@ test("titleLines splits on line breaks only", async () => {
   assert.deepEqual(titleLines(undefined), []);
 });
 
+test("home banner utmCampaign follows YYMMDD_WW_WW_EN_Winstall_{Product}_{Angle}", () => {
+  const pattern = /^\d{6}_WW_WW_EN_Winstall_([A-Z]+)_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$/;
+  const campaigns = new Set();
+  for (const ad of homeBannerAds) {
+    const match = pattern.exec(ad.utmCampaign);
+    assert.ok(match, `${ad.id} utmCampaign ${ad.utmCampaign} breaks the naming rule`);
+    assert.equal(match[1], ad.product, `${ad.id} utmCampaign product code`);
+    campaigns.add(ad.utmCampaign);
+  }
+  assert.equal(campaigns.size, homeBannerAds.length, "each ad needs its own utmCampaign");
+});
+
 test("each A/B experiment in the list has at least two arms", () => {
   const counts = new Map();
   for (const ad of homeBannerAds) {
@@ -274,7 +287,7 @@ test("home banner UTM values and asset names never contain banner", async () => 
         assert.doesNotMatch(value, /banner/i, `${ad.id} ${key}=${value}`);
       }
     }
-    for (const key of ["image", "imageStatic", "eyebrowIcon"]) {
+    for (const key of ["image", "imageStatic"]) {
       if (ad[key]) assert.doesNotMatch(ad[key], /banner/i, `${ad.id} ${key}`);
     }
   }
@@ -284,7 +297,7 @@ test("home banner assets exist under public", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   for (const ad of homeBannerAds) {
-    for (const key of ["image", "imageStatic", "eyebrowIcon"]) {
+    for (const key of ["image", "imageStatic"]) {
       if (!ad[key]) continue;
       const file = path.join(__dirname, "..", "public", ad[key]);
       assert.ok(fs.existsSync(file), `${ad.id} ${key} -> ${ad[key]}`);

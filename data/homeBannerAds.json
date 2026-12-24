@@ -7,8 +7,8 @@
     "title": "You're in Tokyo.\nYour PC's in Austin.\nClose enough.",
     "cta": "Start free trial",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "sba_here_there",
-    "utmContent": "home-e"
+    "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_HereThere",
+    "utmContent": "home-1"
   },
   {
     "id": "sba_fps_hud",
@@ -19,8 +19,8 @@
     "subtitle": "Stream your computer in up to 4K at 60fps, with 4:4:4 color on the Performance plan.",
     "cta": "Start free trial",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "sba_fps_hud",
-    "utmContent": "home-c"
+    "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_FpsHud",
+    "utmContent": "home-2"
   },
   {
     "id": "sba_anydesk_alt",
@@ -30,8 +30,8 @@
     "subtitle": "Fast, secure remote access from Splashtop. Set up in minutes.",
     "cta": "Try it free",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "2612_DEV_EN_Winstall_SRA_AnyDeskAlt",
-    "utmContent": "home-anydesk",
+    "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_AnyDeskAlt",
+    "utmContent": "home-3",
     "image": "assets/ads/home/anydeskAltAnim.svg",
     "imageStatic": "assets/ads/home/anydeskAltStatic.svg",
     "trademarkNote": "AnyDesk is a trademark of its respective owner.",
@@ -47,8 +47,8 @@
     "subtitle": "Fast, secure remote access from Splashtop. Set up in minutes.",
     "cta": "Try it free",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "sba_bill_cut",
-    "utmContent": "home-g",
+    "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_BillCut",
+    "utmContent": "home-4",
     "trademarkNote": "AnyDesk is a trademark of its respective owner."
   }
 ]

@@ -41,7 +41,7 @@
 
 - `layout?`：`classic`（缺省）| `hereThere` | `fpsHud` | `billCut`。
 - `experiment?`：实验名，字符串。
-- 数据只放"每条广告自己的、会单独改的"内容：选择与追踪字段（`id`、`product`、`layout`、`experiment`、`targetUrl`、`utmCampaign`、`utmContent`）和文案（`title`、`subtitle`、`cta`、`trademarkNote`）。`classic` 被多条广告共用，所以它的视觉参数（`image`、`imageStatic`、`eyebrow`、`eyebrowIcon`、`startColor`、`endColor`）也留在数据里。
+- 数据只放"每条广告自己的、会单独改的"内容：选择与追踪字段（`id`、`product`、`layout`、`experiment`、`targetUrl`、`utmCampaign`、`utmContent`）和文案（`title`、`subtitle`、`cta`、`trademarkNote`）。`classic` 是通用版式，换一张配图、一组底色就能出一条新广告，所以它的视觉参数（`image`、`imageStatic`、`startColor`、`endColor`）留在数据里；当前只有 `sba_anydesk_alt` 使用它，仍保留为通用版式，方便以后不写代码就加广告。
 - 只服务一条广告的版式，其插画里的固定文字随设计一起改，放在 `components/homeAds/creativeContent.js`：`HERE_THERE_PLACES`（两地城市和时间）、`FPS_HUD_STATS`（三项参数）、`BILL_CUT_STAMP`（印章文字）。写成普通 JS 常量而不是写进 JSX，是为了让 Node 测试能读到它们。
 - 强调句不再单独成字段：标题里用 `\n` 分行，`hereThere` 和 `billCut` 把多行标题的最后一行高亮（`components/homeAds/accentTitle.js`）。这样 `sba_bill_cut` 与 `sba_anydesk_alt` 的标题去掉换行后完全相同。
 - 两条测试守住拆分后的一致性：`sba_home_ab_2` 两组的标题、副标题、CTA、商标声明忽略空白后必须相同；插画文字（城市名、"50%"、"Guaranteed"、三项参数）必须出现在对应广告的标题或副标题里。以后改文案时如果忘了改插画，测试会失败。
@@ -58,7 +58,18 @@
 现有的 `sba_anydesk_alt`（`classic`）也加入 `sba_home_ab_2`，和 `sba_bill_cut` 组成第二个 A/B：两条文案完全相同，只比较版式。
 
 - 文案取自设计稿；`sba_bill_cut` 的标题、副标题、CTA、商标声明照抄 `sba_anydesk_alt`。
-- 产品码都是 `SBA`。`utmCampaign` 暂时等于 id，`utmContent` 分别为 `home-e`、`home-c`、`home-g`，待市场确认后只改数据。
+- 产品码都是 `SBA`。`utmCampaign` 按 `.ai/knowledge/SPLASHTOP_AD_CREATIVES.md` §2 的规则写死完整串，不在代码里拼接（首页广告从 Geo 变更起就是这样，货架广告仍由 `buildAdHref` 拼接）：
+
+  | 广告 | `utmCampaign` | `utmContent` |
+  |---|---|---|
+  | `sba_here_there` | `261224_WW_WW_EN_Winstall_SBA_HereThere` | `home-1` |
+  | `sba_fps_hud` | `261224_WW_WW_EN_Winstall_SBA_FpsHud` | `home-2` |
+  | `sba_anydesk_alt` | `261224_WW_WW_EN_Winstall_SBA_AnyDeskAlt` | `home-3` |
+  | `sba_bill_cut` | `261224_WW_WW_EN_Winstall_SBA_BillCut` | `home-4` |
+
+  - `261224` 是暂定的开始日期（这组广告定稿的日期）。规则要求是"投放开始日期，投放期间不变"，如果实际上线日期不同，上线时只改这四个串的前 6 位。
+  - 同一实验的两组用不同的 Angle 标签，Splashtop 侧单看 UTM 就能区分 A/B 两组。
+  - 测试会检查每条广告的 `utmCampaign` 符合格式、产品码与 `product` 一致、四条互不相同。
 - 列表只保留 4 条，顺序为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`。原兜底广告 `sba-remote-access` 按用户要求删除；第 1 条属于 `sba_home_ab_1`，所以接口失败时访客在夜昼和帧数之间分组，而不是固定看到某一条，A/B 数据不会因为兜底而偏向一组。代价是 groupA 的访客在接口失败时会看到 `sba_home_ab_1` 的广告，并被记入该实验。它的配图 `public/assets/ads/home/remoteAccessSetup.svg` 已无引用，一并删除；`openspec/specs/home-geo-banner/design.md` 中提到它的是 Geo 变更当时的记录，不改。
 - 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也正好让它成为第二个 A/B 的对照组。
 
@@ -111,7 +122,7 @@
 ### 8. 角标
 
 - `fromSplashtopTag.js` 渲染左上角角标：白底小方块里的 `assets/ads/home/splashtopMark.svg` 加文字 "From Splashtop"。图标 `alt=""`，文字可被读屏读出。
-- 所有版式都渲染角标，保证 `sba_home_ab_2` 两组在角标上也一致。`tone="light"` 给 `classic` 的浅色渐变用（深色字、浅灰底），默认 `dark` 用在深色版式上。`classic` 窄屏的顶部内边距加到 44px，避免角标压住上方配图。`classic` 原有的 eyebrow 字段仍保留，当前没有广告使用。
+- 所有版式都渲染角标，保证 `sba_home_ab_2` 两组在角标上也一致。`tone="light"` 给 `classic` 的浅色渐变用（深色字、浅灰底），默认 `dark` 用在深色版式上。`classic` 窄屏的顶部内边距加到 44px，避免角标压住上方配图。`classic` 原有的 eyebrow（标题上方的 "From Splashtop" 小字）已删除：没有广告在用，而且和角标重复。测试会拒绝数据里再出现 `eyebrow` / `eyebrowIcon`。
 - 外层 `<section aria-label="Sponsored">` 和 CTA 的 `rel="sponsored"` 保持不变：前者告诉读屏软件这是广告位，后者告诉搜索引擎这是付费链接，二者与视觉角标是两回事。
 
 ## Risks / Trade-offs
@@ -133,6 +144,6 @@
 
 ## Open Questions
 
-- UTM 最终取值（`utmCampaign` / `utmContent`）待市场确认，只改数据，不影响 spec 和实现。
+- 实际上线日期若不是 `261224`，上线时改 `utmCampaign` 的日期段；只改数据，不影响 spec 和实现。
 - 是否新增广告曝光事件，以及 `ws_ad_click` 是否带上实验名：会修改 `gtm-event-tracking`，如需要另开变更。
 - 3 条新广告的最终 id 待和后端核对；改 id 只影响数据和测试用例里的字面量。

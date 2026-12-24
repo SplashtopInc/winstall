@@ -13,7 +13,7 @@
 - 新增 3 条广告：广告 1 用 `hereThere`，广告 2 用 `fpsHud`，二者同属实验 `sba_home_ab_1`；广告 3 用 `billCut`，与现有的 `sba_anydesk_alt`（`classic`）同属实验 `sba_home_ab_2`。
 - 新增 `experiment` 字段。接口返回的多个 id 属于同一实验时，前端不再固定取第一个，而是随机把访客分到其中一组，并在浏览器里记住，之后这个访客一直看到同一组。
 - **BREAKING**：调整 `home-geo-banner` 中"MUST NOT 沿用之前保存的选择结果"的规定：每次进入首页仍然重新请求接口，但同一实验内的分组结果会保留下来。
-- 所有版式左上角都显示"Splashtop 图标 + From Splashtop"角标，取代原先设计稿里的 "Sponsored" 文字；`classic` 用适配浅色背景的配色，原有的 eyebrow 仍可用。
+- 所有版式左上角都显示"Splashtop 图标 + From Splashtop"角标，取代原先设计稿里的 "Sponsored" 文字；`classic` 用适配浅色背景的配色，原有的 eyebrow（标题上方的 "From Splashtop" 小字）删除，由角标取代。
 - 新版式带 CSS 动画；系统开启"减少动画"时不播放动画，直接显示最终画面。
 - 不做深色模式：新旧版式在深色主题下都使用各自的浅色或深色固定配色。
 
@@ -35,4 +35,4 @@
 - 浏览器存储：新增一个 `localStorage` 键，只保存"实验名 → 分到的广告 id"，不含任何个人信息。
 - 后端：`winstall-api` 的 `config/ads.json` 要在 `default` 分组返回广告 1、2 的 id，在 `groupA` 分组返回 `sba_anydesk_alt` 和广告 3 的 id。前端不需要改接口。
 - 埋点：`ws_ad_click` 不变，`ad_id` 就能区分 A/B 两组。本变更不新增曝光事件，所以 A/B 只能比较两组的点击数和 Splashtop 侧的试用数（见 design.md Open Questions）。
-- UTM：沿用每条广告写完整串的做法，本次使用暂定值，待市场确认后只改数据。
+- UTM：沿用每条广告写完整串的做法，`utmCampaign` 按知识库规则 `YYMMDD_WW_WW_EN_Winstall_{Product}_{Angle}` 写死，`utmContent` 为 `home-1` 到 `home-4`。
