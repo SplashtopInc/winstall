@@ -58,9 +58,11 @@ export default function HomeCarousel() {
 
   return (
     <section className={styles.carousel} aria-label="Sponsored">
-      <article className={styles.slide} data-ad-id={ad.id} data-ad-layout={layout}>
+      {/* A div, not <article>: base.scss styles every `article a` (purple
+          underline, dimmed hover) and `article h2/p`, which leak into the ad. */}
+      <div className={styles.slide} data-ad-id={ad.id} data-ad-layout={layout}>
         <Layout ad={ad} Cta={Cta} />
-      </article>
+      </div>
     </section>
   );
 }
