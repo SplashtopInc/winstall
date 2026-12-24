@@ -38,4 +38,5 @@
 - [ ] 6.1 和后端核对 `config/ads.json`：`default` 分组为 `["sba_here_there", "sba_fps_hud"]`，`groupA` 分组为 `["sba_anydesk_alt", "sba_bill_cut"]`（建议写在 `placements.home` 下），id 与 `data/homeBannerAds.json` 完全一致；如后端改了 id，同步修改数据和测试
 - [x] 6.3 给 `sba_anydesk_alt` 和 `sba_bill_cut` 加上 `experiment: "sba_home_ab_2"`，使 groupA 的两条广告做 A/B；`npm test` 通过
 - [x] 6.4 精简 `data/homeBannerAds.json`：去掉 `titleAccent`、`here`、`there`、`stats`、`stamp`，插画固定文字移到 `components/homeAds/creativeContent.js`，标题用 `\n` 分行并由 `components/homeAds/accentTitle.js` 高亮最后一行；删除 `sra_dm_dev_b1`；测试补上 `sba_home_ab_2` 两组文案一致、插画文字与文案一致两项
+- [x] 6.5 删除兜底广告 `sba-remote-access`，列表只留 4 条（`sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`）；兜底改为在列表第 1 条所属的实验内按分组选择，hook 每次都读取分组记录；补上兜底分组的单元测试
 - [ ] 6.2 和市场确认三条新广告的最终 `utmCampaign` / `utmContent`，以及 "50% cheaper than AnyDesk, guaranteed" 的法务意见

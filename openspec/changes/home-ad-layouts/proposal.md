@@ -4,7 +4,8 @@
 
 ## What Changes
 
-- 首页广告列表 `data/homeBannerAds.json` 的每条广告新增 `layout` 字段，前端按它选择版式组件。现有广告使用 `classic` 版式，展示效果不变；已没有地区投放的 `sra_dm_dev_b1` 删除。
+- 首页广告列表 `data/homeBannerAds.json` 的每条广告新增 `layout` 字段，前端按它选择版式组件。现有广告使用 `classic` 版式，展示效果不变；已没有地区投放的 `sra_dm_dev_b1` 和原兜底广告 `sba-remote-access` 删除，列表只留 4 条。
+- 兜底改为：列表第 1 条属于实验时，接口失败的访客也在该实验内分组，而不是固定看到第 1 条。
 - 新增 3 种版式，设计稿见 `.demo/sra-hero-concepts.html`：
   - `hereThere`（方案 E）：夜昼斜切分屏，"You're in Tokyo. Your PC's in Austin. Close enough."
   - `fpsHud`（方案 C）：帧数计数器和 4K / 60fps / 4:4:4 参数，"Remote that doesn't feel remote."

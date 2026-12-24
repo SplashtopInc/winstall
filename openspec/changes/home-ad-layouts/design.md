@@ -59,7 +59,7 @@
 
 - 文案取自设计稿；`sba_bill_cut` 的标题、副标题、CTA、商标声明照抄 `sba_anydesk_alt`。
 - 产品码都是 `SBA`。`utmCampaign` 暂时等于 id，`utmContent` 分别为 `home-e`、`home-c`、`home-g`，待市场确认后只改数据。
-- 列表第 1 条仍是 `sba-remote-access`（`classic`、无实验），作为兜底；其后是 `sba_anydesk_alt` 和新增的 3 条。
+- 列表只保留 4 条，顺序为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`。原兜底广告 `sba-remote-access` 按用户要求删除；第 1 条属于 `sba_home_ab_1`，所以接口失败时访客在夜昼和帧数之间分组，而不是固定看到某一条，A/B 数据不会因为兜底而偏向一组。代价是 groupA 的访客在接口失败时会看到 `sba_home_ab_1` 的广告，并被记入该实验。
 - 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也正好让它成为第二个 A/B 的对照组。
 
 ### 3. 选择逻辑：纯函数 + 注入随机数和已存分组
@@ -68,7 +68,7 @@
 
 - `selectHomeBannerAd(list, adIds, { storedArms, random })` 返回 `{ ad, arm }`：
   1. 过滤出"本地存在且 `layout` 在 `HOME_AD_LAYOUTS` 中"的命中项，保持 `adIds` 顺序并去重。
-  2. 没有命中：返回 `{ ad: list[0], arm: null }`（兜底，不涉及分组）。
+  2. 没有命中（兜底）：看 `list[0]`。它不属于实验就返回它，`arm: null`；属于实验 X 就把列表中所有属于 X 的广告作为候选，按第 4 步选。
   3. 第一个命中项没有 `experiment`：返回它，`arm: null`。
   4. 第一个命中项属于实验 X：候选为命中项中所有属于 X 的广告。`storedArms[X]` 在候选中就用它；否则用 `random()` 等概率选一个。返回 `arm: { experiment: X, adId }`。
 - `random` 默认 `Math.random`，`storedArms` 默认 `{}`，函数本身不读 `window`，测试直接注入。
@@ -78,7 +78,7 @@
 
 - 键：`winstall_home_ad_arms`，值：`{"sba_home_ab_1": "sba_fps_hud"}` 这样的 JSON 对象。键名不含 "banner"。
 - hook 在接口返回后读取（解析失败视为 `{}`），选完若 `arm` 不为空就写回（只改该实验的那一项）。读写都包在 `try/catch` 里，失败时按本次结果展示。
-- 超时或接口返回空清单时不读也不写；返回了 id 但都没命中时会读取记录但不写回。两种情况都满足 spec「兜底时不动分组」（不改写记录）。
+- 每次都读取记录（包括超时和接口出错），因为兜底也可能落进实验；选出的 `arm` 和记录不同时才写回。
 - 为什么用 `localStorage` 不用 `sessionStorage`：A/B 要求同一个人多次访问看到同一组，会话级存储每次新开标签页就会重新分组。
 - 为什么不用 cookie：分组只在浏览器里用，不需要随请求发给服务器；也避免为一个分组值去调整 cookie 同意流程。
 - 隐私：只存实验名和广告 id，与 winstall 现有的 `winstall_ad_id`（sessionStorage）性质相同，不含用户标识。
@@ -109,7 +109,7 @@
 ## Risks / Trade-offs
 
 - [只比较点击数，A/B 结论精度有限] → 分组是等概率随机、且每人固定一组，两组的曝光量期望相等，点击数可以直接比较；需要更精确的点击率时，再另开变更加曝光事件。
-- [超时访客不进入实验] → 兜底广告不参与实验，超时的访客两组都不计，不会让某一组的数据偏移；代价是实验样本略少。
+- [接口失败的访客也进入实验] → 兜底在列表第 1 条所属的实验内分组，两组仍然等概率，不会让某一组的数据偏移；代价是这部分访客可能并不属于该实验对应的地区。
 - [后端同时返回实验广告和非实验广告时，顺序决定结果] → 规则是"看第一个命中项"：第一个属于实验才分组，否则直接展示它。后端配置时要注意顺序，tasks 中有一项与后端核对。
 - [`fpsHud` 和 `hereThere` 的循环动画持续占用少量渲染] → 只动 `transform`/`opacity`，由合成线程处理；需要时可以在 banner 离开视口时暂停，本变更暂不做。
 - [新版式文案变长导致超出占位高度] → 第 5 条的实测要求；`styles/homeCarousel.module.scss` 开头的注释同步说明新版式也受这个约束。

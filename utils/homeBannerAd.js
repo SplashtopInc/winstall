@@ -26,12 +26,28 @@ function experimentOf(ad) {
     : null;
 }
 
+function pickArm(candidates, experiment, storedArms, random) {
+  const storedId =
+    storedArms && typeof storedArms === "object" ? storedArms[experiment] : null;
+  let ad = candidates.find((candidate) => candidate.id === storedId);
+  if (!ad) {
+    const index = Math.min(
+      candidates.length - 1,
+      Math.max(0, Math.floor(random() * candidates.length))
+    );
+    ad = candidates[index];
+  }
+  return { ad, arm: { experiment, adId: ad.id } };
+}
+
 /**
  * Pick the home banner ad for the ids returned by `GET /ads`.
  * Hits are returned ids that exist in `list` with a known layout, in response
  * order. The first hit wins unless it belongs to an A/B experiment: then the
  * stored arm (if still a hit) or a uniformly random hit of that experiment
- * wins. No hit means the first ad of `list` (fallback, no arm).
+ * wins. No hit falls back to the first ad of `list`; when that ad belongs to
+ * an experiment, the same arm rule runs over every ad of that experiment in
+ * `list`, so fallback visitors stay split and sticky too.
  * Does not read window or storage.
  * @param {object[]} list banner-only ad list; order matters
  * @param {unknown} adIds `adIds` from the API response (anything non-array counts as empty)
@@ -56,23 +72,15 @@ export function selectHomeBannerAd(list, adIds, options = {}) {
     }
   }
 
-  if (hits.length === 0) return { ad: ads[0], arm: null };
+  // Fallback: the first ad of the list, or an arm of its experiment.
+  const pool = hits.length > 0 ? hits : ads.filter(isKnownLayout);
+  const first = hits.length > 0 ? hits[0] : ads[0];
+  const experiment = experimentOf(first);
+  if (!experiment) return { ad: first, arm: null };
 
-  const experiment = experimentOf(hits[0]);
-  if (!experiment) return { ad: hits[0], arm: null };
-
-  const candidates = hits.filter((ad) => experimentOf(ad) === experiment);
-  const storedId =
-    storedArms && typeof storedArms === "object" ? storedArms[experiment] : null;
-  let ad = candidates.find((candidate) => candidate.id === storedId);
-  if (!ad) {
-    const index = Math.min(
-      candidates.length - 1,
-      Math.max(0, Math.floor(random() * candidates.length))
-    );
-    ad = candidates[index];
-  }
-  return { ad, arm: { experiment, adId: ad.id } };
+  const candidates = pool.filter((ad) => experimentOf(ad) === experiment);
+  if (candidates.length === 0) return { ad: first, arm: null };
+  return pickArm(candidates, experiment, storedArms, random);
 }
 
 /**

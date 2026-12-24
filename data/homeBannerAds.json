@@ -1,36 +1,5 @@
 [
   {
-    "id": "sba-remote-access",
-    "product": "SBA",
-    "eyebrow": "From Splashtop",
-    "eyebrowIcon": "assets/ads/home/splashtopMark.svg",
-    "title": "Setting up this PC? Reach it from anywhere.",
-    "subtitle": "Open your desktop, files and apps from your laptop, tablet or phone.",
-    "cta": "Try it free",
-    "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "sra_dm_setup_a",
-    "utmContent": "home-a",
-    "image": "assets/ads/home/remoteAccessSetup.svg",
-    "startColor": "#E6F2FE",
-    "endColor": "#C9E0FA"
-  },
-  {
-    "id": "sba_anydesk_alt",
-    "product": "SBA",
-    "experiment": "sba_home_ab_2",
-    "title": "50% cheaper than AnyDesk, guaranteed.",
-    "subtitle": "Fast, secure remote access from Splashtop. Set up in minutes.",
-    "cta": "Try it free",
-    "targetUrl": "https://www.splashtop.com/products/remote-access",
-    "utmCampaign": "2612_DEV_EN_Winstall_SRA_AnyDeskAlt",
-    "utmContent": "home-anydesk",
-    "image": "assets/ads/home/anydeskAltAnim.svg",
-    "imageStatic": "assets/ads/home/anydeskAltStatic.svg",
-    "trademarkNote": "AnyDesk is a trademark of its respective owner.",
-    "startColor": "#E6F2FE",
-    "endColor": "#C9E0FA"
-  },
-  {
     "id": "sba_here_there",
     "product": "SBA",
     "layout": "hereThere",
@@ -52,6 +21,22 @@
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "utmCampaign": "sba_fps_hud",
     "utmContent": "home-c"
+  },
+  {
+    "id": "sba_anydesk_alt",
+    "product": "SBA",
+    "experiment": "sba_home_ab_2",
+    "title": "50% cheaper than AnyDesk, guaranteed.",
+    "subtitle": "Fast, secure remote access from Splashtop. Set up in minutes.",
+    "cta": "Try it free",
+    "targetUrl": "https://www.splashtop.com/products/remote-access",
+    "utmCampaign": "2612_DEV_EN_Winstall_SRA_AnyDeskAlt",
+    "utmContent": "home-anydesk",
+    "image": "assets/ads/home/anydeskAltAnim.svg",
+    "imageStatic": "assets/ads/home/anydeskAltStatic.svg",
+    "trademarkNote": "AnyDesk is a trademark of its respective owner.",
+    "startColor": "#E6F2FE",
+    "endColor": "#C9E0FA"
   },
   {
     "id": "sba_bill_cut",

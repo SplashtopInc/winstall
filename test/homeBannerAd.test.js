@@ -97,11 +97,45 @@ test("selectHomeBannerAd only draws among ads of the first hit's experiment", as
   assert.equal(selectHomeBannerAd(abList, ["e", "e"], { random: () => 0.99 }).ad.id, "e");
 });
 
-test("selectHomeBannerAd fallback never touches arms", async () => {
+test("selectHomeBannerAd fallback to a non-experiment ad has no arm", async () => {
   const { selectHomeBannerAd } = await load();
   const result = selectHomeBannerAd(abList, [], { storedArms: { ab1: "c" } });
   assert.equal(result.ad.id, "fallback");
   assert.equal(result.arm, null);
+});
+
+const abFirstList = [
+  { id: "e", layout: "hereThere", experiment: "ab1" },
+  { id: "c", layout: "fpsHud", experiment: "ab1" },
+  { id: "a", experiment: "ab2" },
+  { id: "g", layout: "billCut", experiment: "ab2" },
+];
+
+test("selectHomeBannerAd fallback splits the first ad's experiment", async () => {
+  const { selectHomeBannerAd } = await load();
+  for (const ids of [[], null, ["unknown_ad"]]) {
+    const low = selectHomeBannerAd(abFirstList, ids, { random: () => 0 });
+    const high = selectHomeBannerAd(abFirstList, ids, { random: () => 0.99 });
+    assert.equal(low.ad.id, "e");
+    assert.equal(high.ad.id, "c");
+    assert.deepEqual(high.arm, { experiment: "ab1", adId: "c" });
+  }
+});
+
+test("selectHomeBannerAd fallback keeps the stored arm", async () => {
+  const { selectHomeBannerAd } = await load();
+  const result = selectHomeBannerAd(abFirstList, [], {
+    storedArms: { ab1: "c", ab2: "a" },
+    random: () => 0,
+  });
+  assert.equal(result.ad.id, "c");
+  assert.deepEqual(result.arm, { experiment: "ab1", adId: "c" });
+});
+
+test("selectHomeBannerAd fallback never draws from another experiment", async () => {
+  const { selectHomeBannerAd } = await load();
+  const result = selectHomeBannerAd(abFirstList, [], { storedArms: { ab1: "g" }, random: () => 0.99 });
+  assert.equal(result.ad.id, "c");
 });
 
 test("parseStoredArms ignores unusable stored values", async () => {
@@ -178,8 +212,6 @@ test("home banner ad list is non-empty with unique ids and complete entries", as
 
   const ids = homeBannerAds.map((ad) => ad.id);
   assert.equal(new Set(ids).size, ids.length);
-
-  assert.equal(homeBannerAds[0].experiment, undefined, "fallback ad must not be in an experiment");
 
   for (const ad of homeBannerAds) {
     const layout = homeAdLayout(ad);

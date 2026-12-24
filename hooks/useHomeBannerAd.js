@@ -31,6 +31,7 @@ function storeArm(arms, arm) {
     // Storage blocked or full: this visit still shows the drawn arm.
   }
 }
+
 const PENDING = { status: "pending", ad: null };
 
 /**
@@ -55,8 +56,9 @@ export default function useHomeBannerAd() {
       settled = true;
       window.clearTimeout(timer);
       if (!mounted) return;
-      // Fallback paths pass [] and never read or write A/B assignments.
-      const storedArms = adIds.length > 0 ? readStoredArms() : {};
+      // Fallbacks (timeout, error, no hit) also land in an A/B arm when the
+      // list's first ad is in an experiment, so read assignments every time.
+      const storedArms = readStoredArms();
       const result = selectHomeBannerAd(homeBannerAds, adIds, { storedArms });
       if (result?.arm && storedArms[result.arm.experiment] !== result.arm.adId) {
         storeArm(storedArms, result.arm);
