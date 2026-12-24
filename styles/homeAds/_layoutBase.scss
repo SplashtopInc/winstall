@@ -82,12 +82,14 @@
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  transition: box-shadow 0.15s ease;
 
+  // No transform here: a transformed CTA becomes the containing block of its
+  // full-banner ::after, the hit area shrinks to the button, hover drops, the
+  // transform goes away and hover comes back - the banner flickers.
   &:hover,
   &:focus-visible {
     box-shadow: 0 0 0 4px $ring;
-    transform: translateY(-1px);
     outline: none;
   }
 }
