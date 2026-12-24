@@ -1,153 +1,159 @@
+// Single geo-targeted ad. The slot min-height per breakpoint covers the
+// tallest copy in data/homeBannerAds.json (measured), so the placeholder and
+// the ad occupy the same space on desktop. Re-measure when copy gets longer.
+$pad-y: 36px;
+
 .carousel {
+  --slot-art-h: 224px;
+  --slot-gap: 72px;
+  --slot-min-h: 296px;
+
   position: relative;
   margin: 28px 0 4px;
   overflow: hidden;
   border-radius: 22px;
 }
 
-.track {
-  display: flex;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .slide {
   position: relative;
   box-sizing: border-box;
-  flex: 0 0 100%;
-  height: 260px;
-  min-height: 260px;
+  min-height: var(--slot-min-h);
   overflow: hidden;
+}
+
+.placeholder {
+  background: linear-gradient(to bottom, #e6f2fe, #c9e0fa);
+  animation: placeholderPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes placeholderPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
 
 .adSlide {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: auto auto;
+  justify-content: center;
   align-items: center;
-  gap: 40px;
-  padding: 0 48px;
+  gap: var(--slot-gap);
+  padding: $pad-y 48px;
   color: #1b1b22;
   background: linear-gradient(
     to bottom,
-    var(--ad-start-color, #e7dffd),
-    var(--ad-end-color, #cebef4)
+    var(--ad-start-color, #e6f2fe),
+    var(--ad-end-color, #c9e0fa)
   );
 }
 
-.adDecor {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.adDecorImg {
-  position: absolute;
-  right: 0;
-  top: 0;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
 .adMedia {
-  position: relative;
-  z-index: 1;
+  order: 2;
   display: grid;
-  align-self: center;
-  justify-items: start;
+  justify-items: end;
 }
 
 .adImage {
   display: block;
-  width: 280px;
-  height: 180px;
-  object-fit: contain;
-  border-radius: 14px;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-.adMediaPlaceholder {
-  display: block;
-  width: min(100%, 200px);
-  aspect-ratio: 4 / 3;
-  border-radius: 16px;
-  background: color-mix(in srgb, #ffffff 55%, #f3d5b5);
-  box-shadow: inset 0 0 0 1px rgba(80, 50, 30, 0.08);
+  width: auto;
+  height: var(--slot-art-h);
+  filter: drop-shadow(0 8px 18px rgba(16, 42, 90, 0.18));
 }
 
 .adCopy {
-  position: relative;
-  z-index: 1;
+  order: 1;
   display: flex;
-  align-self: center;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 750px;
-  height: 180px;
   min-width: 0;
+  max-width: 760px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.adTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adBottom {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
-  gap: 8px;
-  padding-right: 8px;
+  gap: 10px;
+}
+
+.adEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 -2px;
+  color: #4f5b6b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  img {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
 }
 
 .adName {
   margin: 0;
   color: #1a1a2e;
-  font-size: 26px;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .adHeadline {
+  max-width: 600px;
   margin: 0;
-  color: #1a1a2e;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.adBody {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  color: #5c5c70;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 14px;
+  color: #3a4256;
+  font-size: 19px;
   font-weight: 400;
   line-height: 1.45;
+  text-wrap: balance;
 }
 
 .adCta {
   display: inline-flex;
-  min-height: 40px;
-  margin-top: auto;
-  padding: 0 22px;
+  min-height: 48px;
+  padding: 0 30px;
   align-items: center;
   justify-content: center;
   border: 1.5px solid rgba(27, 27, 34, 0.82);
   border-radius: 999px;
   background: transparent;
   color: #15151c;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   text-decoration: none;
   transition: 0.2s background ease, 0.2s color ease, 0.2s border-color ease;
 
+  // Stretch the only link over the whole banner (positioned against .slide),
+  // so any click on the banner is a click on the CTA.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  .adSlide:hover & {
     border-color: #15151c;
     background: #15151c;
     color: #fff;
@@ -155,112 +161,87 @@
   }
 }
 
-.controls {
-  position: absolute;
-  right: 16px;
-  bottom: 12px;
-  z-index: 3;
-  display: inline-flex;
-  height: 44px;
-  align-items: stretch;
-  background: transparent;
-  color: #2c2c34;
+.adNote {
+  margin: 0;
+  color: #4f5b6b;
+  font-size: 11.5px;
+  line-height: 1.3;
 }
 
-.ctrl {
-  display: inline-flex;
-  min-width: 44px;
-  padding: 0 12px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    opacity: 0.7;
-    outline: none;
-  }
-
-  svg {
-    display: block;
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.status {
-  display: inline-flex;
-  min-width: 64px;
-  padding: 0 10px;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  user-select: none;
-  white-space: nowrap;
-}
-
-@media (max-width: 790px) {
-  .adSlide {
-    gap: 40px;
-    padding: 0 40px 0 48px;
+@media (max-width: 1360px) {
+  .carousel {
+    --slot-art-h: 206px;
+    --slot-gap: 48px;
+    --slot-min-h: 280px;
   }
 
   .adName {
-    font-size: 24px;
+    font-size: 30px;
+    white-space: normal;
   }
 
   .adHeadline {
-    font-size: 15px;
-  }
-
-  .adMediaPlaceholder {
-    width: min(100%, 160px);
+    font-size: 18px;
   }
 }
 
-@media (max-width: 590px) {
-  .slide {
-    height: auto;
-    min-height: 240px;
+@media (max-width: 1200px) {
+  .carousel {
+    --slot-art-h: 188px;
+    --slot-gap: 36px;
+    --slot-min-h: 284px;
+  }
+
+  .adName {
+    font-size: 28px;
+  }
+
+  .adHeadline {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .carousel {
+    --slot-min-h: 308px;
+  }
+}
+
+@media (max-width: 900px) {
+  .carousel {
+    --slot-min-h: 420px;
   }
 
   .adSlide {
     grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 0 18px;
+    justify-content: stretch;
+    gap: 16px;
+    padding: 24px 20px;
   }
 
   .adMedia {
-    min-height: 0;
+    order: 0;
+    justify-items: center;
   }
 
-  .adMediaPlaceholder {
-    width: min(100%, 140px);
-    aspect-ratio: 16 / 10;
+  .adImage {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+
+  .adCopy {
+    gap: 20px;
   }
 
   .adName {
-    font-size: 22px;
-  }
-
-  .adHeadline {
-    font-size: 14px;
-  }
-
-  .adBody {
-    font-size: 13px;
+    font-size: 26px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track {
-    transition: none;
+  .placeholder {
+    animation: none;
+    opacity: 0.7;
   }
 }

@@ -10,8 +10,6 @@
     "targetUrl": "https://www.splashtop.com/compare/teamviewer-alternative",
     "start-color": "#E7DFFD",
     "end-color": "#CEBEF4",
-    "image": "assets/ads/ad_stb.png",
-    "banner-bg": "assets/ads/banner_bg_pinkpurple.svg",
     "enabled": true
   },
   {
@@ -25,8 +23,6 @@
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "start-color": "#E1DFFD",
     "end-color": "#C3BEF4",
-    "image": "assets/ads/ad_stb.png",
-    "banner-bg": "assets/ads/banner_bg_purple.svg",
     "enabled": true
   },
   {
@@ -40,8 +36,6 @@
     "targetUrl": "https://www.splashtop.com/aem",
     "start-color": "#DFE8FD",
     "end-color": "#BECFF4",
-    "image": "assets/ads/ad_aem.png",
-    "banner-bg": "assets/ads/banner_bg_blue.svg",
     "enabled": true
   },
   {
@@ -55,8 +49,6 @@
     "targetUrl": "https://www.splashtop.com/compare/teamviewer-alternative/remote-support-vs-teamviewer-single",
     "start-color": "#D8EDEB",
     "end-color": "#B8E3DF",
-    "image": "assets/ads/ad_remote_support.png",
-    "banner-bg": "assets/ads/banner_bg_green.svg",
     "enabled": true
   },
   {
@@ -70,8 +62,6 @@
     "targetUrl": "https://www.splashtop.com/sos",
     "start-color": "#D8EDEB",
     "end-color": "#B8E3DF",
-    "image": "assets/ads/ad_remote_support.png",
-    "banner-bg": "assets/ads/banner_bg_green.svg",
     "enabled": true
   },
   {
@@ -85,8 +75,6 @@
     "targetUrl": "https://www.splashtop.com/enterprise",
     "start-color": "#E6EBF1",
     "end-color": "#DCE6F4",
-    "image": "assets/ads/ad_enterprise.png",
-    "banner-bg": "assets/ads/banner_bg_gray.svg",
     "enabled": true
   },
   {
@@ -100,8 +88,6 @@
     "targetUrl": "https://www.splashtop.com/secure",
     "start-color": "#DFF4FD",
     "end-color": "#BEE4F4",
-    "image": "assets/ads/ad_ssw.png",
-    "banner-bg": "assets/ads/banner_bg_lightblue.svg",
     "enabled": true
   },
   {
@@ -115,8 +101,6 @@
     "targetUrl": "https://www.splashtop.com/shield",
     "start-color": "#DFF4FD",
     "end-color": "#BEE4F4",
-    "image": "assets/ads/ad_shield.png",
-    "banner-bg": "assets/ads/banner_bg_lightblue.svg",
     "enabled": true
   }
 ]

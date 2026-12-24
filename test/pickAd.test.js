@@ -1,54 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const bannerAds = [
-  { id: "sba-1", product: "SBA", enabled: true },
-  { id: "sba-2", product: "SBA", enabled: true },
-  { id: "aem-1", product: "AEM", enabled: true },
-  { id: "ent-1", product: "ENT", enabled: true },
+const shelfAds = [
+  { id: "sba-1", product: "SBA", angle: "Switch_TV", targetUrl: "https://www.splashtop.com/a", enabled: true },
+  { id: "aem-1", product: "AEM", angle: "FleetDeploy", targetUrl: "https://www.splashtop.com/b", enabled: false },
 ];
-
-function productsOf(selected) {
-  return selected.map((ad) => ad.product);
-}
-
-test("selectDistinctProductAds never pairs two creatives of one product", async () => {
-  const { selectDistinctProductAds } = await import("../utils/pickAd.js");
-
-  for (let i = 0; i < 40; i += 1) {
-    const selected = selectDistinctProductAds(bannerAds);
-    assert.equal(selected.length, 2);
-    assert.equal(new Set(productsOf(selected)).size, 2);
-    const sbaCount = selected.filter((ad) => ad.product === "SBA").length;
-    assert.ok(sbaCount <= 1);
-  }
-});
-
-test("selectDistinctProductAds returns one ad when every creative shares a product", async () => {
-  const { selectDistinctProductAds } = await import("../utils/pickAd.js");
-  const ads = [
-    { id: "sba-1", product: "SBA", enabled: true },
-    { id: "sba-2", product: " SBA ", enabled: true },
-  ];
-
-  const selected = selectDistinctProductAds(ads, 2, () => 0);
-  assert.equal(selected.length, 1);
-  assert.equal(selected[0].product.trim(), "SBA");
-});
-
-test("selectDistinctProductAds treats a blank product as its own group", async () => {
-  const { selectDistinctProductAds } = await import("../utils/pickAd.js");
-  const ads = [
-    { id: "bare-1", product: "   ", enabled: true },
-    { id: "bare-2", enabled: true },
-  ];
-
-  const selected = selectDistinctProductAds(ads, 2, () => 0);
-  assert.deepEqual(
-    selected.map((ad) => ad.id).sort(),
-    ["bare-1", "bare-2"]
-  );
-});
 
 function installSession() {
   const store = new Map();
@@ -69,51 +25,31 @@ function clearSession() {
   delete globalThis.sessionStorage;
 }
 
-test.describe("home banner session", { concurrency: false }, () => {
-  test("pickHomeBannerAds redraws a cached pair that shares a product", async () => {
-    const { pickHomeBannerAds, BANNER_SESSION_KEY } = await import(
-      "../utils/pickAd.js"
-    );
+test.describe("shelf ad session", { concurrency: false }, () => {
+  test("pickAd only draws enabled ads and keeps the session choice", async () => {
+    const { pickAd } = await import("../utils/pickAd.js");
     const store = installSession();
-    store.set(BANNER_SESSION_KEY, JSON.stringify(["sba-1", "sba-2"]));
-
     try {
-      const selected = pickHomeBannerAds(bannerAds);
-      assert.equal(selected.length, 2);
-      assert.equal(new Set(productsOf(selected)).size, 2);
-      const stored = JSON.parse(store.get(BANNER_SESSION_KEY));
-      assert.deepEqual(
-        stored,
-        selected.map((ad) => ad.id)
-      );
-      assert.notDeepEqual(stored, ["sba-1", "sba-2"]);
+      assert.equal(pickAd(shelfAds).id, "sba-1");
+      assert.equal(store.get("winstall_ad_id"), "sba-1");
+      assert.equal(pickAd(shelfAds).id, "sba-1");
     } finally {
       clearSession();
     }
   });
 
-  test("pickHomeBannerAds keeps a cached pair from different products", async () => {
-    const { pickHomeBannerAds, BANNER_SESSION_KEY } = await import(
-      "../utils/pickAd.js"
-    );
-    const store = installSession();
-    store.set(BANNER_SESSION_KEY, JSON.stringify(["ent-1", "aem-1"]));
-
-    try {
-      const selected = pickHomeBannerAds(bannerAds);
-      assert.deepEqual(
-        selected.map((ad) => ad.id),
-        ["ent-1", "aem-1"]
-      );
-      assert.equal(store.get(BANNER_SESSION_KEY), JSON.stringify(["ent-1", "aem-1"]));
-    } finally {
-      clearSession();
-    }
-  });
-
-  test("pickHomeBannerAds returns nothing on the server", async () => {
-    const { pickHomeBannerAds } = await import("../utils/pickAd.js");
+  test("pickAd returns null on the server", async () => {
+    const { pickAd } = await import("../utils/pickAd.js");
     clearSession();
-    assert.deepEqual(pickHomeBannerAds(bannerAds), []);
+    assert.equal(pickAd(shelfAds), null);
   });
+});
+
+test("buildAdHref keeps the shelf UTM convention", async () => {
+  const { buildAdHref } = await import("../utils/pickAd.js");
+  const href = new URL(buildAdHref(shelfAds[0], "apps-list"));
+  assert.equal(href.searchParams.get("utm_source"), "winstall.app");
+  assert.equal(href.searchParams.get("utm_medium"), "referral");
+  assert.equal(href.searchParams.get("utm_campaign"), "260731_WW_WW_EN_Winstall_SBA_Switch_TV");
+  assert.equal(href.searchParams.get("utm_content"), "apps-list-a");
 });
