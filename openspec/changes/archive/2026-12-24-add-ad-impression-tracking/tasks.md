@@ -20,3 +20,5 @@
 
 - [ ] 4.1 在 GTM 容器中新增 `ws_ad_impression` 的触发器和 GA4 事件标签（参数 `ad_id`、`ad_placement`、`ad_product`、`page_path`）并发布，需要有容器权限的人操作
 - [ ] 4.2 上线后在 GA4 DebugView 中确认 `ws_ad_impression` 到达，参数完整
+
+> 2026-12-24 按用户要求归档：4.1、4.2 需要有 GTM 容器和 GA4 权限的人在仓库外完成，归档时仍未勾选。
