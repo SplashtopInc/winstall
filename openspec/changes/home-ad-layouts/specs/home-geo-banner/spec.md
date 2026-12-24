@@ -105,7 +105,7 @@
 
 banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张、页码或自动轮播。banner MUST 按该条广告的版式展示。
 
-`classic` 版式：banner 背景 MUST 为从该条起始色到结束色的渐变，MUST NOT 再显示额外的背景装饰图。文字区 MUST 从上到下依次展示：eyebrow（若有）、标题、副标题、CTA 按钮、商标声明（若有）。没有 eyebrow 或商标声明的广告，MUST NOT 为它们留出空白。`classic` 版式 MUST NOT 显示「非 classic 版式的公共要求」中的角标。
+`classic` 版式：banner 背景 MUST 为从该条起始色到结束色的渐变，MUST NOT 再显示额外的背景装饰图。文字区 MUST 从上到下依次展示：eyebrow（若有）、标题、副标题、CTA 按钮、商标声明（若有）。没有 eyebrow 或商标声明的广告，MUST NOT 为它们留出空白。`classic` 版式左上角 MUST 同样显示 Splashtop 图标加 "From Splashtop" 的角标，配色适配浅色背景，且角标 MUST NOT 遮挡配图或文字。
 
 所有版式在视口宽度大于 900px 时，文字区 MUST 在左、配图在右，二者垂直居中；视口宽度不大于 900px 时，配图 MUST 在文字区上方并水平居中。配图 MUST 作为装饰内容，对读屏软件隐藏。
 
@@ -125,6 +125,11 @@ banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张�
 
 - **WHEN** 访客的系统开启了"减少动画"，展示的 `classic` 广告同时提供了动画配图和静态配图
 - **THEN** banner 只显示静态配图
+
+#### Scenario: classic 版式也显示角标
+
+- **WHEN** 访客看到 `classic` 版式的 `sba_anydesk_alt`
+- **THEN** banner 左上角显示 Splashtop 图标和 "From Splashtop"，在宽屏和 375px 窄屏下都不遮挡配图与文字
 
 #### Scenario: 窄屏配图在上
 

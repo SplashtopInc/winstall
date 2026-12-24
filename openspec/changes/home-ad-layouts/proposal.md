@@ -13,7 +13,7 @@
 - 新增 3 条广告：广告 1 用 `hereThere`，广告 2 用 `fpsHud`，二者同属实验 `sba_home_ab_1`；广告 3 用 `billCut`，与现有的 `sba_anydesk_alt`（`classic`）同属实验 `sba_home_ab_2`。
 - 新增 `experiment` 字段。接口返回的多个 id 属于同一实验时，前端不再固定取第一个，而是随机把访客分到其中一组，并在浏览器里记住，之后这个访客一直看到同一组。
 - **BREAKING**：调整 `home-geo-banner` 中"MUST NOT 沿用之前保存的选择结果"的规定：每次进入首页仍然重新请求接口，但同一实验内的分组结果会保留下来。
-- 新版式左上角显示"Splashtop 图标 + From Splashtop"角标，取代原先设计稿里的 "Sponsored" 文字。`classic` 版式保持现有的 eyebrow，不显示角标。
+- 所有版式左上角都显示"Splashtop 图标 + From Splashtop"角标，取代原先设计稿里的 "Sponsored" 文字；`classic` 用适配浅色背景的配色，原有的 eyebrow 仍可用。
 - 新版式带 CSS 动画；系统开启"减少动画"时不播放动画，直接显示最终画面。
 - 不做深色模式：新旧版式在深色主题下都使用各自的浅色或深色固定配色。
 

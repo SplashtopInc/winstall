@@ -111,7 +111,7 @@
 ### 8. 角标
 
 - `fromSplashtopTag.js` 渲染左上角角标：白底小方块里的 `assets/ads/home/splashtopMark.svg` 加文字 "From Splashtop"。图标 `alt=""`，文字可被读屏读出。
-- 只有新版式渲染角标；`classic` 继续用自己的 eyebrow，展示不变。
+- 所有版式都渲染角标，保证 `sba_home_ab_2` 两组在角标上也一致。`tone="light"` 给 `classic` 的浅色渐变用（深色字、浅灰底），默认 `dark` 用在深色版式上。`classic` 窄屏的顶部内边距加到 44px，避免角标压住上方配图。`classic` 原有的 eyebrow 字段仍保留，当前没有广告使用。
 - 外层 `<section aria-label="Sponsored">` 和 CTA 的 `rel="sponsored"` 保持不变：前者告诉读屏软件这是广告位，后者告诉搜索引擎这是付费链接，二者与视觉角标是两回事。
 
 ## Risks / Trade-offs

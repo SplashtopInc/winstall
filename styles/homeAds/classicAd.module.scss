@@ -152,7 +152,8 @@ $pad-y: 36px;
     grid-template-columns: 1fr;
     justify-content: stretch;
     gap: 16px;
-    padding: 24px 20px;
+    // Room for the From Splashtop tag above the art.
+    padding: 44px 20px 24px;
   }
 
   .adMedia {

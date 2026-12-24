@@ -1,4 +1,5 @@
 import styles from "../../styles/homeAds/classicAd.module.scss";
+import FromSplashtopTag from "./fromSplashtopTag";
 import { publicAssetSrc } from "./publicAssetSrc";
 
 // Fallback intrinsic size; the browser switches to the SVG's own ratio once loaded.
@@ -42,6 +43,7 @@ export default function ClassicAd({ ad, Cta }) {
         "--ad-end-color": ad.endColor,
       }}
     >
+      <FromSplashtopTag tone="light" />
       <div className={styles.adMedia} aria-hidden="true">
         <AdArt image={ad.image} imageStatic={ad.imageStatic} />
       </div>
