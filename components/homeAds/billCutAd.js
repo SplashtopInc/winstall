@@ -1,4 +1,6 @@
 import styles from "../../styles/homeAds/billCutAd.module.scss";
+import AccentTitle from "./accentTitle";
+import { BILL_CUT_STAMP } from "./creativeContent";
 import FromSplashtopTag from "./fromSplashtopTag";
 
 function Receipt() {
@@ -31,16 +33,19 @@ function Receipt() {
 /**
  * billCut layout: scissors cut a "$$$$" bill in half, the right half drops
  * away and a stamp lands. Plays once. No real prices, no competitor logos.
+ * Title lines come from "\n"; the last line is highlighted.
  */
 export default function BillCutAd({ ad, Cta }) {
   return (
     <div className={styles.root}>
       <FromSplashtopTag />
       <div className={styles.copy}>
-        <h2 className={styles.title}>
-          {ad.title}
-          {ad.titleAccent ? <em className={styles.accent}>{ad.titleAccent}</em> : null}
-        </h2>
+        <AccentTitle
+          title={ad.title}
+          className={styles.title}
+          lineClassName={styles.line}
+          accentClassName={`${styles.line} ${styles.accent}`}
+        />
         {ad.subtitle ? <p className={styles.subtitle}>{ad.subtitle}</p> : null}
         <Cta className={styles.cta} />
       </div>
@@ -62,13 +67,11 @@ export default function BillCutAd({ ad, Cta }) {
             </svg>
           </span>
         </div>
-        {ad.stamp ? (
-          <span className={styles.stamp}>
-            <span className={styles.stampSmall}>{ad.stamp.top}</span>
-            <span className={styles.stampBig}>{ad.stamp.value}</span>
-            <span className={styles.stampSmall}>{ad.stamp.bottom}</span>
-          </span>
-        ) : null}
+        <span className={styles.stamp}>
+          <span className={styles.stampSmall}>{BILL_CUT_STAMP.top}</span>
+          <span className={styles.stampBig}>{BILL_CUT_STAMP.value}</span>
+          <span className={styles.stampSmall}>{BILL_CUT_STAMP.bottom}</span>
+        </span>
       </div>
     </div>
   );

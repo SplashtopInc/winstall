@@ -20,7 +20,7 @@
 - 不做深色模式。
 - 不改 `winstall-api`，也不维护它的分组配置。
 - 不支持权重分流：同一实验内各组等概率。
-- 不按地区替换 `hereThere` 的城市名（数据里写死 Tokyo / Austin），以后需要时再加。
+- 不按地区替换 `hereThere` 的城市名（写死在 `creativeContent.js` 里，Tokyo / Austin），以后需要时再加。
 
 ## Decisions
 
@@ -32,7 +32,7 @@
 - 版式表 `HOME_AD_LAYOUTS` 定义在 `utils/homeBannerAd.js`，只是一组字符串，供选择逻辑判断"版式是否认识"；组件映射在外壳里，避免纯函数引入 React。
 - 替代方案：
   - 把视觉写成配置字段（渐变、坐标、动画时长）：这几个版式差异太大，配置会变成"用 JSON 写 CSS"，否决。
-  - 把配图导出成动画 SVG，沿用现有 `classic` 的 `<img>`：版式里有城市名、时间、参数等需要随数据变化的文字，放进 SVG 就得为每条广告重新导出；而且 `hereThere` 的夜昼背景铺满整个 banner，不是一张右侧配图能表达的，否决。
+  - 把配图导出成动画 SVG，沿用现有 `classic` 的 `<img>`：标题、副标题、CTA 要作为真实文字供读屏读出，且城市名、参数这些插画文字也要和文案一起被测试校验，放进 SVG 就做不到；而且 `hereThere` 的夜昼背景铺满整个 banner，不是一张右侧配图能表达的，否决。
   - 用 `next/dynamic` 按需加载版式：目前只有 4 个版式，代码量小，按需加载会在 1.5 秒的占位之后再多一次请求，得不偿失。以后版式超过 6 个再考虑。
 
 ### 2. 数据结构
@@ -41,11 +41,11 @@
 
 - `layout?`：`classic`（缺省）| `hereThere` | `fpsHud` | `billCut`。
 - `experiment?`：实验名，字符串。
-- 版式专用字段：
-  - `hereThere`：`titleAccent`、`here: { city, time }`、`there: { city, time }`。
-  - `fpsHud`：`stats: [{ value, label }]`。
-  - `billCut`：`titleAccent`（标题末尾高亮的部分，例如 "guaranteed."）、`stamp: { top, value, bottom }`，以及可选的 `trademarkNote`。
-- `classic` 专用的 `image`、`startColor`、`endColor` 等字段在新版式里不填。
+- 数据只放"每条广告自己的、会单独改的"内容：选择与追踪字段（`id`、`product`、`layout`、`experiment`、`targetUrl`、`utmCampaign`、`utmContent`）和文案（`title`、`subtitle`、`cta`、`trademarkNote`）。`classic` 被多条广告共用，所以它的视觉参数（`image`、`imageStatic`、`eyebrow`、`eyebrowIcon`、`startColor`、`endColor`）也留在数据里。
+- 只服务一条广告的版式，其插画里的固定文字随设计一起改，放在 `components/homeAds/creativeContent.js`：`HERE_THERE_PLACES`（两地城市和时间）、`FPS_HUD_STATS`（三项参数）、`BILL_CUT_STAMP`（印章文字）。写成普通 JS 常量而不是写进 JSX，是为了让 Node 测试能读到它们。
+- 强调句不再单独成字段：标题里用 `\n` 分行，`hereThere` 和 `billCut` 把多行标题的最后一行高亮（`components/homeAds/accentTitle.js`）。这样 `sba_bill_cut` 与 `sba_anydesk_alt` 的标题去掉换行后完全相同。
+- 两条测试守住拆分后的一致性：`sba_home_ab_2` 两组的标题、副标题、CTA、商标声明忽略空白后必须相同；插画文字（城市名、"50%"、"Guaranteed"、三项参数）必须出现在对应广告的标题或副标题里。以后改文案时如果忘了改插画，测试会失败。
+- 删除了已没有地区投放的 `sra_dm_dev_b1`。
 
 新增 3 条（id 为暂定值，要和后端 `config/ads.json` 一致后再定稿）：
 
@@ -53,12 +53,14 @@
 |---|---|---|---|
 | `sba_here_there` | `hereThere` | `sba_home_ab_1` | 后端 `default` 分组 |
 | `sba_fps_hud` | `fpsHud` | `sba_home_ab_1` | 后端 `default` 分组 |
-| `sba_bill_cut` | `billCut` | 无 | 后端 `groupA` 分组 |
+| `sba_bill_cut` | `billCut` | `sba_home_ab_2` | 后端 `groupA` 分组 |
+
+现有的 `sba_anydesk_alt`（`classic`）也加入 `sba_home_ab_2`，和 `sba_bill_cut` 组成第二个 A/B：两条文案完全相同，只比较版式。
 
 - 文案取自设计稿；`sba_bill_cut` 的标题、副标题、CTA、商标声明照抄 `sba_anydesk_alt`。
 - 产品码都是 `SBA`。`utmCampaign` 暂时等于 id，`utmContent` 分别为 `home-e`、`home-c`、`home-g`，待市场确认后只改数据。
-- 列表顺序不变，第 1 条仍是 `sba-remote-access`（`classic`、无实验），新增的 3 条追加在末尾。
-- 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也方便后端随时切回旧样式。代价是两条广告文案重复，后端只要不同时配置它们就没有影响。
+- 列表第 1 条仍是 `sba-remote-access`（`classic`、无实验），作为兜底；其后是 `sba_anydesk_alt` 和新增的 3 条。
+- 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也正好让它成为第二个 A/B 的对照组。
 
 ### 3. 选择逻辑：纯函数 + 注入随机数和已存分组
 
@@ -118,7 +120,7 @@
 
 1. 先归档 `geo-home-banner-ads`，让 `home-geo-banner` 进入 `openspec/specs/`。
 2. 前端随本变更上线。上线时后端可能还没配置新 id：此时访客看到的和现在一样，不受影响。
-3. 后端在 `config/ads.json` 的 `default` 分组配置 `["sba_here_there", "sba_fps_hud"]`，在 `groupA` 分组配置 `["sba_bill_cut"]`，重启后生效。
+3. 后端在 `config/ads.json` 的 `default` 分组配置 `["sba_here_there", "sba_fps_hud"]`，在 `groupA` 分组配置 `["sba_anydesk_alt", "sba_bill_cut"]`，重启后生效。建议写在各分组的 `placements.home` 下而不是分组的 `default` 下，避免其它广告位拿到首页专用的 id。同一分组里不要混放两个实验的 id：前端按第一个命中项决定用哪个实验。
 4. 回滚：后端把分组改回旧 id 即可停止投放新版式，不用发版；需要撤掉代码时回退本变更，`localStorage` 里残留的分组记录不会被读取，也不影响其它功能。
 
 ## Open Questions

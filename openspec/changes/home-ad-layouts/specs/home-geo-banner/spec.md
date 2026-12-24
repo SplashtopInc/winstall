@@ -4,14 +4,16 @@
 
 首页 banner MUST 只从 banner 专用广告列表中取广告。该列表 MUST 与货架、App 详情、Pack 列表使用的广告列表相互独立：修改其中一个 MUST NOT 影响另一个的展示。列表 MUST 至少有 1 条广告，列表中各条的 `id` MUST 互不相同。列表顺序有意义：第 1 条是兜底广告。
 
-每条广告 MUST 提供 `id`、`product`、标题、CTA 文案、目标链接，MAY 声明版式和所属 A/B 实验。未声明版式的广告按 `classic` 版式展示。版式 MUST 为 `classic`、`hereThere`、`fpsHud`、`billCut` 之一。每种版式所需的其余内容如下：
+每条广告 MUST 提供 `id`、`product`、标题、CTA 文案、目标链接、UTM 的 campaign 与 content，MAY 声明版式和所属 A/B 实验。未声明版式的广告按 `classic` 版式展示。版式 MUST 为 `classic`、`hereThere`、`fpsHud`、`billCut` 之一。列表只提供各广告自己的文案与投放信息，其余内容如下：
 
 - `classic`：MUST 提供副标题、配图（可以是动画 SVG 或静态图）、底色起止色；MAY 提供 eyebrow 文案及其小图标、"减少动画"时使用的静态配图和商标声明。
-- `hereThere`：标题、标题末尾的强调句，以及"你所在的位置"和"电脑所在的位置"各一组城市名与当地时间。
-- `fpsHud`：副标题，以及一组参数（每项为数值与说明）。
-- `billCut`：副标题、印章文字；MAY 提供商标声明。
+- `hereThere`：无其它内容。
+- `fpsHud`：MUST 提供副标题。
+- `billCut`：MUST 提供副标题；MAY 提供商标声明。
 
-列表第 1 条 MUST NOT 属于任何 A/B 实验。
+`hereThere`、`fpsHud`、`billCut` 插画中的固定文字（城市名与时间、参数、印章文字）属于版式本身，MUST NOT 由广告列表提供；这些文字 MUST 与对应广告标题或副标题中的说法一致。标题中的换行为分行位置，`hereThere` 与 `billCut` 把多行标题的最后一行作为强调句。
+
+列表第 1 条 MUST NOT 属于任何 A/B 实验。同属一个实验、用于只比较版式的广告，其标题、副标题、CTA 与商标声明在忽略换行与空白后 MUST 完全相同。
 
 #### Scenario: 修改货架广告不影响 banner
 
@@ -20,7 +22,7 @@
 
 #### Scenario: 列表第 1 条即兜底广告
 
-- **WHEN** banner 广告列表依次为 `sba-remote-access`、`sra_dm_dev_b1`
+- **WHEN** banner 广告列表依次为 `sba-remote-access`、`sba_anydesk_alt`
 - **THEN** 兜底广告为 `sba-remote-access`
 
 #### Scenario: 未声明版式的广告按 classic 展示
@@ -33,6 +35,16 @@
 - **WHEN** 检查 banner 广告列表
 - **THEN** 列表第 1 条没有声明任何 A/B 实验
 
+#### Scenario: 只比较版式的两组文案一致
+
+- **WHEN** `sba_anydesk_alt`（`classic`）与 `sba_bill_cut`（`billCut`）同属实验 `sba_home_ab_2`
+- **THEN** 两条的标题、副标题、CTA 与商标声明在忽略换行与空白后完全相同
+
+#### Scenario: 插画文字与标题一致
+
+- **WHEN** `sba_bill_cut` 的印章写着 "50%"，`sba_here_there` 的插画标注 Tokyo 与 Austin
+- **THEN** `sba_bill_cut` 的标题包含 "50%"，`sba_here_there` 的标题包含 "Tokyo" 与 "Austin"
+
 ### Requirement: 按接口返回的 id 选择广告
 
 首页在浏览器中加载后 MUST 请求 `GET /ads?placement=home`，且每次进入首页都 MUST 重新请求。系统 MUST 按响应中 `adIds` 的顺序，找到第一个在 banner 广告列表中存在、且版式为前端认识的值的 id。`adIds` 中本地列表没有的 id，以及版式不被认识的 id，MUST 被跳过，且不导致报错。
@@ -44,18 +56,18 @@
 
 #### Scenario: 命中多个 id 时取第一个
 
-- **WHEN** 接口返回 `{"adIds": ["sra_dm_dev_b1", "sba-remote-access"], "placement": "home"}`，且两条都在本地列表中、都不属于任何实验
-- **THEN** banner 展示 `sra_dm_dev_b1`
+- **WHEN** 本地列表中有两条都不属于任何实验的广告 `ad_x` 与 `ad_y`，接口返回 `{"adIds": ["ad_y", "ad_x"], "placement": "home"}`
+- **THEN** banner 展示 `ad_y`
 
 #### Scenario: 跳过本地没有的 id
 
-- **WHEN** 接口返回 `adIds` 为 `["unknown_ad", "sra_dm_dev_b1"]`，且 `unknown_ad` 不在本地列表中
-- **THEN** banner 展示 `sra_dm_dev_b1`
+- **WHEN** 接口返回 `adIds` 为 `["unknown_ad", "sba-remote-access"]`，且 `unknown_ad` 不在本地列表中
+- **THEN** banner 展示 `sba-remote-access`
 
-#### Scenario: 固定投放的广告
+#### Scenario: 不同地区使用不同实验
 
-- **WHEN** 后端为 groupA 地区返回 `adIds` 为 `["sba_bill_cut"]`，该条版式为 `billCut` 且不属于任何实验
-- **THEN** banner 以 `billCut` 版式展示 `sba_bill_cut`
+- **WHEN** 后端为 groupA 地区返回 `adIds` 为 `["sba_anydesk_alt", "sba_bill_cut"]`，两条都属于实验 `sba_home_ab_2`，版式分别为 `classic` 和 `billCut`
+- **THEN** banner 按 `sba_home_ab_2` 的分组展示其中 1 条，并以该条自己的版式渲染；`sba_home_ab_1` 的分组记录不受影响
 
 #### Scenario: 命中实验广告时在候选中分组
 
@@ -162,7 +174,7 @@ banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张�
 
 ### Requirement: hereThere 版式
 
-`hereThere` 版式 MUST 用一条斜线把 banner 分成夜晚与白天两部分：文字区所在的一侧为夜晚，另一侧为白天。文字区 MUST 展示标题，并在标题末尾以醒目颜色展示强调句，随后是 CTA。配图 MUST 在夜晚一侧放一台笔记本，标注"你所在的位置"的城市名与当地时间；在白天一侧放一台显示器，标注"电脑所在的位置"的城市名与当地时间；两台设备之间 MUST 有一条虚线弧，弧上有一个光点从笔记本移向显示器。
+`hereThere` 版式 MUST 用一条斜线把 banner 分成夜晚与白天两部分：文字区所在的一侧为夜晚，另一侧为白天。文字区 MUST 按标题中的换行分行展示标题，最后一行以醒目颜色作为强调句，随后是 CTA。配图 MUST 在夜晚一侧放一台笔记本，标注"你所在的位置"的城市名与当地时间（Tokyo 23:40）；在白天一侧放一台显示器，标注"电脑所在的位置"的城市名与当地时间（Austin 08:40）；两台设备之间 MUST 有一条虚线弧，弧上有一个光点从笔记本移向显示器。
 
 #### Scenario: 展示两地与时间
 
@@ -171,16 +183,16 @@ banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张�
 
 #### Scenario: 强调句醒目显示
 
-- **WHEN** 展示的广告标题为 "You're in Tokyo. Your PC's in Austin."，强调句为 "Close enough."
-- **THEN** "Close enough." 显示在标题末尾，颜色与标题其余部分不同
+- **WHEN** 展示的 `hereThere` 广告标题为三行："You're in Tokyo." / "Your PC's in Austin." / "Close enough."
+- **THEN** 三行各占一行，"Close enough." 显示在最后，颜色与前两行不同
 
 ### Requirement: fpsHud 版式
 
-`fpsHud` 版式 MUST 使用深色背景。文字区 MUST 依次展示标题、副标题和 CTA。配图 MUST 是一块远程桌面画面，画面左上角叠加类似游戏帧数计数器的标签，显示帧数（动画时可在 59 与 60 之间跳动，静止时为 60）以及分辨率和色彩信息；画面旁 MUST 列出该广告的参数（数值与说明）；背景中 MUST 有一个大号描边数字 "60"。
+`fpsHud` 版式 MUST 使用深色背景。文字区 MUST 依次展示标题、副标题和 CTA。配图 MUST 是一块远程桌面画面，画面左上角叠加类似游戏帧数计数器的标签，显示帧数（动画时可在 59 与 60 之间跳动，静止时为 60）以及分辨率和色彩信息；画面旁 MUST 列出固定的三项参数：4K resolution、60fps up to、4:4:4 color；背景中 MUST 有一个大号描边数字 "60"。
 
 #### Scenario: 展示帧数标签与参数
 
-- **WHEN** 展示的广告参数为 4K resolution、60fps up to、4:4:4 color
+- **WHEN** 访客看到 `fpsHud` 版式的广告
 - **THEN** 画面左上角显示以 "FPS" 开头的帧数标签，画面旁依次列出 "4K"、"60fps"、"4:4:4" 及各自的说明
 
 #### Scenario: 减少动画时帧数固定
@@ -190,7 +202,7 @@ banner MUST 一次只展示 1 条广告，MUST NOT 提供上一张、下一张�
 
 ### Requirement: billCut 版式
 
-`billCut` 版式 MUST 使用品牌蓝背景。文字区 MUST 依次展示标题、副标题、CTA，商标声明（若有）显示在 banner 左下角。配图 MUST 是一张总价写作 "$$$$" 的账单：动画中剪刀沿账单中线从上到下剪开，右半张掉出画面，只剩写着 "$$" 的左半张，随后盖上一个写有印章文字的印章。动画 MUST 只播放一次，总时长 MUST NOT 超过 3 秒，结束后停在最终画面。账单上 MUST NOT 出现任何具体金额，配图中 MUST NOT 出现任何竞品的 Logo。
+`billCut` 版式 MUST 使用品牌蓝背景。文字区 MUST 依次展示标题（按换行分行，最后一行为醒目颜色的强调句）、副标题、CTA，商标声明（若有）显示在 banner 左下角。配图 MUST 是一张总价写作 "$$$$" 的账单：动画中剪刀沿账单中线从上到下剪开，右半张掉出画面，只剩写着 "$$" 的左半张，随后盖上一个写着 "Guaranteed 50% cheaper" 的印章。动画 MUST 只播放一次，总时长 MUST NOT 超过 3 秒，结束后停在最终画面。账单上 MUST NOT 出现任何具体金额，配图中 MUST NOT 出现任何竞品的 Logo。
 
 #### Scenario: 动画结束后停在最终画面
 

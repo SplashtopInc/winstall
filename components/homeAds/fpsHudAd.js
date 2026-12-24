@@ -1,14 +1,13 @@
 import styles from "../../styles/homeAds/fpsHudAd.module.scss";
+import { FPS_HUD_STATS } from "./creativeContent";
 import FromSplashtopTag from "./fromSplashtopTag";
 import { MiniDesktop } from "./miniDesktop";
 
 /**
  * fpsHud layout: a streamed desktop with a game-style FPS counter, the ad's
- * stats beside it and a big outlined "60" behind.
+ * fixed stats (creativeContent.js) beside it and a big outlined "60" behind.
  */
 export default function FpsHudAd({ ad, Cta }) {
-  const stats = Array.isArray(ad.stats) ? ad.stats : [];
-
   return (
     <div className={styles.root}>
       <FromSplashtopTag />
@@ -37,7 +36,7 @@ export default function FpsHudAd({ ad, Cta }) {
           </svg>
         </div>
         <ul className={styles.stats}>
-          {stats.map((stat) => (
+          {FPS_HUD_STATS.map((stat) => (
             <li key={`${stat.value}-${stat.label}`}>
               <strong>{stat.value}</strong>
               {stat.label}

@@ -1,22 +1,28 @@
 import styles from "../../styles/homeAds/hereThereAd.module.scss";
+import AccentTitle from "./accentTitle";
+import { HERE_THERE_PLACES } from "./creativeContent";
 import FromSplashtopTag from "./fromSplashtopTag";
 import { Laptop, Monitor } from "./miniDesktop";
 
 /**
  * hereThere layout: night (you) / day (your PC) split, a dotted arc with a
- * travelling dot between a laptop and a monitor. A "\n" in the title is a
- * line break.
+ * travelling dot between a laptop and a monitor. Title lines come from "\n";
+ * the last line is highlighted. Place labels are fixed (creativeContent.js).
  */
 export default function HereThereAd({ ad, Cta }) {
+  const { here, there } = HERE_THERE_PLACES;
+
   return (
     <div className={styles.root}>
       <span className={styles.day} aria-hidden="true" />
       <FromSplashtopTag />
       <div className={styles.copy}>
-        <h2 className={styles.title}>
-          {ad.title}
-          {ad.titleAccent ? <em className={styles.accent}>{ad.titleAccent}</em> : null}
-        </h2>
+        <AccentTitle
+          title={ad.title}
+          className={styles.title}
+          lineClassName={styles.line}
+          accentClassName={`${styles.line} ${styles.accent}`}
+        />
         <Cta className={styles.cta} />
       </div>
       <div className={styles.art} aria-hidden="true">
@@ -31,11 +37,11 @@ export default function HereThereAd({ ad, Cta }) {
         </svg>
         <span className={`${styles.place} ${styles.here}`}>
           <i />
-          You · {ad.here?.city} <b>{ad.here?.time}</b>
+          You · {here.city} <b>{here.time}</b>
         </span>
         <span className={`${styles.place} ${styles.there}`}>
           <i />
-          Your PC · {ad.there?.city} <b>{ad.there?.time}</b>
+          Your PC · {there.city} <b>{there.time}</b>
         </span>
       </div>
     </div>

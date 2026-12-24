@@ -22,8 +22,12 @@ $paper: #fbfaf6;
   @include base.title;
 }
 
-.accent {
+// Each title line sits on its own row, as in the .demo comps.
+.line {
   display: block;
+}
+
+.accent {
   color: #ffd23f;
   font-style: normal;
 }

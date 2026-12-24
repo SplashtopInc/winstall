@@ -152,14 +152,23 @@ test("buildHomeBannerHref returns # without a usable target", async () => {
 const COMMON_KEYS = ["id", "product", "title", "cta", "targetUrl", "utmCampaign", "utmContent"];
 const LAYOUT_KEYS = {
   classic: ["subtitle", "image", "startColor", "endColor"],
-  hereThere: ["titleAccent"],
+  hereThere: [],
   fpsHud: ["subtitle"],
   billCut: ["subtitle"],
 };
+// Illustration text lives in components/homeAds/creativeContent.js, not in the data.
+const MOVED_KEYS = ["titleAccent", "here", "there", "stats", "stamp"];
 
 function assertText(ad, key) {
   assert.equal(typeof ad[key], "string", `${ad.id} missing ${key}`);
   assert.ok(ad[key].trim(), `${ad.id} has blank ${key}`);
+}
+
+const byId = (id) => homeBannerAds.find((ad) => ad.id === id);
+const flat = (text) => (text || "").replace(/\s+/g, " ").trim();
+
+async function loadCreative() {
+  return import("../components/homeAds/creativeContent.js");
 }
 
 test("home banner ad list is non-empty with unique ids and complete entries", async () => {
@@ -176,24 +185,42 @@ test("home banner ad list is non-empty with unique ids and complete entries", as
     const layout = homeAdLayout(ad);
     assert.ok(HOME_AD_LAYOUTS.includes(layout), `${ad.id} has unknown layout ${layout}`);
     for (const key of [...COMMON_KEYS, ...LAYOUT_KEYS[layout]]) assertText(ad, key);
-
-    if (layout === "hereThere") {
-      for (const side of ["here", "there"]) {
-        assertText(ad[side] || {}, "city");
-        assertText(ad[side] || {}, "time");
-      }
-    }
-    if (layout === "fpsHud") {
-      assert.ok(Array.isArray(ad.stats) && ad.stats.length > 0, `${ad.id} needs stats`);
-      for (const stat of ad.stats) {
-        assertText(stat, "value");
-        assertText(stat, "label");
-      }
-    }
-    if (layout === "billCut") {
-      for (const key of ["top", "value", "bottom"]) assertText(ad.stamp || {}, key);
+    for (const key of MOVED_KEYS) {
+      assert.equal(ad[key], undefined, `${ad.id} still sets ${key}; it belongs to the layout`);
     }
   }
+});
+
+test("the AnyDesk A/B arms share the same copy and differ only in layout", () => {
+  const classic = byId("sba_anydesk_alt");
+  const billCut = byId("sba_bill_cut");
+  assert.ok(classic && billCut);
+  assert.equal(classic.experiment, billCut.experiment);
+  for (const key of ["title", "subtitle", "cta", "trademarkNote", "targetUrl"]) {
+    assert.equal(flat(billCut[key]), flat(classic[key]), `${key} differs between the arms`);
+  }
+  assert.notEqual(classic.layout || "classic", billCut.layout);
+});
+
+test("illustration text matches the claims in each ad's title", async () => {
+  const { HERE_THERE_PLACES, BILL_CUT_STAMP, FPS_HUD_STATS } = await loadCreative();
+  const hereThere = byId("sba_here_there");
+  assert.ok(hereThere.title.includes(HERE_THERE_PLACES.here.city));
+  assert.ok(hereThere.title.includes(HERE_THERE_PLACES.there.city));
+  assert.ok(byId("sba_bill_cut").title.includes(BILL_CUT_STAMP.value));
+  assert.match(byId("sba_bill_cut").title, new RegExp(BILL_CUT_STAMP.top, "i"));
+  const fpsSubtitle = byId("sba_fps_hud").subtitle;
+  for (const value of ["4K", "60fps", "4:4:4"]) {
+    assert.ok(FPS_HUD_STATS.some((stat) => stat.value === value));
+    assert.ok(fpsSubtitle.includes(value), `fpsHud subtitle should back the ${value} stat`);
+  }
+});
+
+test("titleLines splits on line breaks only", async () => {
+  const { titleLines } = await loadCreative();
+  assert.deepEqual(titleLines("a.\nb.\nc."), ["a.", "b.", "c."]);
+  assert.deepEqual(titleLines("one line"), ["one line"]);
+  assert.deepEqual(titleLines(undefined), []);
 });
 
 test("each A/B experiment in the list has at least two arms", () => {

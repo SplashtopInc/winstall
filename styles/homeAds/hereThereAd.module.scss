@@ -42,11 +42,14 @@ $split: polygon(28% 0, 100% 0, 100% 100%, 10% 100%);
 
 .title {
   @include base.title;
-  white-space: pre-line;
+}
+
+// Each title line sits on its own row, as in the .demo comps.
+.line {
+  display: block;
 }
 
 .accent {
-  display: block;
   color: #ffd66b;
   font-style: normal;
 }
