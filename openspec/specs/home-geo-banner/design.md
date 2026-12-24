@@ -132,3 +132,159 @@
 2. **深色模式和埋点（暂缓第 4 项）**
    - 深色主题下 banner 用什么底色和文字色？demo 写死了 `#3A4256`、`#4F5B6B` 等颜色。现在的轮播也没有深色样式，所以本变更暂时在两种主题下都使用浅色渐变。
    - `ws_ad_click` 要不要带上 `country`？要不要增加曝光事件？这两项会修改 `gtm-event-tracking`，需要另开变更。
+
+---
+
+## 按版式渲染与 A/B 分组（home-ad-layouts，2026-12-24）
+
+以下内容来自变更 `2026-12-24-home-ad-layouts`，在上文 Geo 首页广告的基础上增加了版式、A/B 分组和兜底分组。与上文冲突时以本节为准。
+
+### Context
+
+- 首页广告位由 `components/homeCarousel.js` 渲染，`hooks/useHomeBannerAd.js` 负责请求 `GET /ads?placement=home`（1500ms 超时）并调用 `utils/homeBannerAd.js` 的纯函数 `selectHomeBannerAd(list, adIds)` 选广告。选中后状态不再变化。
+- 广告数据在 `data/homeBannerAds.json`，构建时打包进前端，所以改广告本来就要发版；后端只决定"哪个地区返回哪些 id"。
+- 现有布局只有一种（左文右图、浅色渐变），对应 `home-geo-banner` 中的 `classic` 版式。桌面断点下占位和 banner 共用 `--slot-min-h`（>1360px 296px，1201–1360px 280px，1101–1200px 284px，901–1100px 308px），≤900px 为单列，占位最小 420px。
+- 新版式的设计稿在 `.demo/sra-hero-concepts.html`：E = `hereThere`，C = `fpsHud`，G = `billCut`。设计稿按 1200×300 的固定画布绘制，配图全部是 HTML/CSS，没有位图。
+- `home-geo-banner` 目前只存在于未归档的 `geo-home-banner-ads` 变更中，本变更的 MODIFIED 以它为基础，所以实现前必须先归档它。
+
+### Goals / Non-Goals
+
+**Goals:**
+
+- 增加新版式只需"写一个版式组件 + 在数据里加一条"，链接、追踪、角标、占位、尺寸都不用在版式组件里重复。
+- A/B 分组逻辑写成不依赖 `window` 的纯函数，用 Node 原生测试覆盖；浏览器存储的读写集中在 hook 里，并能容忍存储不可用。
+- 新版式在宽屏下与占位同高，不引入布局位移。
+
+**Non-Goals:**
+
+- 不新增曝光事件，不改 `ws_ad_click` 的字段（见 Open Questions）。
+- 不做深色模式。
+- 不改 `winstall-api`，也不维护它的分组配置。
+- 不支持权重分流：同一实验内各组等概率。
+- 不按地区替换 `hereThere` 的城市名（写死在 `creativeContent.js` 里，Tokyo / Austin），以后需要时再加。
+
+### Decisions
+
+#### 1. 外壳 + 版式组件，按 `layout` 分发
+
+- `components/homeCarousel.js` 保留为外壳，负责：`<section aria-label="Sponsored">`、占位、按 `layout` 查找版式组件、CTA 链接（`rel="sponsored noopener"`、`target="_blank"`、`href` 由 `buildHomeBannerHref` 生成）和 `trackAdClick`。
+- 外壳把一个已经接好链接和点击上报的 `<AdCta>` 传给版式组件，版式组件只决定 CTA 放在哪里、用什么配色，不自己写 `<a>`。这样 `ws_ad_click` 和"全 banner 可点"只有一份实现。
+- 版式组件放在 `components/homeAds/`：`classicAd.js`（从现有 `homeCarousel.js` 抽出，展示不变）、`hereThereAd.js`、`fpsHudAd.js`、`billCutAd.js`，以及公共的 `fromSplashtopTag.js`（角标）。样式放在 `styles/homeAds/` 下同名的 `*.module.scss`。按项目规则使用 lowerCamelCase 文件名，文件名和类名都不含 "banner"。
+- 版式表 `HOME_AD_LAYOUTS` 定义在 `utils/homeBannerAd.js`，只是一组字符串，供选择逻辑判断"版式是否认识"；组件映射在外壳里，避免纯函数引入 React。
+- 替代方案：
+  - 把视觉写成配置字段（渐变、坐标、动画时长）：这几个版式差异太大，配置会变成"用 JSON 写 CSS"，否决。
+  - 把配图导出成动画 SVG，沿用现有 `classic` 的 `<img>`：标题、副标题、CTA 要作为真实文字供读屏读出，且城市名、参数这些插画文字也要和文案一起被测试校验，放进 SVG 就做不到；而且 `hereThere` 的夜昼背景铺满整个 banner，不是一张右侧配图能表达的，否决。
+  - 用 `next/dynamic` 按需加载版式：目前只有 4 个版式，代码量小，按需加载会在 1.5 秒的占位之后再多一次请求，得不偿失。以后版式超过 6 个再考虑。
+
+#### 2. 数据结构
+
+在现有字段上增加：
+
+- `layout?`：`classic`（缺省）| `hereThere` | `fpsHud` | `billCut`。
+- `experiment?`：实验名，字符串。
+- 数据只放"每条广告自己的、会单独改的"内容：选择与追踪字段（`id`、`product`、`layout`、`experiment`、`targetUrl`、`utmCampaign`、`utmContent`）和文案（`title`、`subtitle`、`cta`、`trademarkNote`）。`classic` 是通用版式，换一张配图、一组底色就能出一条新广告，所以它的视觉参数（`image`、`imageStatic`、`startColor`、`endColor`）留在数据里；当前只有 `sba_anydesk_alt` 使用它，仍保留为通用版式，方便以后不写代码就加广告。
+- 只服务一条广告的版式，其插画里的固定文字随设计一起改，放在 `components/homeAds/creativeContent.js`：`HERE_THERE_PLACES`（两地城市和时间）、`FPS_HUD_STATS`（三项参数）、`BILL_CUT_STAMP`（印章文字）。写成普通 JS 常量而不是写进 JSX，是为了让 Node 测试能读到它们。
+- 强调句不再单独成字段：标题里用 `\n` 分行，`hereThere` 和 `billCut` 把多行标题的最后一行高亮（`components/homeAds/accentTitle.js`）。这样 `sba_bill_cut` 与 `sba_anydesk_alt` 的标题去掉换行后完全相同。
+- 两条测试守住拆分后的一致性：`sba_home_ab_2` 两组的标题、副标题、CTA、商标声明忽略空白后必须相同；插画文字（城市名、"50%"、"Guaranteed"、三项参数）必须出现在对应广告的标题或副标题里。以后改文案时如果忘了改插画，测试会失败。
+- 删除了已没有地区投放的 `sra_dm_dev_b1`。
+
+新增 3 条（id 为暂定值，要和后端 `config/ads.json` 一致后再定稿）：
+
+| id | 版式 | 实验 | 投放 |
+|---|---|---|---|
+| `sba_here_there` | `hereThere` | `sba_home_ab_1` | 后端 `default` 分组 |
+| `sba_fps_hud` | `fpsHud` | `sba_home_ab_1` | 后端 `default` 分组 |
+| `sba_bill_cut` | `billCut` | `sba_home_ab_2` | 后端 `groupA` 分组 |
+
+现有的 `sba_anydesk_alt`（`classic`）也加入 `sba_home_ab_2`，和 `sba_bill_cut` 组成第二个 A/B：两条文案完全相同，只比较版式。
+
+- 文案取自设计稿；`sba_bill_cut` 的标题、副标题、CTA、商标声明照抄 `sba_anydesk_alt`。
+- 产品码都是 `SBA`。`utmCampaign` 按 `.ai/knowledge/SPLASHTOP_AD_CREATIVES.md` §2 的规则写死完整串，不在代码里拼接（首页广告从 Geo 变更起就是这样，货架广告仍由 `buildAdHref` 拼接）：
+
+  | 广告 | `utmCampaign` | `utmContent` |
+  |---|---|---|
+  | `sba_here_there` | `261224_WW_WW_EN_Winstall_SBA_HereThere` | `home-1` |
+  | `sba_fps_hud` | `261224_WW_WW_EN_Winstall_SBA_FpsHud` | `home-2` |
+  | `sba_anydesk_alt` | `261224_WW_WW_EN_Winstall_SBA_AnyDeskAlt` | `home-3` |
+  | `sba_bill_cut` | `261224_WW_WW_EN_Winstall_SBA_BillCut` | `home-4` |
+
+  - `261224` 是暂定的开始日期（这组广告定稿的日期）。规则要求是"投放开始日期，投放期间不变"，如果实际上线日期不同，上线时只改这四个串的前 6 位。
+  - 同一实验的两组用不同的 Angle 标签，Splashtop 侧单看 UTM 就能区分 A/B 两组。
+  - 测试会检查每条广告的 `utmCampaign` 符合格式、产品码与 `product` 一致、四条互不相同。
+- 列表只保留 4 条，顺序为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`。原兜底广告 `sba-remote-access` 按用户要求删除；第 1 条属于 `sba_home_ab_1`，所以接口失败时访客在夜昼和帧数之间分组，而不是固定看到某一条，A/B 数据不会因为兜底而偏向一组。代价是 groupA 的访客在接口失败时会看到 `sba_home_ab_1` 的广告，并被记入该实验。它的配图 `public/assets/ads/home/remoteAccessSetup.svg` 已无引用，一并删除；`openspec/specs/home-geo-banner/design.md` 中提到它的是 Geo 变更当时的记录，不改。
+- 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也正好让它成为第二个 A/B 的对照组。
+
+#### 3. 选择逻辑：纯函数 + 注入随机数和已存分组
+
+`utils/homeBannerAd.js` 中：
+
+- `selectHomeBannerAd(list, adIds, { storedArms, random })` 返回 `{ ad, arm }`：
+  1. 过滤出"本地存在且 `layout` 在 `HOME_AD_LAYOUTS` 中"的命中项，保持 `adIds` 顺序并去重。
+  2. 没有命中（兜底）：看 `list[0]`。它不属于实验就返回它，`arm: null`；属于实验 X 就把列表中所有属于 X 的广告作为候选，按第 4 步选。
+  3. 第一个命中项没有 `experiment`：返回它，`arm: null`。
+  4. 第一个命中项属于实验 X：候选为命中项中所有属于 X 的广告。`storedArms[X]` 在候选中就用它；否则用 `random()` 等概率选一个。返回 `arm: { experiment: X, adId }`。
+- `random` 默认 `Math.random`，`storedArms` 默认 `{}`，函数本身不读 `window`，测试直接注入。
+- 旧签名 `selectHomeBannerAd(list, adIds)` 的调用方只有 hook，一起改，不保留兼容层。
+
+#### 4. 分组记录存在 `localStorage`
+
+- 键：`winstall_home_ad_arms`，值：`{"sba_home_ab_1": "sba_fps_hud"}` 这样的 JSON 对象。键名不含 "banner"。
+- hook 在接口返回后读取（解析失败视为 `{}`），选完若 `arm` 不为空就写回（只改该实验的那一项）。读写都包在 `try/catch` 里，失败时按本次结果展示。
+- 每次都读取记录（包括超时和接口出错），因为兜底也可能落进实验；选出的 `arm` 和记录不同时才写回。
+- 为什么用 `localStorage` 不用 `sessionStorage`：A/B 要求同一个人多次访问看到同一组，会话级存储每次新开标签页就会重新分组。
+- 为什么不用 cookie：分组只在浏览器里用，不需要随请求发给服务器；也避免为一个分组值去调整 cookie 同意流程。
+- 隐私：只存实验名和广告 id，与 winstall 现有的 `winstall_ad_id`（sessionStorage）性质相同，不含用户标识。
+
+#### 5. 尺寸：配图用容器单位，跟随配图框缩放
+
+- 设计稿是 1200×300 的固定画布。实现时，每个版式的配图放在一个固定宽高比的配图框里（`hereThere`、`fpsHud` 为 2:1，`billCut` 为 1.4:1），配图框设 `container-type: size`，框内所有尺寸用 `styles/homeAds/_artUnits.scss` 的 `art($px)` 写成 `cqh`（以 300px 高为基准）。这样配图随配图框整体缩放，又不需要按断点维护缩放系数。
+  - 没用 `transform: scale()`：缩放系数要按断点写死，而且被缩放的元素仍占原尺寸，宽度不好控制。
+- 配图框贴在 banner 右下角，宽度取 `min(槽位高度 × 宽高比, 上限)`（`hereThere`、`fpsHud` 上限 52%，`billCut` 上限 40%）。实测槽位宽度为 1300 / 1200 / 1050 / 924 / 820px（视口 ≥1440 / 1300 / 1150 / 1024 / 920），在窄的桌面宽度下由百分比上限生效，给文字留足空间。文字区的 `max-width` 用同一个公式扣掉配图框宽度。
+- 文字区不缩放。标题比 `classic` 大，按断点为 40/36/32/28/26px，这是新版式抓眼球的主要来源；副标题 16/15px。
+- 实测（1440、1300、1150、1050、920、905px）三个新版式的 banner 高度都等于当前的 `--slot-min-h`，没有超出，占位替换时不会位移。以后加长文案后要重测；超出时优先缩短文案，最后才调大 `--slot-min-h`（调大会影响所有版式和占位）。
+- `hereThere` 的夜空（渐变和星星）画在版式根元素上，白天区域是根元素上一个与配图框同宽、贴右侧的斜切层，所以白天区域总是铺满 banner 高度。≤900px 时配图框移到文字上方，改用配图框内部的同一条斜切，文字在下方的夜空里。
+
+#### 6. 动画只用 CSS，并统一处理"减少动画"
+
+- `hereThere`：弧线上的光点循环移动。用一条 `pathLength="100"` 的路径加零长度虚线和圆头画出光点，动画改 `stroke-dashoffset`，光点随 SVG 的 viewBox 一起缩放（没用 `offset-path`，因为它的路径坐标不跟着容器缩放）。
+- `fpsHud`：帧数在 59/60 之间跳动；鼠标指针用百分比位置在画面内循环移动，随画面缩放。
+- `billCut`：剪刀下移 → 右半张掉落 → 印章落下，总时长约 2.6 秒，全部 `animation-fill-mode: forwards`，只播一次。
+- 每个版式的样式都包含 `@media (prefers-reduced-motion: reduce)`：关闭动画，并直接把元素设为最终状态（`billCut` 隐藏右半张、剪刀和剪切线，直接显示印章；`fpsHud` 固定显示 60、指针不动；`hereThere` 光点停在显示器一端）。不依赖"把动画时长设为 0"的通用写法，避免最终状态取决于浏览器的实现细节。
+- 大部分动画只改 `transform`、`opacity` 和 `stroke-dashoffset`。例外是 `billCut` 剪刀的 `top` 和 `fpsHud` 指针的 `left`/`top`：都是配图框内的小元素，重排范围只在配图框内，可以接受。
+
+#### 7. 悬停样式只跟随按钮本身
+
+- 整块可点击靠 CTA 的 `::after` 铺满 banner，所以链接的 `:hover` 在 banner 任何位置都成立。用户不希望鼠标落在空白处时按钮就变成悬停态。
+- 外壳在 CTA 上监听 `mousemove` / `mouseleave`，用 CTA 自身的 `getBoundingClientRect()`（不含 `::after`）判断指针是否在按钮上，并切换 `data-pointer-on-cta` 属性；各版式的按钮悬停样式改为 `[data-pointer-on-cta]` 和 `:focus-visible`。只改 DOM 属性、不触发 React 渲染。
+- 替代方案：另放一个不可聚焦的整块链接负责点击，CTA 单独负责悬停。这样 banner 里会有两个 `<a>`，违反"只有一个链接"的要求，否决。
+- 按钮悬停时不能用 `transform`：带变换的元素会成为其绝对定位后代的包含块，`::after` 会缩回按钮大小，悬停随即消失又出现，造成闪烁。
+- 广告外层用 `<div>` 而不是 `<article>`：`base.scss` 对 `article a` 加了紫色下边框和悬停半透明，对 `article h2/p` 也有样式，会漏进广告。
+
+#### 8. 角标
+
+- `fromSplashtopTag.js` 渲染左上角角标：白底小方块里的 `assets/ads/home/splashtopMark.svg` 加文字 "From Splashtop"。图标 `alt=""`，文字可被读屏读出。
+- 所有版式都渲染角标，保证 `sba_home_ab_2` 两组在角标上也一致。`tone="light"` 给 `classic` 的浅色渐变用（深色字、浅灰底），默认 `dark` 用在深色版式上。`classic` 窄屏的顶部内边距加到 44px，避免角标压住上方配图。`classic` 原有的 eyebrow（标题上方的 "From Splashtop" 小字）已删除：没有广告在用，而且和角标重复。测试会拒绝数据里再出现 `eyebrow` / `eyebrowIcon`。
+- 外层 `<section aria-label="Sponsored">` 和 CTA 的 `rel="sponsored"` 保持不变：前者告诉读屏软件这是广告位，后者告诉搜索引擎这是付费链接，二者与视觉角标是两回事。
+
+### Risks / Trade-offs
+
+- [只比较点击数，A/B 结论精度有限] → 分组是等概率随机、且每人固定一组，两组的曝光量期望相等，点击数可以直接比较；需要更精确的点击率时，再另开变更加曝光事件。
+- [接口失败的访客也进入实验] → 兜底在列表第 1 条所属的实验内分组，两组仍然等概率，不会让某一组的数据偏移；代价是这部分访客可能并不属于该实验对应的地区。
+- [后端同时返回实验广告和非实验广告时，顺序决定结果] → 规则是"看第一个命中项"：第一个属于实验才分组，否则直接展示它。后端配置时要注意顺序，tasks 中有一项与后端核对。
+- [`fpsHud` 和 `hereThere` 的循环动画持续占用少量渲染] → 只动 `transform`/`opacity`，由合成线程处理；需要时可以在 banner 离开视口时暂停，本变更暂不做。
+- [新版式文案变长导致超出占位高度] → 第 5 条的实测要求；`styles/homeCarousel.module.scss` 开头的注释同步说明新版式也受这个约束。
+- [深色主题下深色版式的外圈与页面融为一体] → 不做深色模式是已确认的决定；`hereThere`、`fpsHud`、`billCut` 都有圆角和自己的背景，深色页面上依然能看出边界。
+- [`billCut` 的 "50% cheaper ... guaranteed" 属于比价承诺] → 文案沿用已上线的 `sba_anydesk_alt`，上线前仍需市场和法务确认。
+
+### Migration Plan
+
+1. 先归档 `geo-home-banner-ads`，让 `home-geo-banner` 进入 `openspec/specs/`。
+2. 前端随本变更上线。上线时后端可能还没配置新 id：此时访客看到的和现在一样，不受影响。
+3. 后端在 `config/ads.json` 的 `default` 分组配置 `["sba_here_there", "sba_fps_hud"]`，在 `groupA` 分组配置 `["sba_anydesk_alt", "sba_bill_cut"]`，重启后生效。建议写在各分组的 `placements.home` 下而不是分组的 `default` 下，避免其它广告位拿到首页专用的 id。同一分组里不要混放两个实验的 id：前端按第一个命中项决定用哪个实验。
+4. 回滚：后端把分组改回旧 id 即可停止投放新版式，不用发版；需要撤掉代码时回退本变更，`localStorage` 里残留的分组记录不会被读取，也不影响其它功能。
+
+### Open Questions
+
+- 实际上线日期若不是 `261224`，上线时改 `utmCampaign` 的日期段；只改数据，不影响 spec 和实现。
+- 是否新增广告曝光事件，以及 `ws_ad_click` 是否带上实验名：会修改 `gtm-event-tracking`，如需要另开变更。
+- 3 条新广告的最终 id 待和后端核对；改 id 只影响数据和测试用例里的字面量。
