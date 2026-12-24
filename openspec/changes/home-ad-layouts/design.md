@@ -59,7 +59,7 @@
 
 - 文案取自设计稿；`sba_bill_cut` 的标题、副标题、CTA、商标声明照抄 `sba_anydesk_alt`。
 - 产品码都是 `SBA`。`utmCampaign` 暂时等于 id，`utmContent` 分别为 `home-e`、`home-c`、`home-g`，待市场确认后只改数据。
-- 列表只保留 4 条，顺序为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`。原兜底广告 `sba-remote-access` 按用户要求删除；第 1 条属于 `sba_home_ab_1`，所以接口失败时访客在夜昼和帧数之间分组，而不是固定看到某一条，A/B 数据不会因为兜底而偏向一组。代价是 groupA 的访客在接口失败时会看到 `sba_home_ab_1` 的广告，并被记入该实验。
+- 列表只保留 4 条，顺序为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`。原兜底广告 `sba-remote-access` 按用户要求删除；第 1 条属于 `sba_home_ab_1`，所以接口失败时访客在夜昼和帧数之间分组，而不是固定看到某一条，A/B 数据不会因为兜底而偏向一组。代价是 groupA 的访客在接口失败时会看到 `sba_home_ab_1` 的广告，并被记入该实验。它的配图 `public/assets/ads/home/remoteAccessSetup.svg` 已无引用，一并删除；`openspec/specs/home-geo-banner/design.md` 中提到它的是 Geo 变更当时的记录，不改。
 - 广告 3 用新 id 而不是直接给 `sba_anydesk_alt` 换版式：用户的说法是"新增三个广告"，保留 `sba_anydesk_alt` 也正好让它成为第二个 A/B 的对照组。
 
 ### 3. 选择逻辑：纯函数 + 注入随机数和已存分组
