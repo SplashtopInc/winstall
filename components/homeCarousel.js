@@ -1,3 +1,4 @@
+import useAdImpression from "../hooks/useAdImpression";
 import useHomeBannerAd from "../hooks/useHomeBannerAd";
 import styles from "../styles/homeCarousel.module.scss";
 import { GTM_VALUE, trackAdClick } from "../utils/gtm";
@@ -44,6 +45,13 @@ function clearPointerOnCta(event) {
  */
 export default function HomeCarousel() {
   const { status, ad } = useHomeBannerAd();
+  // Counts once the ad is chosen and rendered; the placeholder never counts.
+  useAdImpression({
+    adId: ad?.id,
+    adPlacement: GTM_VALUE.adPlacement.homeCarousel,
+    adProduct: ad?.product,
+    enabled: status === "resolved" && Boolean(ad),
+  });
 
   if (status === "empty") return null;
 

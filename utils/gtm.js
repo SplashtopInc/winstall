@@ -13,6 +13,7 @@ export const GTM_EVENT = {
   packInstall: "ws_pack_install",
   share: "ws_share",
   adClick: "ws_ad_click",
+  adImpression: "ws_ad_impression",
   like: "ws_like",
   installerBuild: "ws_installer_build",
 };
@@ -100,6 +101,7 @@ const PACK_INSTALL_FORMATS = new Set([
 const SHARE_TYPES = new Set(Object.values(GTM_VALUE.shareType));
 const SHARE_CHANNELS = new Set(Object.values(GTM_VALUE.shareChannel));
 const AD_PLACEMENTS = new Set(Object.values(GTM_VALUE.adPlacement));
+const IMPRESSION_PLACEMENTS = new Set([GTM_VALUE.adPlacement.homeCarousel]);
 const COMMAND_TYPES = new Set(Object.values(GTM_VALUE.commandType));
 const LIKE_ACTIONS = new Set(Object.values(GTM_VALUE.likeAction));
 const LIKE_TYPES = new Set(Object.values(GTM_VALUE.likeType));
@@ -263,6 +265,21 @@ export function trackShare({ shareType, targetId, shareChannel } = {}) {
 export function trackAdClick({ adId, adPlacement, adProduct } = {}) {
   if (!adId || !AD_PLACEMENTS.has(adPlacement)) return;
   pushGtmEvent(GTM_EVENT.adClick, {
+    [GTM_FIELD.adId]: String(adId),
+    [GTM_FIELD.adPlacement]: adPlacement,
+    [GTM_FIELD.adProduct]: adProduct ? String(adProduct) : String(adId),
+  });
+}
+
+/**
+ * Push once when the home ad is rendered (see hooks/useAdImpression.js).
+ * Same fields as trackAdClick; only the home-carousel placement reports
+ * impressions for now.
+ * @param {{ adId: string, adPlacement: string, adProduct?: string }} input
+ */
+export function trackAdImpression({ adId, adPlacement, adProduct } = {}) {
+  if (!adId || !IMPRESSION_PLACEMENTS.has(adPlacement)) return;
+  pushGtmEvent(GTM_EVENT.adImpression, {
     [GTM_FIELD.adId]: String(adId),
     [GTM_FIELD.adPlacement]: adPlacement,
     [GTM_FIELD.adProduct]: adProduct ? String(adProduct) : String(adId),
