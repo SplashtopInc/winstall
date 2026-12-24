@@ -49,8 +49,13 @@
 
 #### Scenario: 不可映射货架不写 applicationCategory
 
-- **WHEN** 已找到且未软删除应用的货架分类仅包含无法一对一映射的项（例如仅 `runtimes`）
+- **WHEN** 已找到且未软删除应用的货架分类仅包含无法一对一映射的项（例如仅 `ai`）
 - **THEN** JSON-LD MUST NOT 包含 `applicationCategory`
+
+#### Scenario: AI 与可映射货架并存时取后者
+
+- **WHEN** 已找到且未软删除应用的货架分类包含 `ai` 与 `development`
+- **THEN** JSON-LD 的 `applicationCategory` MUST 为 `DeveloperApplication`
 
 #### Scenario: 不冒充价格、评价或本站下载包
 

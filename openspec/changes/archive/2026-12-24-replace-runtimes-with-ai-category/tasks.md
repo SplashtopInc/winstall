@@ -21,3 +21,7 @@
 - [ ] 4.3 打开任一 Pack 详情的 Add Apps 弹窗，分类下拉为 All、AI Tools、Browsers…
 - [ ] 4.4 打开一个同时属于 `ai` 与 `development` 的应用详情，确认货架链接首项为 AI Tools，`BreadcrumbList` 货架级为 `AI Tools`，`applicationCategory` 为 `DeveloperApplication`
 - [x] 4.5 首页 Top Categories 五张卡片与跳转不变
+
+> 2026-12-24 按用户要求归档：
+> - 4.3 未在线上打开弹窗（需以 Pack 所有者登录）。代码上 `AddAppsDialog` 的下拉取自 `CATEGORY_SLUGS = ["all", ...SHELF_SLUGS]`，实际顺序为 All、AI Tools、Browsers、Developer Tools…，与已在线上核对的 `/category` 标签同源。
+> - 4.4 线上 `ai` 分类的 1101 个应用都只有 `ai` 一个分类，没有同时属于 `development` 的应用，无法按原步骤核对；该组合由 3.2、3.3 的单测覆盖。改用 `/apps/Anthropic.Claude` 核对：货架链接为 `/category/ai`，`BreadcrumbList` 货架级为 `AI Tools`，未输出 `applicationCategory`。

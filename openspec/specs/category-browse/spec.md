@@ -8,7 +8,7 @@
 
 ### Requirement: 主导航 Apps 打开分类浏览
 
-系统 MUST 在主导航 Discover 之后放置文案为 Apps 的主链接。激活该链接 MUST 导航到 `/category`。当前路径为 `/category`，或为 `/category/` 加上一个货架 slug 时，主导航该项 MUST 为选中态。货架 slug MUST 为：`browser`、`development`、`documents`、`communication`、`utilities`、`security`、`productivity`、`cloud_storage`、`collaboration`、`entertainment`、`photo`、`game`、`screenshots`、`runtimes`。MUST NOT 在搜索框后放置侧栏 Apps 控件。`/apps` 目录仍可通过搜索进入。
+系统 MUST 在主导航 Discover 之后放置文案为 Apps 的主链接。激活该链接 MUST 导航到 `/category`。当前路径为 `/category`，或为 `/category/` 加上一个货架 slug 时，主导航该项 MUST 为选中态。货架 slug MUST 为：`ai`、`browser`、`development`、`documents`、`communication`、`utilities`、`security`、`productivity`、`cloud_storage`、`collaboration`、`entertainment`、`photo`、`game`、`screenshots`。MUST NOT 在搜索框后放置侧栏 Apps 控件。`/apps` 目录仍可通过搜索进入。
 
 #### Scenario: 第二项 Apps 指向 /category
 - **WHEN** 用户查看站点主导航
@@ -22,9 +22,13 @@
 - **WHEN** 用户位于 `/category/browser`
 - **THEN** 主导航 Apps MUST 为选中态
 
+#### Scenario: AI 货架路径上 Apps 为选中态
+- **WHEN** 用户位于 `/category/ai`
+- **THEN** 主导航 Apps MUST 为选中态
+
 ### Requirement: 分类页一次只展示一个分类
 
-在 `/category` 与 `/category/<slug>` 上，系统 MUST 展示固定分类标签（文案左侧为对应 Feather 图标），以及当前分类的应用网格。标签 slug 与顺序 MUST 为：`all`、`browser`、`development`、`documents`、`communication`、`utilities`、`security`、`productivity`、`cloud_storage`、`collaboration`、`entertainment`、`photo`、`game`、`screenshots`、`runtimes`。MUST NOT 包含 `social_media` 或 `others`。路径中没有货架 slug，或 slug 不是上述 14 个货架之一时，默认激活分类 MUST 为 `all`，地址 MUST 为 `/category`。`all` MUST 不做分类过滤，展示全量目录。应用卡片 MUST 使用与 `/apps` 目录相同的列表卡片（既有 `SingleApp` 可选中）。网格中的应用卡片 MUST 只来自当前分类（`all` 为未过滤目录）。页面 MUST NOT 展示分类标题、应用总数或页内搜索框。
+在 `/category` 与 `/category/<slug>` 上，系统 MUST 展示固定分类标签（文案左侧为对应 Feather 图标），以及当前分类的应用网格。标签 slug 与顺序 MUST 为：`all`、`ai`、`browser`、`development`、`documents`、`communication`、`utilities`、`security`、`productivity`、`cloud_storage`、`collaboration`、`entertainment`、`photo`、`game`、`screenshots`。MUST NOT 包含 `social_media` 或 `others`。路径中没有货架 slug，或 slug 不是上述 14 个货架之一时，默认激活分类 MUST 为 `all`，地址 MUST 为 `/category`。`all` MUST 不做分类过滤，展示全量目录。应用卡片 MUST 使用与 `/apps` 目录相同的列表卡片（既有 `SingleApp` 可选中）。网格中的应用卡片 MUST 只来自当前分类（`all` 为未过滤目录）。页面 MUST NOT 展示分类标题、应用总数或页内搜索框。
 
 #### Scenario: 默认分类为 all
 - **WHEN** 用户打开 `/category`
@@ -33,6 +37,10 @@
 #### Scenario: 切换标签更换网格
 - **WHEN** 用户激活 development 标签
 - **THEN** 地址为 `/category/development`，网格中的应用卡片仅为 `development` 的应用，且 Load more 从该分类第一页重新开始
+
+#### Scenario: AI 为第一个货架标签
+- **WHEN** 用户打开 `/category`
+- **THEN** 分类标签依次为 All、AI Tools、Browsers 等，AI Tools 标签左侧为对应 Feather 图标
 
 ### Requirement: 分类标签先收起再展开
 
@@ -118,6 +126,11 @@
 - **WHEN** 用户打开 `/category/not-a-shelf`
 - **THEN** 地址变为 `/category`，且 all 标签为激活态
 
+#### Scenario: 打开 AI 货架
+
+- **WHEN** 用户打开 `/category/ai`
+- **THEN** ai 标签为激活态，网格中的应用卡片仅为 `ai` 的应用，且 canonical 为 `/category/ai`
+
 ### Requirement: 已知旧查询重定向到货架路径
 
 对 `/category` 的文档请求，当查询参数 `category` 为 14 个货架 slug 之一时，系统 MUST 永久重定向到 `/category/<slug>`，且目标地址 MUST NOT 再包含 `category` 查询参数。当该参数为 `all` 时，系统 MUST 永久重定向到 `/category`，且目标地址 MUST NOT 再包含 `category` 查询参数。当该参数不是上述值时，系统 MUST NOT 为此单独立重定向。页面 MUST 忽略该查询并激活 `all`。
@@ -150,3 +163,8 @@
 
 - **WHEN** 用户打开 `/category/development`
 - **THEN** 文档标题 MUST 为 `Developer Tools - winstall`
+
+#### Scenario: AI 货架标题
+
+- **WHEN** 用户打开 `/category/ai`
+- **THEN** 文档标题 MUST 为 `AI Tools - winstall`

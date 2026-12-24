@@ -79,6 +79,11 @@
 - **WHEN** 详情页判定应用不存在，或仍在回退加载且尚未拿到应用数据
 - **THEN** 文档 MUST NOT 包含 `@type` 为 `BreadcrumbList` 的 JSON-LD
 
+#### Scenario: AI 与其它货架并存时取 AI
+
+- **WHEN** 已找到应用的分类包含 `ai` 与 `development`
+- **THEN** `BreadcrumbList` MUST 恰好一条，货架级 `name` MUST 为 `AI Tools`、`item` 为 `/category/ai` 的绝对地址（货架顺序中 `ai` 为第一个货架）
+
 ### Requirement: Pack 列表与已拿到合集的详情输出 Packs 层级
 
 在 `/packs` 上，系统 MUST 输出一条 `BreadcrumbList`，层级 MUST 为：`winstall`（`/`）→ `Packs`（`/packs`）。My Packs / Public 标签与页内搜索 MUST NOT 成为面包屑层级。
