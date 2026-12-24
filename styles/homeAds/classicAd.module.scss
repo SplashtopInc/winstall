@@ -81,22 +81,25 @@ $pad-y: 36px;
   padding: 0 30px;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgba(27, 27, 34, 0.82);
+  border: 1.5px solid #15151c;
   border-radius: 999px;
-  background: transparent;
-  color: #15151c;
+  background: #15151c;
+  color: #fff;
   font-size: 15.5px;
   font-weight: 800;
   text-decoration: none;
-  transition: 0.2s background ease, 0.2s color ease, 0.2s border-color ease;
+  transition: 0.2s background ease, 0.2s border-color ease;
 
   // See the shell: hover state only when the pointer is on the button itself.
   &[data-pointer-on-cta],
   &:focus-visible {
-    border-color: #15151c;
-    background: #15151c;
-    color: #fff;
-    outline: none;
+    border-color: #3a3a46;
+    background: #3a3a46;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #15151c;
+    outline-offset: 3px;
   }
 }
 
