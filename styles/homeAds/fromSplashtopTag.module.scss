@@ -8,9 +8,12 @@
   gap: 7px;
   margin: 0;
   padding: 7px 14px 8px 10px;
+  // Match the slot's 22px corner so the tag never paints past the curve.
+  // No backdrop-filter: its blur pulled the dark page from outside the rounded
+  // corner into the banner and left a dark smear behind the tag's corner.
+  border-top-left-radius: 22px;
   border-bottom-right-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(6px);
   color: rgba(255, 255, 255, 0.92);
   font-size: 13px;
   font-weight: 600;
