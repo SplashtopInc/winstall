@@ -1,0 +1,217 @@
+@use "artUnits" as *;
+@use "layoutBase" as base;
+
+$ratio: 2;
+$share: 52%;
+$sky:
+  radial-gradient(circle at 86% 21%, #fff6c9 0 art(26), rgba(255, 214, 102, 0.75) art(27), rgba(255, 214, 102, 0) art(120)),
+  linear-gradient(180deg, #7cc7ff 0%, #c4e6ff 70%, #f6e7c8 100%);
+// Day side of the split, in % of a box as wide as the art box.
+$split: polygon(28% 0, 100% 0, 100% 100%, 10% 100%);
+
+.root {
+  @include base.root;
+  background:
+    radial-gradient(1.4px 1.4px at 80px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 230px 90px, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 420px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 520px 150px, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 330px 250px, #fff, transparent),
+    radial-gradient(1px 1px at 600px 60px, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 150px 210px, #fff, transparent),
+    radial-gradient(1px 1px at 470px 220px, #fff, transparent),
+    linear-gradient(170deg, #070b2a 0%, #16205a 60%, #2a2f7a 100%);
+}
+
+.day {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: min(var(--slot-min-h) * #{$ratio}, #{$share});
+  clip-path: $split;
+  background:
+    radial-gradient(circle at 86% 21%, #fff6c9 0 26px, rgba(255, 214, 102, 0.75) 27px, rgba(255, 214, 102, 0) 120px),
+    linear-gradient(180deg, #7cc7ff 0%, #c4e6ff 70%, #f6e7c8 100%);
+}
+
+.copy {
+  @include base.copy($ratio, $share);
+}
+
+.title {
+  @include base.title;
+  white-space: pre-line;
+}
+
+.accent {
+  display: block;
+  color: #ffd66b;
+  font-style: normal;
+}
+
+.cta {
+  @include base.cta(#ffd66b, #1b1d3a, rgba(255, 214, 107, 0.3));
+
+  .root:hover & {
+    box-shadow: 0 0 0 4px rgba(255, 214, 107, 0.3);
+  }
+}
+
+.art {
+  @include base.art-box($ratio, $share);
+}
+
+// Only used on narrow screens, where the art sits above the copy.
+.artDay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  clip-path: $split;
+  background: $sky;
+}
+
+.moon {
+  position: absolute;
+  left: art(20);
+  top: art(26);
+  width: art(46);
+  height: art(46);
+  border-radius: 50%;
+  box-shadow: inset art(-11) art(-4) 0 0 #ffe7a8;
+  transform: rotate(-20deg);
+}
+
+.desk {
+  position: absolute;
+  left: art(60);
+  right: 0;
+  bottom: 0;
+  height: art(40);
+  background: #d7b48a;
+  clip-path: polygon(art(30) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.laptop {
+  left: art(20);
+  top: art(168);
+  width: art(170);
+}
+
+.monitor {
+  left: art(330);
+  top: art(112);
+  width: art(230);
+}
+
+.arc {
+  position: absolute;
+  left: art(170);
+  top: art(56);
+  width: art(200);
+  height: art(130);
+  overflow: visible;
+}
+
+.arcPath {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+// A zero-length dash with a round cap draws a dot; moving the offset moves it
+// along the arc from the laptop to the monitor.
+.arcDot {
+  fill: none;
+  stroke: #ffd66b;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px #ffd66b);
+  animation: travel 2.4s ease-in-out infinite;
+}
+
+@keyframes travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.place {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: art(8);
+  padding: art(6) art(12) art(6) art(8);
+  border-radius: 999px;
+  font-size: art(12.5);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  b {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  i {
+    width: art(18);
+    height: art(18);
+    border-radius: 50%;
+  }
+}
+
+.here {
+  left: art(6);
+  top: art(128);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+
+  i {
+    box-shadow: inset art(-5) art(-2) 0 0 #ffe7a8;
+  }
+}
+
+.there {
+  left: art(368);
+  top: art(74);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1b2a44;
+
+  i {
+    background: radial-gradient(circle, #ffcc33 45%, rgba(255, 204, 51, 0.35) 46% 60%, transparent 61%);
+  }
+}
+
+@media (max-width: 900px) {
+  .root {
+    @include base.narrow-root;
+  }
+
+  .copy {
+    @include base.narrow-copy;
+  }
+
+  .art {
+    @include base.narrow-art($ratio);
+  }
+
+  .day {
+    display: none;
+  }
+
+  .artDay {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcDot {
+    animation: none;
+    stroke-dashoffset: -100;
+  }
+}

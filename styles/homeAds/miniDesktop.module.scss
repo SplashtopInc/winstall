@@ -1,0 +1,152 @@
+@use "artUnits" as *;
+
+// Mini desktop: sizes in container units of the desktop itself.
+.desk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background:
+    radial-gradient(70% 90% at 72% 112%, #2f86ff 0, rgba(47, 134, 255, 0) 62%),
+    radial-gradient(45% 60% at 30% 105%, #8fd0ff 0, rgba(143, 208, 255, 0) 70%),
+    linear-gradient(160deg, #071c4d 0%, #0b3fa6 58%, #4b9cff 100%);
+}
+
+.win {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 1.6cqh;
+  box-shadow: 0 2cqh 5cqh rgba(0, 0, 0, 0.35);
+
+  &::before {
+    content: "";
+    display: block;
+    height: 7cqh;
+    background:
+      radial-gradient(circle at 4cqh 50%, #ff5f57 1cqh, transparent 1.2cqh),
+      radial-gradient(circle at 8cqh 50%, #febc2e 1cqh, transparent 1.2cqh),
+      radial-gradient(circle at 12cqh 50%, #28c840 1cqh, transparent 1.2cqh);
+  }
+}
+
+.code {
+  left: 6%;
+  top: 8%;
+  width: 60%;
+  height: 70%;
+  background: #1b1e27;
+
+  &::before {
+    background-color: #252936;
+  }
+
+  i {
+    display: block;
+    width: var(--w, 40%);
+    height: 3.4cqh;
+    margin: 2.6cqh 0 0 calc(5cqw + var(--in, 0cqw));
+    border-radius: 2cqh;
+    background: var(--c, #6b7aa1);
+  }
+}
+
+.side {
+  right: 6%;
+  top: 18%;
+  width: 26%;
+  height: 52%;
+  background: #f4f6fa;
+
+  &::before {
+    background-color: #e3e7ef;
+  }
+
+  b {
+    position: absolute;
+    bottom: 8cqh;
+    width: 14%;
+    border-radius: 1cqh 1cqh 0 0;
+    background: #0d6dc0;
+  }
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  height: 9cqh;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqh;
+  background: rgba(16, 24, 40, 0.62);
+
+  b {
+    width: 5cqh;
+    height: 5cqh;
+    border-radius: 1.2cqh;
+    background: var(--c, #cfd8e6);
+  }
+}
+
+// Device frames: sizes in art units of the enclosing art box.
+.laptop {
+  position: absolute;
+}
+
+.laptopScreen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: art(6) solid #0f1115;
+  border-bottom-width: art(9);
+  border-radius: art(10) art(10) art(3) art(3);
+  background: #000;
+}
+
+.laptopBase {
+  height: art(9);
+  margin: 0 -9%;
+  border-radius: 0 0 art(12) art(12);
+  background: linear-gradient(#d9dde3, #9aa1ab);
+  box-shadow: 0 art(10) art(20) rgba(0, 0, 0, 0.35);
+
+  &::before {
+    content: "";
+    display: block;
+    width: 18%;
+    height: art(4);
+    margin: 0 auto;
+    border-radius: 0 0 art(5) art(5);
+    background: #8a919b;
+  }
+}
+
+.monitor {
+  position: absolute;
+}
+
+.monitorScreen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: art(8) solid #15171c;
+  border-radius: art(10);
+  background: #000;
+}
+
+.monitorNeck {
+  width: 16%;
+  height: art(26);
+  margin: 0 auto;
+  background: linear-gradient(90deg, #b8bec7, #e3e6ea, #aab1ba);
+}
+
+.monitorFoot {
+  width: 38%;
+  height: art(8);
+  margin: 0 auto;
+  border-radius: art(6) art(6) art(2) art(2);
+  background: #c7ccd3;
+}

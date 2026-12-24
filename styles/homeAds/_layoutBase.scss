@@ -1,0 +1,116 @@
+// Shared frame for the non-classic layouts: positioned root (CTA ::after and
+// art boxes anchor to it), copy column on the left, art on the right.
+
+@mixin root {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 40px 48px 28px;
+  color: #fff;
+}
+
+// $art-ratio: art box width / height; $max-share: cap of the slot width.
+@mixin copy($art-ratio, $max-share) {
+  display: flex;
+  box-sizing: border-box;
+  max-width: calc(100% - min(var(--slot-min-h) * #{$art-ratio}, #{$max-share}));
+  padding-right: 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+@mixin art-box($art-ratio, $max-share) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: min(var(--slot-min-h) * #{$art-ratio}, #{$max-share});
+  aspect-ratio: #{$art-ratio} / 1;
+  container-type: size;
+  pointer-events: none;
+}
+
+@mixin title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+
+  @media (max-width: 1360px) {
+    font-size: 36px;
+  }
+
+  @media (max-width: 1200px) {
+    font-size: 32px;
+  }
+
+  @media (max-width: 1100px) {
+    font-size: 28px;
+  }
+
+  @media (max-width: 900px) {
+    font-size: 26px;
+  }
+}
+
+@mixin subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  line-height: 1.45;
+
+  @media (max-width: 1200px) {
+    font-size: 15px;
+  }
+}
+
+@mixin cta($bg, $fg, $ring) {
+  display: inline-flex;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 0 24px;
+  align-items: center;
+  border-radius: 999px;
+  background: $bg;
+  color: $fg;
+  font-size: 15.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 0 0 4px $ring;
+    transform: translateY(-1px);
+    outline: none;
+  }
+}
+
+// Narrow screens: art on top, copy below.
+@mixin narrow-root {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding: 52px 20px 24px;
+}
+
+@mixin narrow-art($art-ratio) {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  order: -1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+@mixin narrow-copy {
+  max-width: none;
+  padding-right: 0;
+}

@@ -1,43 +1,24 @@
 import useHomeBannerAd from "../hooks/useHomeBannerAd";
 import styles from "../styles/homeCarousel.module.scss";
 import { GTM_VALUE, trackAdClick } from "../utils/gtm";
+import { homeAdLayout } from "../utils/homeBannerAd";
+import BillCutAd from "./homeAds/billCutAd";
+import ClassicAd from "./homeAds/classicAd";
+import FpsHudAd from "./homeAds/fpsHudAd";
+import HereThereAd from "./homeAds/hereThereAd";
 
-// Fallback intrinsic size; the browser switches to the SVG's own ratio once loaded.
-const IMAGE_WIDTH = 280;
-const IMAGE_HEIGHT = 158;
-
-function publicAssetSrc(path) {
-  if (typeof path !== "string") return "";
-  const trimmed = path.trim();
-  if (!trimmed) return "";
-  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-}
-
-function AdArt({ image, imageStatic }) {
-  const src = publicAssetSrc(image);
-  const staticSrc = publicAssetSrc(imageStatic);
-  if (!src) return null;
-
-  return (
-    <picture>
-      {staticSrc ? (
-        <source media="(prefers-reduced-motion: reduce)" srcSet={staticSrc} />
-      ) : null}
-      <img
-        className={styles.adImage}
-        src={src}
-        alt=""
-        width={IMAGE_WIDTH}
-        height={IMAGE_HEIGHT}
-        decoding="async"
-      />
-    </picture>
-  );
-}
+const LAYOUT_COMPONENTS = {
+  classic: ClassicAd,
+  hereThere: HereThereAd,
+  fpsHud: FpsHudAd,
+  billCut: BillCutAd,
+};
 
 /**
- * Home page sponsored slot: one geo-targeted ad from data/homeBannerAds.json.
- * Shows a same-height placeholder until GET /ads answers or times out.
+ * Home page sponsored slot: one geo-targeted ad from data/homeBannerAds.json,
+ * rendered by its layout component. The shell owns the placeholder, the slot
+ * size and the only outbound link (href, rel, tracking); layouts only decide
+ * where the CTA sits and how it looks.
  */
 export default function HomeCarousel() {
   const { status, ad } = useHomeBannerAd();
@@ -52,55 +33,33 @@ export default function HomeCarousel() {
     );
   }
 
-  const eyebrowIconSrc = publicAssetSrc(ad.eyebrowIcon);
+  const layout = homeAdLayout(ad);
+  const Layout = LAYOUT_COMPONENTS[layout] || ClassicAd;
+
+  function Cta({ className }) {
+    return (
+      <a
+        className={`${styles.ctaLink} ${className || ""}`}
+        href={ad.href}
+        rel="sponsored noopener"
+        target="_blank"
+        onClick={() =>
+          trackAdClick({
+            adId: ad.id,
+            adPlacement: GTM_VALUE.adPlacement.homeCarousel,
+            adProduct: ad.product,
+          })
+        }
+      >
+        {ad.cta}
+      </a>
+    );
+  }
 
   return (
     <section className={styles.carousel} aria-label="Sponsored">
-      <article
-        className={`${styles.slide} ${styles.adSlide}`}
-        data-ad-id={ad.id}
-        style={{
-          "--ad-start-color": ad.startColor,
-          "--ad-end-color": ad.endColor,
-        }}
-      >
-        <div className={styles.adMedia} aria-hidden="true">
-          <AdArt image={ad.image} imageStatic={ad.imageStatic} />
-        </div>
-        <div className={styles.adCopy}>
-          <div className={styles.adTop}>
-            {ad.eyebrow ? (
-              <p className={styles.adEyebrow}>
-                {eyebrowIconSrc ? (
-                  <img src={eyebrowIconSrc} alt="" width={14} height={14} />
-                ) : null}
-                {ad.eyebrow}
-              </p>
-            ) : null}
-            <h2 className={styles.adName}>{ad.title}</h2>
-            <p className={styles.adHeadline}>{ad.subtitle}</p>
-          </div>
-          <div className={styles.adBottom}>
-            <a
-              className={styles.adCta}
-              href={ad.href}
-              rel="sponsored noopener"
-              target="_blank"
-              onClick={() =>
-                trackAdClick({
-                  adId: ad.id,
-                  adPlacement: GTM_VALUE.adPlacement.homeCarousel,
-                  adProduct: ad.product,
-                })
-              }
-            >
-              {ad.cta}
-            </a>
-            {ad.trademarkNote ? (
-              <p className={styles.adNote}>{ad.trademarkNote}</p>
-            ) : null}
-          </div>
-        </div>
+      <article className={styles.slide} data-ad-id={ad.id} data-ad-layout={layout}>
+        <Layout ad={ad} Cta={Cta} />
       </article>
     </section>
   );

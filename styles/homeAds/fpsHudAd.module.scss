@@ -1,0 +1,175 @@
+@use "artUnits" as *;
+@use "layoutBase" as base;
+
+$ratio: 2;
+$share: 52%;
+
+.root {
+  @include base.root;
+  background:
+    radial-gradient(45% 120% at 80% 50%, rgba(13, 109, 192, 0.45), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    #05070b;
+}
+
+.copy {
+  @include base.copy($ratio, $share);
+}
+
+.title {
+  @include base.title;
+}
+
+.subtitle {
+  @include base.subtitle;
+  max-width: 520px;
+}
+
+.cta {
+  @include base.cta(#3397fa, #fff, rgba(51, 151, 250, 0.28));
+
+  .root:hover & {
+    box-shadow: 0 0 0 4px rgba(51, 151, 250, 0.28);
+  }
+}
+
+.art {
+  @include base.art-box($ratio, $share);
+}
+
+.bigNumber {
+  position: absolute;
+  right: art(-24);
+  top: art(-64);
+  color: transparent;
+  font-size: art(400);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  -webkit-text-stroke: art(2) rgba(51, 151, 250, 0.5);
+  user-select: none;
+}
+
+.screen {
+  position: absolute;
+  left: 0;
+  top: art(40);
+  width: art(412);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: art(12);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 art(30) art(80) art(-10) rgba(51, 151, 250, 0.55);
+}
+
+.hud {
+  position: absolute;
+  left: art(10);
+  top: art(10);
+  z-index: 1;
+  padding: art(6) art(9);
+  border-radius: art(6);
+  background: rgba(0, 0, 0, 0.62);
+  color: #7dff9b;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: art(12);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.fps::after {
+  content: "60";
+  animation: fps 1.2s steps(1) infinite;
+}
+
+@keyframes fps {
+  0% {
+    content: "60";
+  }
+  35% {
+    content: "59";
+  }
+  45% {
+    content: "60";
+  }
+}
+
+.hudDim {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 500;
+}
+
+.cursor {
+  position: absolute;
+  left: 18%;
+  top: 68%;
+  z-index: 1;
+  width: art(18);
+  height: art(18);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  animation: glide 3.6s ease-in-out infinite;
+}
+
+@keyframes glide {
+  25% {
+    left: 42%;
+    top: 22%;
+  }
+  50% {
+    left: 78%;
+    top: 38%;
+  }
+  75% {
+    left: 55%;
+    top: 72%;
+  }
+}
+
+.stats {
+  position: absolute;
+  left: art(444);
+  top: art(52);
+  display: grid;
+  gap: art(14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: art(12);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    display: block;
+    color: #fff;
+    font-size: art(28);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .root {
+    @include base.narrow-root;
+  }
+
+  .copy {
+    @include base.narrow-copy;
+  }
+
+  .art {
+    @include base.narrow-art($ratio);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fps::after,
+  .cursor {
+    animation: none;
+  }
+}

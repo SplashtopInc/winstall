@@ -1,0 +1,7 @@
+@use "sass:math";
+
+// Art is drawn on a reference canvas 300px tall (the .demo comps). Inside an
+// art box with `container-type: size`, art(px) scales with the box height.
+@function art($px) {
+  @return math.div($px, 3) * 1cqh;
+}

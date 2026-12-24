@@ -43,5 +43,69 @@
     "trademarkNote": "AnyDesk is a trademark of its respective owner.",
     "startColor": "#E6F2FE",
     "endColor": "#C9E0FA"
+  },
+  {
+    "id": "sba_here_there",
+    "product": "SBA",
+    "layout": "hereThere",
+    "experiment": "sba_home_ab_1",
+    "title": "You're in Tokyo.\nYour PC's in Austin.",
+    "titleAccent": "Close enough.",
+    "cta": "Start free trial",
+    "targetUrl": "https://www.splashtop.com/products/remote-access",
+    "utmCampaign": "sba_here_there",
+    "utmContent": "home-e",
+    "here": {
+      "city": "Tokyo",
+      "time": "23:40"
+    },
+    "there": {
+      "city": "Austin",
+      "time": "08:40"
+    }
+  },
+  {
+    "id": "sba_fps_hud",
+    "product": "SBA",
+    "layout": "fpsHud",
+    "experiment": "sba_home_ab_1",
+    "title": "Remote that doesn't feel remote.",
+    "subtitle": "Stream your computer in up to 4K at 60fps, with 4:4:4 color on the Performance plan.",
+    "cta": "Start free trial",
+    "targetUrl": "https://www.splashtop.com/products/remote-access",
+    "utmCampaign": "sba_fps_hud",
+    "utmContent": "home-c",
+    "stats": [
+      {
+        "value": "4K",
+        "label": "resolution"
+      },
+      {
+        "value": "60fps",
+        "label": "up to"
+      },
+      {
+        "value": "4:4:4",
+        "label": "color"
+      }
+    ]
+  },
+  {
+    "id": "sba_bill_cut",
+    "product": "SBA",
+    "layout": "billCut",
+    "title": "50% cheaper than AnyDesk,",
+    "titleAccent": "guaranteed.",
+    "subtitle": "Fast, secure remote access from Splashtop. Set up in minutes.",
+    "cta": "Try it free",
+    "targetUrl": "https://www.splashtop.com/products/remote-access",
+    "utmCampaign": "sba_bill_cut",
+    "utmContent": "home-g",
+    "trademarkNote": "AnyDesk is a trademark of its respective owner.",
+    "stamp": {
+      "top": "Guaranteed",
+      "value": "50%",
+      "bottom": "cheaper"
+    }
   }
 ]

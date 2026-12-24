@@ -2,14 +2,35 @@ import { useEffect, useState } from "react";
 import homeBannerAds from "../data/homeBannerAds.json";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import {
+  HOME_AD_ARMS_KEY,
   HOME_BANNER_ADS_PATH,
   HOME_BANNER_TIMEOUT_MS,
   adIdsFromApiResult,
   buildHomeBannerHref,
+  parseStoredArms,
   selectHomeBannerAd,
 } from "../utils/homeBannerAd";
 
 const EMPTY = { status: "empty", ad: null };
+
+function readStoredArms() {
+  try {
+    return parseStoredArms(window.localStorage.getItem(HOME_AD_ARMS_KEY));
+  } catch {
+    return {};
+  }
+}
+
+function storeArm(arms, arm) {
+  try {
+    window.localStorage.setItem(
+      HOME_AD_ARMS_KEY,
+      JSON.stringify({ ...arms, [arm.experiment]: arm.adId })
+    );
+  } catch {
+    // Storage blocked or full: this visit still shows the drawn arm.
+  }
+}
 const PENDING = { status: "pending", ad: null };
 
 /**
@@ -34,7 +55,13 @@ export default function useHomeBannerAd() {
       settled = true;
       window.clearTimeout(timer);
       if (!mounted) return;
-      const ad = selectHomeBannerAd(homeBannerAds, adIds);
+      // Fallback paths pass [] and never read or write A/B assignments.
+      const storedArms = adIds.length > 0 ? readStoredArms() : {};
+      const result = selectHomeBannerAd(homeBannerAds, adIds, { storedArms });
+      if (result?.arm && storedArms[result.arm.experiment] !== result.arm.adId) {
+        storeArm(storedArms, result.arm);
+      }
+      const ad = result?.ad;
       setState(
         ad
           ? { status: "resolved", ad: { ...ad, href: buildHomeBannerHref(ad) } }

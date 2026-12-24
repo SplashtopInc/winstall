@@ -6,28 +6,92 @@ export const HOME_BANNER_TIMEOUT_MS = 1500;
 
 export const HOME_BANNER_ADS_PATH = `/ads?placement=${HOME_BANNER_PLACEMENT}`;
 
+/** localStorage key holding `{ [experiment]: adId }` A/B assignments. */
+export const HOME_AD_ARMS_KEY = "winstall_home_ad_arms";
+
+/** Layouts the home slot can render; an ad without `layout` is `classic`. */
+export const HOME_AD_LAYOUTS = ["classic", "hereThere", "fpsHud", "billCut"];
+
+export function homeAdLayout(ad) {
+  return ad?.layout == null ? "classic" : ad.layout;
+}
+
+function isKnownLayout(ad) {
+  return HOME_AD_LAYOUTS.includes(homeAdLayout(ad));
+}
+
+function experimentOf(ad) {
+  return typeof ad?.experiment === "string" && ad.experiment.trim()
+    ? ad.experiment
+    : null;
+}
+
 /**
  * Pick the home banner ad for the ids returned by `GET /ads`.
- * Takes the first id, in response order, that exists in `list`; otherwise the
- * first ad of `list` is the fallback. Does not read window or storage.
+ * Hits are returned ids that exist in `list` with a known layout, in response
+ * order. The first hit wins unless it belongs to an A/B experiment: then the
+ * stored arm (if still a hit) or a uniformly random hit of that experiment
+ * wins. No hit means the first ad of `list` (fallback, no arm).
+ * Does not read window or storage.
  * @param {object[]} list banner-only ad list; order matters
  * @param {unknown} adIds `adIds` from the API response (anything non-array counts as empty)
- * @returns {object|null} null only when `list` is empty
+ * @param {{ storedArms?: Record<string,string>, random?: () => number }} [options]
+ * @returns {{ ad: object, arm: { experiment: string, adId: string } | null } | null}
+ *   null only when `list` is empty
  */
-export function selectHomeBannerAd(list, adIds) {
+export function selectHomeBannerAd(list, adIds, options = {}) {
   const ads = Array.isArray(list) ? list.filter(Boolean) : [];
   if (ads.length === 0) return null;
 
+  const { storedArms, random = Math.random } = options;
+  const hits = [];
   if (Array.isArray(adIds)) {
     const byId = new Map(ads.map((ad) => [ad.id, ad]));
+    const seen = new Set();
     for (const id of adIds) {
-      if (typeof id !== "string") continue;
+      if (typeof id !== "string" || seen.has(id)) continue;
+      seen.add(id);
       const found = byId.get(id);
-      if (found) return found;
+      if (found && isKnownLayout(found)) hits.push(found);
     }
   }
 
-  return ads[0];
+  if (hits.length === 0) return { ad: ads[0], arm: null };
+
+  const experiment = experimentOf(hits[0]);
+  if (!experiment) return { ad: hits[0], arm: null };
+
+  const candidates = hits.filter((ad) => experimentOf(ad) === experiment);
+  const storedId =
+    storedArms && typeof storedArms === "object" ? storedArms[experiment] : null;
+  let ad = candidates.find((candidate) => candidate.id === storedId);
+  if (!ad) {
+    const index = Math.min(
+      candidates.length - 1,
+      Math.max(0, Math.floor(random() * candidates.length))
+    );
+    ad = candidates[index];
+  }
+  return { ad, arm: { experiment, adId: ad.id } };
+}
+
+/**
+ * Parse the stored A/B assignments; anything unusable counts as empty.
+ * @returns {Record<string,string>}
+ */
+export function parseStoredArms(raw) {
+  if (typeof raw !== "string" || !raw) return {};
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    const arms = {};
+    for (const [key, adId] of Object.entries(value)) {
+      if (typeof adId === "string") arms[key] = adId;
+    }
+    return arms;
+  } catch {
+    return {};
+  }
 }
 
 /**

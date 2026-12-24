@@ -1,0 +1,305 @@
+@use "artUnits" as *;
+@use "layoutBase" as base;
+
+$ratio: 1.4;
+$share: 40%;
+$paper: #fbfaf6;
+
+.root {
+  @include base.root;
+  background:
+    radial-gradient(40% 120% at 85% 40%, rgba(51, 151, 250, 0.55), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 28px 100%,
+    linear-gradient(135deg, #051f45 0%, #0a3f80 60%, #0d6dc0 100%);
+}
+
+.copy {
+  @include base.copy($ratio, $share);
+}
+
+.title {
+  @include base.title;
+}
+
+.accent {
+  display: block;
+  color: #ffd23f;
+  font-style: normal;
+}
+
+.subtitle {
+  @include base.subtitle;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.cta {
+  @include base.cta(#ffd23f, #0a3e73, rgba(255, 210, 63, 0.35));
+
+  .root:hover & {
+    box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.35);
+  }
+}
+
+.note {
+  position: absolute;
+  left: 48px;
+  bottom: 12px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.art {
+  @include base.art-box($ratio, $share);
+}
+
+.receipt {
+  position: absolute;
+  left: art(40);
+  top: art(32);
+  width: art(280);
+  height: art(240);
+  transform: rotate(-3deg);
+}
+
+.half {
+  position: absolute;
+  top: 0;
+  width: art(140);
+  height: art(240);
+  overflow: hidden;
+  filter: drop-shadow(0 art(18) art(24) rgba(0, 0, 0, 0.35));
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  left: art(140);
+  transform-origin: 0 0;
+  animation: drop 0.9s cubic-bezier(0.5, 0, 0.9, 0.6) 1.5s forwards;
+
+  .paper {
+    margin-left: art(-140);
+  }
+}
+
+@keyframes drop {
+  to {
+    transform: translate(art(60), art(260)) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.paper {
+  position: relative;
+  box-sizing: border-box;
+  width: art(280);
+  height: art(228);
+  padding: art(18) art(22) 0;
+  background: $paper;
+  color: #1b2a44;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: art(12);
+  font-weight: 600;
+  line-height: 1.4;
+
+  // Torn zigzag edge.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: art(-8);
+    height: art(8);
+    background:
+      linear-gradient(135deg, $paper 50%, transparent 50%),
+      linear-gradient(-135deg, $paper 50%, transparent 50%);
+    background-size: art(12) art(12);
+  }
+
+  hr {
+    margin: art(10) 0;
+    border: 0;
+    border-top: art(1.5) dashed #c9ced8;
+  }
+}
+
+.head {
+  font-size: art(13);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.headSub {
+  margin-top: art(2);
+  color: #7a8496;
+  font-size: art(10.5);
+  text-align: center;
+}
+
+.item {
+  display: flex;
+  height: art(18);
+  align-items: center;
+  justify-content: space-between;
+
+  i {
+    display: block;
+    height: art(7);
+    border-radius: art(4);
+    background: #d9dde5;
+  }
+}
+
+.total {
+  margin-top: art(4);
+  text-align: center;
+
+  small {
+    display: block;
+    color: #7a8496;
+    font-size: art(10.5);
+    letter-spacing: 0.2em;
+  }
+
+  b {
+    display: block;
+    color: #0d2c57;
+    font-size: art(44);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+  }
+}
+
+.cut {
+  position: absolute;
+  left: art(139);
+  top: art(-18);
+  bottom: art(-22);
+  z-index: 3;
+  border-left: art(2) dashed #ffd23f;
+  animation: fade 0.3s ease 1.5s forwards;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.scissors {
+  position: absolute;
+  left: art(124);
+  top: art(-34);
+  z-index: 4;
+  display: grid;
+  width: art(32);
+  height: art(32);
+  place-items: center;
+  border-radius: 50%;
+  background: #ffd23f;
+  box-shadow: 0 art(4) art(12) rgba(0, 0, 0, 0.3);
+  animation:
+    snip 1.1s cubic-bezier(0.4, 0, 0.6, 1) 0.4s forwards,
+    fade 0.3s ease 1.5s forwards;
+
+  svg {
+    width: art(18);
+    height: art(18);
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes snip {
+  to {
+    top: art(246);
+  }
+}
+
+.stamp {
+  position: absolute;
+  left: art(164);
+  top: art(98);
+  z-index: 5;
+  display: block;
+  box-sizing: border-box;
+  width: art(150);
+  padding: art(10) 0 art(9);
+  border: art(3) solid currentColor;
+  border-radius: art(10);
+  outline: art(1.5) solid currentColor;
+  outline-offset: art(3);
+  background: $paper;
+  box-shadow:
+    0 0 0 art(6) $paper,
+    0 art(14) art(30) rgba(0, 0, 0, 0.35);
+  color: #e5484d;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.9);
+  animation: stamp 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) 2.3s forwards;
+}
+
+.stampSmall {
+  display: block;
+  font-size: art(11);
+  letter-spacing: 0.22em;
+}
+
+.stampBig {
+  display: block;
+  margin: art(3) 0 art(2);
+  font-size: art(44);
+  letter-spacing: -0.02em;
+}
+
+@keyframes stamp {
+  to {
+    opacity: 0.95;
+    transform: rotate(-14deg) scale(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .root {
+    @include base.narrow-root;
+    padding-bottom: 36px;
+  }
+
+  .copy {
+    @include base.narrow-copy;
+  }
+
+  .art {
+    @include base.narrow-art($ratio);
+    max-width: 420px;
+  }
+
+  .note {
+    left: 20px;
+  }
+}
+
+// Reduced motion: skip straight to the final frame.
+@media (prefers-reduced-motion: reduce) {
+  .right,
+  .cut,
+  .scissors {
+    display: none;
+    animation: none;
+  }
+
+  .stamp {
+    animation: none;
+    opacity: 0.95;
+    transform: rotate(-14deg) scale(1);
+  }
+}
