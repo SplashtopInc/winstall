@@ -2,7 +2,7 @@
 
 需求见同目录 `spec.md`。
 
-`pages/apps/[id].js` 在应用已找到时把 `` `${app.name} Download | winstall` `` 传给 `components/MetaTags.js` 的 `title`。该组件用这一个字符串写 `<title>`、`meta name="title"`、`og:title` 和 `twitter:title`。未找到时另传 `App not found | winstall`。描述、路径和页面 `h1` 不走这个标题字符串。
+`pages/apps/[id].js` 在应用已找到时把 `` `${app.name} Download | winstall` `` 传给 `components/MetaTags.js` 的 `title`。该组件用这一个字符串写 `<title>`、`meta name="title"`、`og:title` 和 `twitter:title`。应用不存在时由 `pages/404.js` 传 `App not found | winstall`（见 `app-detail-availability`）。描述、路径和页面 `h1` 不走这个标题字符串。
 
 ## Goals / Non-Goals
 
