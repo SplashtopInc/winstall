@@ -1,6 +1,3 @@
-import Skeleton from "react-loading-skeleton";
-import { useRouter } from "next/router";
-
 import styles from "../../styles/home.module.scss";
 
 import AppDetailPacks from "../../components/appDetailPacks";
@@ -8,11 +5,11 @@ import AppDetailView from "../../components/AppDetailView";
 import AppJsonLd from "../../components/appJsonLd";
 import AppRemovedView from "../../components/appRemovedView";
 import BreadcrumbJsonLd from "../../components/breadcrumbJsonLd";
-import AppNotFound from "../../components/AppNotFound";
 import Footer from "../../components/Footer";
 import MetaTags from "../../components/MetaTags";
 import MoreByPublisher from "../../components/MoreByPublisher";
 import RelatedApps from "../../components/RelatedApps";
+import { loadAppDetail } from "../../utils/appDetailResult";
 import fetchWinstallAPI from "../../utils/fetchWinstallAPI";
 import {
   isAppRemoved,
@@ -20,51 +17,13 @@ import {
   removedAppDocumentTitle,
 } from "../../utils/isAppRemoved";
 
-function AppSkeleton() {
-  return (
-    <div>
-      <div className="skeleton-group">
-        <Skeleton circle={true} height={44} width={44} />
-        <Skeleton count={1} height={28} />
-      </div>
-      <Skeleton count={1} height={56} style={{ marginTop: 20 }} />
-      <Skeleton count={3} height={20} style={{ marginTop: 24 }} />
-      <div className="skeleton-list">
-        <Skeleton count={5} width={250} />
-      </div>
-      <div className="skeleton-button">
-        <Skeleton count={1} width={180} height={44} />
-      </div>
-    </div>
-  );
-}
-
 function AppDetail({ app }) {
-  const router = useRouter();
-  const packageId =
-    typeof router.query.id === "string" ? router.query.id : "";
-
-  if (!router.isFallback && !app) {
-    return (
-      <div>
-        <MetaTags
-          title="App not found | winstall"
-          path={packageId ? `/apps/${packageId}` : "/apps"}
-        />
-        <AppNotFound packageId={packageId} />
-        <Footer />
-      </div>
-    );
-  }
-
-  const removed = !router.isFallback && isAppRemoved(app);
+  const removed = isAppRemoved(app);
 
   return (
     <div>
       <div className={styles.introDetail}>
-        {router.isFallback ? (
-          <AppSkeleton />
-        ) : removed ? (
+        {removed ? (
           <>
             <MetaTags
               title={removedAppDocumentTitle(app.name)}
@@ -89,17 +48,11 @@ function AppDetail({ app }) {
         )}
       </div>
 
-      {!router.isFallback && app && (
-        <MoreByPublisher publisher={app.publisher} currentAppId={app._id} />
-      )}
+      <MoreByPublisher publisher={app.publisher} currentAppId={app._id} />
 
-      {!router.isFallback && app && (
-        <RelatedApps appId={app._id} />
-      )}
+      <RelatedApps appId={app._id} />
 
-      {!router.isFallback && app && (
-        <AppDetailPacks appId={app._id} />
-      )}
+      <AppDetailPacks appId={app._id} />
 
       <Footer />
     </div>
@@ -111,8 +64,6 @@ function AppDetail({ app }) {
  * Full API payloads (esp. installers[] per version) easily exceed Next.js's 128 kB page-data limit.
  */
 function slimAppForDetailPage(app) {
-  if (!app) return null;
-
   return {
     _id: app._id,
     name: app.name,
@@ -138,26 +89,26 @@ function slimAppForDetailPage(app) {
   };
 }
 
+// "blocking" so a first visit gets the real 404 or 500 status, not a 200 fallback shell.
 export async function getStaticPaths() {
   return {
     paths: [],
-    fallback: true,
+    fallback: "blocking",
   };
 }
 
 export async function getStaticProps({ params }) {
-  try {
-    let { response: app } = await fetchWinstallAPI(`/apps/${params.id}`);
+  // Let API failures throw: ISR then keeps serving the last good page.
+  const app = await loadAppDetail(params.id, fetchWinstallAPI);
 
-    const slimApp = slimAppForDetailPage(app);
-
-    return {
-      props: slimApp ? { app: slimApp } : {},
-      revalidate: 3600,
-    };
-  } catch (err) {
-    return { props: {}, revalidate: 3600 };
+  if (!app) {
+    return { notFound: true, revalidate: 3600 };
   }
+
+  return {
+    props: { app: slimAppForDetailPage(app) },
+    revalidate: 3600,
+  };
 }
 
 export default AppDetail;
