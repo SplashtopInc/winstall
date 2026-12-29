@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaMicrosoft } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
-import Modal from "react-modal";
+import useNativeDialog from "../hooks/useNativeDialog";
 import styles from "../styles/loginPanel.module.scss";
 import {
   getLastLoginProvider,
   setLastLoginProvider,
 } from "../utils/lastLoginProvider";
-
-Modal.setAppElement("#__next");
 
 export const LOGIN_PROVIDERS = [
   { id: "google", label: "Continue with Google", icon: FcGoogle },
@@ -64,32 +62,32 @@ export default function LoginPanel({
   title = "Login with your preferred provider",
   subtitle = "Create install packs and set up new PCs in minutes",
 }) {
+  const dialogProps = useNativeDialog({ isOpen, onClose });
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={onClose}
-      className={styles.modal}
-      overlayClassName={styles.overlay}
-      contentLabel={title}
-    >
-      <button
-        type="button"
-        className={styles.closeButton}
-        onClick={onClose}
-        aria-label="Close"
-      >
-        <FiX />
-      </button>
+    <dialog {...dialogProps} className={styles.modal} aria-label={title}>
+      {isOpen && (
+        <>
+          <button
+            type="button"
+            className={styles.closeButton}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            <FiX />
+          </button>
 
-      <div className={styles.content}>
-        <h3 className={styles.title}>{title}</h3>
+          <div className={styles.content}>
+            <h3 className={styles.title}>{title}</h3>
 
-        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
 
-        {authError && <p className={styles.authError}>{authError}</p>}
+            {authError && <p className={styles.authError}>{authError}</p>}
 
-        <LoginButtons onLogin={onLogin} />
-      </div>
-    </Modal>
+            <LoginButtons onLogin={onLogin} />
+          </div>
+        </>
+      )}
+    </dialog>
   );
 }

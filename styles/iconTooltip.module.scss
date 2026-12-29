@@ -10,8 +10,13 @@
   --icon-tooltip-border: #e5e4e8;
 
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: auto;
+  // Also the 8px gap to the button and to the viewport edges
+  margin: 8px;
+  overflow: visible;
+  position-area: block-end;
+  position-try-fallbacks: flip-block;
+  // Fallback stacking where popover is unsupported
   z-index: 1200;
   display: inline-flex;
   align-items: center;
@@ -24,13 +29,22 @@
   border: 1px solid var(--icon-tooltip-border);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   color: var(--textColor);
+  // Rendered inside the button's container, so reset what it could inherit
+  font-family: "Nunito", sans-serif;
   font-size: 13px;
   font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
   // Hidden until positioned (measured first, then placed)
   visibility: hidden;
+}
+
+.preferTop {
+  position-area: block-start;
 }
 
 :global(.dark) .tooltip {

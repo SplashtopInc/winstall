@@ -1,13 +1,5 @@
 import styles from "../../styles/exportApps.module.scss";
 
-function getCheckboxIcon(checked, disabled) {
-    if (disabled) {
-        return checked ? "/assets/cb_check_disable.svg" : "/assets/cb_uncheck_disable.svg";
-    }
-
-    return checked ? "/assets/cb_check.svg" : "/assets/cb_uncheck.svg";
-}
-
 export const CheckboxConfig = ({ id, defaultChecked, updateConfig, hiddenOptions, labelText, disabled = false, inputId, hideParameterName = false }) => {
     if(hiddenOptions.includes(id)) return null;
 
@@ -15,24 +7,14 @@ export const CheckboxConfig = ({ id, defaultChecked, updateConfig, hiddenOptions
 
     return (
         <label htmlFor={htmlId} className={disabled ? styles.disabled : ''}>
-            <span className={styles.checkbox}>
-                <input
-                    type="checkbox"
-                    id={htmlId}
-                    className={styles.checkboxInput}
-                    checked={defaultChecked}
-                    onChange={(e) => updateConfig(id, e.target.checked)}
-                    disabled={disabled}
-                />
-                <img
-                    src={getCheckboxIcon(defaultChecked, disabled)}
-                    alt=""
-                    aria-hidden="true"
-                    className={styles.checkboxIcon}
-                    width={17}
-                    height={17}
-                />
-            </span>
+            <input
+                type="checkbox"
+                id={htmlId}
+                className={styles.checkboxInput}
+                checked={defaultChecked}
+                onChange={(e) => updateConfig(id, e.target.checked)}
+                disabled={disabled}
+            />
             <p>{labelText} {!hideParameterName && <code>{id}</code>}</p>
         </label>
     )

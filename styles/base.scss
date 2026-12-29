@@ -53,6 +53,16 @@ html {
   scroll-behavior: smooth;
 }
 
+// Keep scroll gestures in a modal from moving the page behind it
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 body {
   font-family: "Nunito", sans-serif;
   background-color: var(--main-bg);
@@ -347,9 +357,10 @@ article {
 
   a {
     color: var(--textColor);
-    border-bottom: 3px solid var(--accent);
     transition: 0.3s all ease-in-out;
-    text-decoration: none;
+    text-decoration: underline var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.25em;
     margin-bottom: 5px;
     display: inline-block;
 

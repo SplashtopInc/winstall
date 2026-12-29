@@ -6,8 +6,8 @@ const TRENDING_PACKS_LIMIT = 8;
 export default function TrendingPacks({ packs = [] }) {
   if (!Array.isArray(packs) || packs.length === 0) return null;
 
-  const rankedPacks = [...packs]
-    .sort((first, second) => Number(first.rank) - Number(second.rank))
+  const rankedPacks = packs
+    .toSorted((first, second) => Number(first.rank) - Number(second.rank))
     .slice(0, TRENDING_PACKS_LIMIT);
 
   return (

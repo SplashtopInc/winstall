@@ -5,6 +5,7 @@ import AddAppPickerCard from "./AddAppPickerCard";
 import IconTooltip from "./iconTooltip";
 import CategoryFilterSelect from "./categoryFilterSelect";
 import ShelfListSkeleton from "./shelfListSkeleton";
+import useNativeDialog from "../hooks/useNativeDialog";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { fetchCategoryApps } from "../utils/fetchCategoryApps";
 import { addAppsToPack } from "../utils/packHelpers";
@@ -319,17 +320,6 @@ export default function AddAppsDialog({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
     const canSearch = isKeywordSearch || isPrefixMode;
 
     if (!canSearch) {
@@ -367,6 +357,12 @@ export default function AddAppsDialog({
     if (adding) return;
     onClose?.();
   };
+
+  const dialogProps = useNativeDialog({
+    isOpen,
+    onClose: handleClose,
+    busy: adding,
+  });
 
   const handleSelectCategory = (slug) => {
     if (slug === activeSlug && !hasSearchOverlay && !searchInput.trim()) {
@@ -487,162 +483,155 @@ export default function AddAppsDialog({
     : "No apps to show.";
 
   return (
-    <>
-      <div
-        className={`${dialogStyles.overlay} ${isOpen ? dialogStyles.open : ""}`}
-        onClick={handleClose}
-        aria-hidden="true"
-      />
-      <div
-        className={`${dialogStyles.dialog} ${isOpen ? dialogStyles.open : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-apps-dialog-title"
-      >
-        <header className={dialogStyles.header}>
-          <button
-            type="button"
-            className={dialogStyles.closeButton}
-            onClick={handleClose}
-            aria-label="Close"
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M1 1L13 13M13 1L1 13" />
-            </svg>
-          </button>
-          <h2 id="add-apps-dialog-title">
-            Add Apps to &apos;{pack?.name || "Pack"}&apos;
-          </h2>
-        </header>
+    <dialog
+      {...dialogProps}
+      className={dialogStyles.dialog}
+      aria-labelledby="add-apps-dialog-title"
+    >
+      <header className={dialogStyles.header}>
+        <button
+          type="button"
+          className={dialogStyles.closeButton}
+          onClick={handleClose}
+          aria-label="Close"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 1L13 13M13 1L1 13" />
+          </svg>
+        </button>
+        <h2 id="add-apps-dialog-title">
+          Add Apps to &apos;{pack?.name || "Pack"}&apos;
+        </h2>
+      </header>
 
-        <div className={dialogStyles.toolbarRow}>
-          <div className={dialogStyles.topControls}>
-            <div className={dialogStyles.searchSection}>
-              <label htmlFor="add-apps-search" className={searchStyles.searchLabel}>
-                Search for apps
-              </label>
-              <div className={`${searchStyles.searchBox} ${dialogStyles.searchBoxFull}`}>
-                <div className={searchStyles.searchInner}>
-                  <FiSearch />
-                  <input
-                    type="text"
-                    id="add-apps-search"
-                    minLength={2}
-                    value={searchInput}
-                    autoComplete="off"
-                    placeholder="Enter your search term here"
-                    aria-label="Search for apps"
-                    onChange={(event) => setSearchInput(event.target.value)}
-                  />
-                </div>
-                {showSearching && (
-                  <span className={searchStyles.searchingLabel}>Searching...</span>
-                )}
+      <div className={dialogStyles.toolbarRow}>
+        <div className={dialogStyles.topControls}>
+          <div className={dialogStyles.searchSection}>
+            <label htmlFor="add-apps-search" className={searchStyles.searchLabel}>
+              Search for apps
+            </label>
+            <div className={`${searchStyles.searchBox} ${dialogStyles.searchBoxFull}`}>
+              <div className={searchStyles.searchInner}>
+                <FiSearch />
+                <input
+                  type="text"
+                  id="add-apps-search"
+                  minLength={2}
+                  value={searchInput}
+                  autoComplete="off"
+                  placeholder="Enter your search term here"
+                  aria-label="Search for apps"
+                  onChange={(event) => setSearchInput(event.target.value)}
+                />
               </div>
+              {showSearching && (
+                <span className={searchStyles.searchingLabel}>Searching...</span>
+              )}
             </div>
-            <CategoryFilterSelect
-              categories={CATEGORIES}
-              activeSlug={hasSearchOverlay ? DEFAULT_CATEGORY : activeSlug}
-              onSelect={handleSelectCategory}
-            />
           </div>
-          <div
-            className={dialogStyles.scrollbarSpacer}
-            style={{ width: scrollbarGutter }}
-            aria-hidden="true"
+          <CategoryFilterSelect
+            categories={CATEGORIES}
+            activeSlug={hasSearchOverlay ? DEFAULT_CATEGORY : activeSlug}
+            onSelect={handleSelectCategory}
+            resettable={hasSearchOverlay || Boolean(searchInput.trim())}
           />
         </div>
+        <div
+          className={dialogStyles.scrollbarSpacer}
+          style={{ width: scrollbarGutter }}
+          aria-hidden="true"
+        />
+      </div>
 
-        <div className={dialogStyles.scroller} ref={scrollerRef}>
-          <div
-            ref={contentRef}
-            className={`${dialogStyles.content} ${hasSelection ? dialogStyles.hasSelectionBar : ""}`}
-          >
-            {clientError && <p className={dialogStyles.error}>{clientError}</p>}
+      <div className={dialogStyles.scroller} ref={scrollerRef}>
+        <div
+          ref={contentRef}
+          className={`${dialogStyles.content} ${hasSelection ? dialogStyles.hasSelectionBar : ""}`}
+        >
+          {clientError && <p className={dialogStyles.error}>{clientError}</p>}
 
-            {!clientError && listLoading && displayApps.length === 0 && (
-              <ShelfListSkeleton
-                variant="app"
-                gridClassName={dialogStyles.grid}
-                label={
-                  hasSearchOverlay || isKeywordSearch
-                    ? "Searching apps"
-                    : "Loading apps"
-                }
-              />
+          {!clientError && listLoading && displayApps.length === 0 && (
+            <ShelfListSkeleton
+              variant="app"
+              gridClassName={dialogStyles.grid}
+              label={
+                hasSearchOverlay || isKeywordSearch
+                  ? "Searching apps"
+                  : "Loading apps"
+              }
+            />
+          )}
+
+          {!clientError &&
+            !listLoading &&
+            displayApps.length === 0 && (
+              <p className={dialogStyles.empty}>{emptyMessage}</p>
             )}
 
-            {!clientError &&
-              !listLoading &&
-              displayApps.length === 0 && (
-                <p className={dialogStyles.empty}>{emptyMessage}</p>
-              )}
+          {!clientError && displayApps.length > 0 && (
+            <>
+              <ul className={dialogStyles.grid}>
+                {displayApps.map((app) => (
+                  <li key={app._id}>
+                    <AddAppPickerCard
+                      app={app}
+                      selected={isAppSelected(app)}
+                      alreadyAdded={isAppInPack(app)}
+                      onToggle={handleToggleApp}
+                    />
+                  </li>
+                ))}
+              </ul>
 
-            {!clientError && displayApps.length > 0 && (
-              <>
-                <ul className={dialogStyles.grid}>
-                  {displayApps.map((app) => (
-                    <li key={app._id}>
-                      <AddAppPickerCard
-                        app={app}
-                        selected={isAppSelected(app)}
-                        alreadyAdded={isAppInPack(app)}
-                        onToggle={handleToggleApp}
-                      />
-                    </li>
-                  ))}
-                </ul>
-
-                {showLoadMore && (
-                  <div className={dialogStyles.loadMoreWrap}>
-                    <button
-                      type="button"
-                      className={dialogStyles.loadMore}
-                      onClick={handleLoadMore}
-                      disabled={isLoadingMore}
-                    >
-                      {isLoadingMore ? "Loading…" : "Load more"}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {hasSelection && (
-            <div className={dialogStyles.selectionBar}>
-              <div className={dialogStyles.inner}>
-                <p>
-                  Selected {selectedApps.length}{" "}
-                  {selectedApps.length === 1 ? "app" : "apps"} so far
-                </p>
-                <div className={dialogStyles.selectionBarControls}>
-                  <IconTooltip label="Clear selections">
-                    <button
-                      type="button"
-                      className={dialogStyles.clearButton}
-                      onClick={handleClearSelection}
-                      aria-label="Clear selections"
-                      disabled={adding}
-                    >
-                      <FiTrash />
-                    </button>
-                  </IconTooltip>
+              {showLoadMore && (
+                <div className={dialogStyles.loadMoreWrap}>
                   <button
                     type="button"
-                    className={dialogStyles.addButton}
-                    onClick={handleAddToPack}
-                    disabled={adding}
+                    className={dialogStyles.loadMore}
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
                   >
-                    <FiPlus aria-hidden="true" />
-                    {adding ? "Adding..." : "Add to Pack"}
+                    {isLoadingMore ? "Loading…" : "Load more"}
                   </button>
                 </div>
-              </div>
-            </div>
+              )}
+            </>
           )}
         </div>
+
+        {hasSelection && (
+          <div className={dialogStyles.selectionBar}>
+            <div className={dialogStyles.inner}>
+              <p>
+                Selected {selectedApps.length}{" "}
+                {selectedApps.length === 1 ? "app" : "apps"} so far
+              </p>
+              <div className={dialogStyles.selectionBarControls}>
+                <IconTooltip label="Clear selections">
+                  <button
+                    type="button"
+                    className={dialogStyles.clearButton}
+                    onClick={handleClearSelection}
+                    aria-label="Clear selections"
+                    disabled={adding}
+                  >
+                    <FiTrash />
+                  </button>
+                </IconTooltip>
+                <button
+                  type="button"
+                  className={dialogStyles.addButton}
+                  onClick={handleAddToPack}
+                  disabled={adding}
+                >
+                  <FiPlus aria-hidden="true" />
+                  {adding ? "Adding..." : "Add to Pack"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    </>
+    </dialog>
   );
 }

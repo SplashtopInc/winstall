@@ -1,21 +1,18 @@
 .modal {
-  position: absolute;
+  border: 0;
+  padding: 0;
   outline: none;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   width: min(520px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  color: var(--textColor);
   background-color: var(--main-bg);
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
+  overflow: auto;
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
+.modal::backdrop {
   background-color: rgba(0, 0, 0, 0.45);
-  z-index: 100;
 }
 
 .header {

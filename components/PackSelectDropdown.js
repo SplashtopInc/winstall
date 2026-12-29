@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
 import { FiPlus } from "react-icons/fi";
+import usePopoverMenu from "../hooks/usePopoverMenu";
 import styles from "../styles/packSelectDropdown.module.scss";
 
 export default function PackSelectDropdown({
@@ -11,41 +11,21 @@ export default function PackSelectDropdown({
   error = "",
   onSelectPack,
   onCreateNew,
-  anchorRef,
+  menuId,
 }) {
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (event) => {
-      if (anchorRef?.current?.contains(event.target)) return;
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        onClose();
-      }
-    };
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen, onClose]);
+  const menuProps = usePopoverMenu({
+    menuId,
+    isOpen,
+    onClose,
+    placement: "top",
+  });
 
   if (!isOpen) return null;
 
   const disabled = adding;
 
   return (
-    <div className={styles.menu} ref={menuRef} role="menu">
+    <div {...menuProps} className={styles.menu} role="menu">
       <button
         type="button"
         className={styles.createItem}

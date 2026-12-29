@@ -34,17 +34,6 @@
   }
 }
 
-.navMenuWrapper {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 100;
-}
-
-.navDropdown {
-  position: static;
-}
-
 .menuWrapper {
   position: relative;
   flex-shrink: 0;
@@ -76,18 +65,25 @@
 }
 
 .dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  margin-block: 8px;
+  color: var(--textColor);
   min-width: 200px;
   padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   background-color: var(--main-bg);
   border-radius: 12px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
-  z-index: 100;
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
 
 .divider {

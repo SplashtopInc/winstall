@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useId } from "react";
 import { FiMoreVertical, FiLogOut, FiTrash2 } from "react-icons/fi";
+import usePopoverMenu, { getAnchorName } from "../hooks/usePopoverMenu";
 import styles from "../styles/userMenu.module.scss";
 
 export default function UserMenu({
@@ -9,9 +10,10 @@ export default function UserMenu({
   variant = "default",
   open: controlledOpen,
   onClose,
+  menuId: navMenuId,
 }) {
   const [internalOpen, setInternalOpen] = useState(false);
-  const menuRef = useRef(null);
+  const ownMenuId = useId();
   const isNav = variant === "nav";
   const open = isNav ? controlledOpen : internalOpen;
 
@@ -23,21 +25,8 @@ export default function UserMenu({
     }
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        closeMenu();
-      }
-    };
-
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [open, isNav, onClose]);
+  const menuId = isNav ? navMenuId : ownMenuId;
+  const menuProps = usePopoverMenu({ menuId, isOpen: open, onClose: closeMenu });
 
   const handleLogout = () => {
     closeMenu();
@@ -50,7 +39,7 @@ export default function UserMenu({
   };
 
   const dropdown = (
-    <div className={`${styles.dropdown} ${isNav ? styles.navDropdown : ""}`}>
+    <div {...menuProps} className={styles.dropdown}>
       <button
         type="button"
         className={styles.menuItem}
@@ -72,13 +61,7 @@ export default function UserMenu({
   );
 
   if (isNav) {
-    if (!open) return null;
-
-    return (
-      <div className={styles.navMenuWrapper} ref={menuRef}>
-        {dropdown}
-      </div>
-    );
+    return open ? dropdown : null;
   }
 
   return (
@@ -89,13 +72,18 @@ export default function UserMenu({
         )}
         <span>{user.name || user.email || "User"}</span>
       </div>
-      <div className={styles.menuWrapper} ref={menuRef}>
+      <div className={styles.menuWrapper}>
         <button
           type="button"
           className={styles.menuButton}
           aria-label="User menu"
           aria-expanded={open}
-          onClick={() => setInternalOpen((current) => !current)}
+          popoverTarget={menuId}
+          style={{ anchorName: getAnchorName(menuId) }}
+          onClick={(event) => {
+            event.preventDefault();
+            setInternalOpen((current) => !current);
+          }}
         >
           <FiMoreVertical />
         </button>

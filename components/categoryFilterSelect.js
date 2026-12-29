@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useId } from "react";
 import { FiChevronDown } from "react-icons/fi";
 
 import styles from "../styles/categoryFilterSelect.module.scss";
@@ -9,85 +9,47 @@ import styles from "../styles/categoryFilterSelect.module.scss";
  *   activeSlug: string,
  *   onSelect: (slug: string) => void,
  *   label?: string,
+ *   resettable?: boolean,
  * }} props
+ * `resettable`: picking the category already shown must still call `onSelect`
+ * (a search is covering it). A native select reports changes only, so the
+ * shown value then comes from a hidden placeholder option.
  */
 export default function CategoryFilterSelect({
   categories,
   activeSlug,
   onSelect,
   label = "Filter by",
+  resettable = false,
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const wrapRef = useRef(null);
-
+  const id = useId();
   const selected =
     categories.find((category) => category.slug === activeSlug) || categories[0];
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleClickOutside = (event) => {
-      if (wrapRef.current && !wrapRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
-  const handlePick = (slug) => {
-    setIsOpen(false);
-    onSelect?.(slug);
-  };
-
   return (
-    <div className={styles.wrap} ref={wrapRef}>
-      <span className={styles.floatingLabel} id="category-filter-label">
+    <div className={styles.wrap}>
+      <label className={styles.floatingLabel} htmlFor={id}>
         {label}
-      </span>
-      <button
-        type="button"
-        className={`${styles.trigger} ${isOpen ? styles.triggerOpen : ""}`}
-        onClick={() => setIsOpen((open) => !open)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-labelledby="category-filter-label"
+      </label>
+      <select
+        id={id}
+        name="category"
+        className={styles.select}
+        value={resettable ? "" : selected?.slug}
+        onChange={(event) => onSelect?.(event.target.value)}
       >
-        <span className={styles.value}>{selected?.label || "All"}</span>
-        <FiChevronDown
-          className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-      {isOpen ? (
-        <ul className={styles.menu} role="listbox" aria-label={label}>
-          {categories.map((category) => {
-            const isActive = category.slug === activeSlug;
-            return (
-              <li key={category.slug} role="presentation">
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isActive}
-                  className={`${styles.option} ${isActive ? styles.optionActive : ""}`}
-                  onClick={() => handlePick(category.slug)}
-                >
-                  {category.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+        {resettable ? (
+          <option value="" hidden>
+            {selected?.label}
+          </option>
+        ) : null}
+        {categories.map((category) => (
+          <option key={category.slug} value={category.slug}>
+            {category.label}
+          </option>
+        ))}
+      </select>
+      <FiChevronDown className={styles.chevron} aria-hidden="true" />
     </div>
   );
 }

@@ -228,35 +228,56 @@
             }
         }
 
-        .checkbox {
-            position: relative;
-            display: inline-flex;
-            flex-shrink: 0;
-            width: 17px;
-            height: 17px;
-            margin-right: 10px;
-        }
+        // !important beats the global checkbox rules in base.scss
+        input[type="checkbox"].checkboxInput {
+            appearance: none;
+            display: inline-grid;
+            place-content: center;
+            box-sizing: border-box;
+            width: 17px !important;
+            height: 17px !important;
+            border: 2px solid #6e1bdc !important;
+            border-radius: 5px;
+            background-color: #fff;
 
-        .checkboxInput {
-            position: absolute;
-            inset: 0;
-            width: 17px;
-            height: 17px;
-            margin: 0;
-            opacity: 0;
-            cursor: pointer;
-            z-index: 1;
+            &::before {
+                content: "";
+                width: 17px;
+                height: 17px;
+                background-color: #fff;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M14.15 5.54c.25.26.25.68-.02.94l-6.18 6c-.26.25-.67.25-.93 0L3.87 9.42a.66.66 0 0 1 .93-.95l2.68 2.6 5.72-5.55a.66.66 0 0 1 .95.02z'/%3E%3C/svg%3E") center / contain no-repeat;
+                visibility: hidden;
+
+                @media (forced-colors: active) {
+                    background-color: CanvasText;
+                }
+            }
+
+            &:checked {
+                background-color: #9b2eff;
+
+                &::before {
+                    visibility: visible;
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--accent) !important;
+                outline-offset: 2px;
+            }
 
             &:disabled {
                 cursor: not-allowed;
-            }
-        }
 
-        .checkboxIcon {
-            display: block;
-            width: 17px;
-            height: 17px;
-            pointer-events: none;
+                &:not(:checked) {
+                    border-color: #e9eaed !important;
+                    background-color: #f2f4f7;
+                }
+
+                &:checked {
+                    opacity: 0.6;
+                }
+            }
         }
 
         &:has(.checkboxInput:disabled) {

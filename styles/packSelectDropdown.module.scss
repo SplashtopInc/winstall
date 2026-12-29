@@ -30,16 +30,20 @@
 }
 
 .menu {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  right: 0;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  position-area: block-start span-inline-start;
+  position-try-fallbacks: flip-block;
+  margin-block: 12px;
+  color: var(--textColor);
   min-width: 240px;
   max-width: min(320px, calc(100vw - 32px));
   background-color: var(--main-bg);
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   padding: 0;
-  z-index: 50;
   overflow: hidden;
 }
 

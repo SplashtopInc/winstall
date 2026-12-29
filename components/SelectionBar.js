@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useCallback, useRef } from "react";
+import React, { useContext, useEffect, useState, useCallback, useRef, useId } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import SelectedContext from "../ctx/SelectedContext";
@@ -16,6 +16,7 @@ import {
 import AppIcon from "./AppIcon";
 import IconTooltip from "./iconTooltip";
 import PackSelectDropdown from "./PackSelectDropdown";
+import { getAnchorName } from "../hooks/usePopoverMenu";
 import CreatePackModal from "./CreatePackModal";
 import Toast from "./Toast";
 import useRequireAuth from "../hooks/useRequireAuth";
@@ -44,7 +45,7 @@ function SelectionBar({ router }) {
   const [packsError, setPacksError] = useState("");
   const [adding, setAdding] = useState(false);
   const [toast, setToast] = useState(null);
-  const addToPackRef = useRef(null);
+  const packMenuId = useId();
   const barContainerRef = useRef(null);
 
   useEffect(() => {
@@ -322,8 +323,17 @@ function SelectionBar({ router }) {
                     </button>
                   </Link>
                   {!hideCreatePack && (
-                    <div className={barStyles.addToPackWrapper} ref={addToPackRef}>
-                      <button type="button" onClick={handleAddToPackClick}>
+                    <div className={barStyles.addToPackWrapper}>
+                      <button
+                        type="button"
+                        popoverTarget={packMenuId}
+                        style={{ anchorName: getAnchorName(packMenuId) }}
+                        onClick={(event) => {
+                          // React state drives the menu, not popovertarget
+                          event.preventDefault();
+                          handleAddToPackClick();
+                        }}
+                      >
                         <FiShare />
                         <em>Add to Pack</em>
                       </button>
@@ -336,7 +346,7 @@ function SelectionBar({ router }) {
                         adding={adding}
                         error={packsError}
                         onSelectPack={handleAddAppsToPack}
-                        anchorRef={addToPackRef}
+                        menuId={packMenuId}
                         onCreateNew={() => {
                           setDropdownOpen(false);
                           setShowCreateModal(true);

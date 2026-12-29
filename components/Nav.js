@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useId } from "react";
 import Router, { useRouter } from "next/router";
 
 import { useSession, signOut } from "next-auth/react";
@@ -16,6 +16,7 @@ import {
 } from "react-icons/fi";
 
 import UserMenu from "./UserMenu";
+import { getAnchorName } from "../hooks/usePopoverMenu";
 import DeleteAccountModal from "./DeleteAccountModal";
 import { useAuthGate } from "../ctx/AuthGateContext";
 import { useSearchDialog } from "../ctx/SearchDialogContext";
@@ -40,6 +41,7 @@ Router.onRouteChangeError = () => {
 
 function Nav() {
   const [ddShown, setDDShown] = useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const { openSearch } = useSearchDialog();
   const { appsTotal } = useAppsTotal();
   const searchHint = formatAppsSearchHint(appsTotal);
@@ -96,100 +98,107 @@ function Nav() {
   };
 
   return (
-    <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link href="/" className={styles.brand}>
-          <img
-            src="/assets/winstall_logo.svg"
-            alt="winstall"
-            className={`${styles.brandLogo} ${styles.brandLogoLight}`}
-            draggable={false}
-          />
-          <img
-            src="/assets/winstall_logo_dark.svg"
-            alt="winstall"
-            className={`${styles.brandLogo} ${styles.brandLogoDark}`}
-            draggable={false}
-          />
-        </Link>
+    <>
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <Link href="/" className={styles.brand}>
+            <img
+              src="/assets/winstall_logo.svg"
+              alt="winstall"
+              className={`${styles.brandLogo} ${styles.brandLogoLight}`}
+              draggable={false}
+            />
+            <img
+              src="/assets/winstall_logo_dark.svg"
+              alt="winstall"
+              className={`${styles.brandLogo} ${styles.brandLogoDark}`}
+              draggable={false}
+            />
+          </Link>
 
-        <div className={styles.nav}>
-          <Link
-            href="/"
-            className={`${styles.mainLink} ${
-              pathname === "/" || pathname === "" ? styles.selected : ""
-            }`}
-          >
-            Discover
-          </Link>
-          <Link
-            href="/category"
-            className={`${styles.mainLink} ${
-              categorySelected ? styles.selected : ""
-            }`}
-          >
-            Apps
-          </Link>
-          <Link
-            href="/express"
-            className={`${styles.mainLink} ${
-              pathname === "/express" ? styles.selected : ""
-            }`}
-          >
-            Essentials
-          </Link>
-          <Link
-            href="/packs"
-            className={`${styles.mainLink} ${
-              pathname.startsWith("/packs") ? styles.selected : ""
-            }`}
-          >
-            Packs
-          </Link>
-        </div>
-
-        <div className={styles.profile} ref={navRef}>
-          <button
-            type="button"
-            className={styles.searchTrigger}
-            aria-label="Search apps"
-            onClick={openSearch}
-          >
-            <FiSearch size={15} strokeWidth={2.5} />
-            <span className={styles.searchTriggerText}>{searchHint}</span>
-          </button>
-          <div className={styles.tooltipAnchor}>
-            <span
-              onClick={switchTheme}
-              className={`${styles.navBtn} ${styles.navBtnIcon}`}
-              role="button"
-              aria-label="Switch theme"
+          <div className={styles.nav}>
+            <Link
+              href="/"
+              className={`${styles.mainLink} ${
+                pathname === "/" || pathname === "" ? styles.selected : ""
+              }`}
             >
-              <FiMoon className="moon" size={18} />
-              <FiSun className="sun" size={18} />
-              <p className={styles.ddOnly}>Switch theme</p>
-            </span>
-            {/* The global .moon/.sun rules show the label for the active theme */}
-            <span className={styles.navTooltip} role="tooltip">
-              <span className="moon">Switch to dark mode</span>
-              <span className="sun">Switch to light mode</span>
-            </span>
+              Discover
+            </Link>
+            <Link
+              href="/category"
+              className={`${styles.mainLink} ${
+                categorySelected ? styles.selected : ""
+              }`}
+            >
+              Apps
+            </Link>
+            <Link
+              href="/express"
+              className={`${styles.mainLink} ${
+                pathname === "/express" ? styles.selected : ""
+              }`}
+            >
+              Essentials
+            </Link>
+            <Link
+              href="/packs"
+              className={`${styles.mainLink} ${
+                pathname.startsWith("/packs") ? styles.selected : ""
+              }`}
+            >
+              Packs
+            </Link>
           </div>
-          <NavFavorites />
-          <NavUser />
-        </div>
 
-        <span
-          className={`mobileDD ${styles.dropdown}`}
-          data-favorites-fallback=""
-          onClick={toggleDD}
-          role="button"
-          aria-label="Menu"
-        >
-          {ddShown ? <FiX /> : <FiChevronDown />}
-        </span>
-      </div>
-    </header>
+          <div className={styles.profile} ref={navRef}>
+            <button
+              type="button"
+              className={styles.searchTrigger}
+              aria-label="Search apps"
+              onClick={openSearch}
+            >
+              <FiSearch size={15} strokeWidth={2.5} />
+              <span className={styles.searchTriggerText}>{searchHint}</span>
+            </button>
+            <div className={styles.tooltipAnchor}>
+              <span
+                onClick={switchTheme}
+                className={`${styles.navBtn} ${styles.navBtnIcon}`}
+                role="button"
+                aria-label="Switch theme"
+              >
+                <FiMoon className="moon" size={18} />
+                <FiSun className="sun" size={18} />
+                <p className={styles.ddOnly}>Switch theme</p>
+              </span>
+              {/* The global .moon/.sun rules show the label for the active theme */}
+              <span className={styles.navTooltip} role="tooltip">
+                <span className="moon">Switch to dark mode</span>
+                <span className="sun">Switch to light mode</span>
+              </span>
+            </div>
+            <NavFavorites />
+            <NavUser onDeleteAccount={() => setShowDeleteAccountModal(true)} />
+          </div>
+
+          <span
+            className={`mobileDD ${styles.dropdown}`}
+            data-favorites-fallback=""
+            onClick={toggleDD}
+            role="button"
+            aria-label="Menu"
+          >
+            {ddShown ? <FiX /> : <FiChevronDown />}
+          </span>
+        </div>
+      </header>
+      {/* Outside the header: a hidden mobile menu would hide the dialog too */}
+      <NavDeleteAccount
+        isOpen={showDeleteAccountModal}
+        onClose={() => setShowDeleteAccountModal(false)}
+      />
+    </>
   );
 }
 
@@ -232,29 +241,9 @@ function NavFavorites() {
   );
 }
 
-const NavUser = () => {
-  const { data: session } = useSession();
-  const { openLogin } = useAuthGate();
+const NavDeleteAccount = ({ isOpen, onClose }) => {
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
-  const isLoggedIn = Boolean(session);
-  const avatarImage = session?.user?.image;
-
-  const handleAvatarClick = () => {
-    if (!session) {
-      openLogin({ callbackUrl: router.asPath });
-      return;
-    }
-
-    setMenuOpen((current) => !current);
-  };
-
-  const handleLogout = () => {
-    invalidateOwnPacksCache();
-    signOut({ callbackUrl: router.asPath });
-  };
 
   const handleDeleteAccountConfirm = async () => {
     setDeletingAccount(true);
@@ -272,13 +261,52 @@ const NavUser = () => {
   };
 
   return (
+    <DeleteAccountModal
+      isOpen={isOpen}
+      onClose={onClose}
+      onConfirm={handleDeleteAccountConfirm}
+      deleting={deletingAccount}
+    />
+  );
+};
+
+const NavUser = ({ onDeleteAccount }) => {
+  const { data: session } = useSession();
+  const { openLogin } = useAuthGate();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
+  const isLoggedIn = Boolean(session);
+  const avatarImage = session?.user?.image;
+
+  const handleAvatarClick = () => {
+    if (!session) {
+      openLogin({ callbackUrl: router.asPath });
+      return;
+    }
+
+    setMenuOpen((current) => !current);
+  };
+
+  const handleLogout = () => {
+    invalidateOwnPacksCache();
+    signOut({ callbackUrl: router.asPath });
+  };
+
+  return (
     <div className={styles.userMenuAnchor}>
-      <span
-        onClick={handleAvatarClick}
+      <button
+        type="button"
+        popoverTarget={isLoggedIn ? menuId : undefined}
+        style={isLoggedIn ? { anchorName: getAnchorName(menuId) } : undefined}
+        onClick={(event) => {
+          // React state drives the menu, not popovertarget
+          event.preventDefault();
+          handleAvatarClick();
+        }}
         className={`${styles.navBtn} ${styles.navBtnIcon} ${
           isLoggedIn ? styles.userAvatar : styles.userAvatarLoggedOut
         }`}
-        role="button"
         aria-label={
           isLoggedIn
             ? session.user?.name || session.user?.email || "User menu"
@@ -296,7 +324,7 @@ const NavUser = () => {
           </span>
         )}
         <p className={styles.ddOnly}>{isLoggedIn ? "Account" : "Log in"}</p>
-      </span>
+      </button>
       {isLoggedIn && (
         <span className={styles.navTooltip} role="tooltip">
           {session.user?.name || session.user?.email || "User"}
@@ -305,19 +333,14 @@ const NavUser = () => {
       {isLoggedIn && (
         <UserMenu
           variant="nav"
+          menuId={menuId}
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
           user={session.user}
           onLogout={handleLogout}
-          onDeleteAccount={() => setShowDeleteAccountModal(true)}
+          onDeleteAccount={onDeleteAccount}
         />
       )}
-      <DeleteAccountModal
-        isOpen={showDeleteAccountModal}
-        onClose={() => setShowDeleteAccountModal(false)}
-        onConfirm={handleDeleteAccountConfirm}
-        deleting={deletingAccount}
-      />
     </div>
   );
 };

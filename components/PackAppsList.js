@@ -7,9 +7,7 @@ import DonateCard from "./DonateCard";
 
 import { FiPlus, FiPlusCircle, FiXCircle } from "react-icons/fi";
 import Search from "./Search";
-import Modal from "react-modal";
-
-Modal.setAppElement("#__next");
+import useNativeDialog from "../hooks/useNativeDialog";
 
 const AppsList = ({ apps, onListUpdate }) => {
 
@@ -56,6 +54,10 @@ function PackAppsList({ notLoggedIn = false, providedApps, reorderEnabled, onLis
     const [, updateState] = useState();
     const forceUpdate = useCallback(() => updateState({}), []);
     const [showAdd, setShowAdd] = useState(false);
+    const dialogProps = useNativeDialog({
+      isOpen: showAdd,
+      onClose: () => setShowAdd(false),
+    });
 
     useEffect(() => {
         setApps(providedApps)
@@ -132,19 +134,19 @@ function PackAppsList({ notLoggedIn = false, providedApps, reorderEnabled, onLis
 
         <button className={`button center ${apps.length === 0 ? '' : 'subtle'}`} onClick={() => setShowAdd(!showAdd)}><FiPlusCircle/> {`Add ${apps.length != 0 ? "More" : ""} Apps`}</button><br/>
 
-        <Modal
-          isOpen={showAdd}
-          onRequestClose={closeModal}
-          className={styles.addModal}
-          overlayClassName={styles.modalOverlay}
-          contentLabel="Example Modal"
-        >
-          <div className={styles.modalHeader}>
-            <h2>Add Apps</h2>
-            <FiXCircle onClick={closeModal}/>
-          </div>
-          <Search label="Search for apps to add" preventGlobalSelect={handleSelect} isPackView={true} alreadySelected={apps} limit={4}/>
-        </Modal>
+        <dialog {...dialogProps} className={styles.addModal} aria-label="Add Apps">
+          {showAdd && (
+            <>
+              <div className={styles.modalHeader}>
+                <h2>Add Apps</h2>
+                <button type="button" onClick={closeModal} aria-label="Close">
+                  <FiXCircle />
+                </button>
+              </div>
+              <Search label="Search for apps to add" preventGlobalSelect={handleSelect} isPackView={true} alreadySelected={apps} limit={4}/>
+            </>
+          )}
+        </dialog>
 
         {notLoggedIn ? <p>You need to login first before you can view the apps in this pack.</p> : (
           <DragDropContext onDragEnd={onDragEnd}>

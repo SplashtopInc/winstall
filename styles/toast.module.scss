@@ -1,9 +1,14 @@
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   bottom: 90px;
   left: 50%;
   transform: translateX(-50%);
+  // Fallback stacking where popover is unsupported
   z-index: 110;
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 10px;

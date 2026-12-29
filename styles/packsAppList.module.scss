@@ -72,17 +72,14 @@
 }
 
 .addModal{
-    position: absolute;
     outline: none;
     padding: 20px;
     border-radius: 10px;
+    color: var(--textColor);
     background-color: var(--main-bg);
     border: 3px solid var(--accent);
-    top: 50%;
-    left: 50%;
     min-width: 700px;
     min-height: 450px;
-    transform: translate(-50%, -50%);
     box-shadow: 0px 3px 15px rgba(0, 0, 0, 0.18);
 
     .modalHeader{
@@ -93,6 +90,13 @@
 
         h2{
             margin: 0px;
+        }
+
+        button{
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
         }
 
         svg{
@@ -109,12 +113,7 @@
     
 }
 
-.modalOverlay{
-    position: fixed;
-    top: 0px;
-    left: 0px;
-    right: 0px;
-    bottom: 0px;
+.addModal::backdrop{
     background-color: rgba(0, 0, 0, 0.35);
 }
 
@@ -122,10 +121,10 @@
     .addModal{
         width: 100%;
         height: 100%;
-        top: 0;
-        left: 0;
+        max-width: 100%;
+        max-height: 100%;
+        min-width: 0;
         border: 0px;
-        transform: none;
         box-sizing: border-box;
         border-radius: 0px;
     }

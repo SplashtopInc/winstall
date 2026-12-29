@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { FiSearch, FiX, FiChevronRight, FiArrowRight, FiClock } from "react-icons/fi";
 
 import AppIcon from "./AppIcon";
+import useNativeDialog from "../hooks/useNativeDialog";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import {
   addRecentApp,
@@ -39,35 +40,14 @@ function SearchDialog({ isOpen, onClose }) {
   const [suggestions, setSuggestions] = useState([]);
   const [recentItems, setRecentItems] = useState([]);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const dialogProps = useNativeDialog({ isOpen, onClose });
 
   useEffect(() => {
     if (!isOpen) return;
 
     setRecentItems(getRecentSearches());
     setActiveIndex(-1);
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusTimer = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
-
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      clearTimeout(focusTimer);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -164,12 +144,6 @@ function SearchDialog({ isOpen, onClose }) {
     inputRef.current?.focus();
   };
 
-  const handleOverlayMouseDown = (event) => {
-    if (event.target === event.currentTarget) {
-      onClose();
-    }
-  };
-
   const handleClear = () => {
     setQuery("");
     setSuggestions([]);
@@ -220,141 +194,132 @@ function SearchDialog({ isOpen, onClose }) {
   const showRecent = !trimmedQuery && recentItems.length > 0;
   const showViewAll = showSuggestions && !!trimmedQuery;
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className={`${styles.overlay} ${styles.overlayOpen}`}
-      onMouseDown={handleOverlayMouseDown}
-      role="presentation"
-    >
-      <div
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search apps"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className={styles.inputRow}>
-          <FiSearch className={styles.searchIcon} size={18} strokeWidth={2.5} />
-          <input
-            ref={inputRef}
-            className={styles.input}
-            type="text"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleKeyDown}
-            onMouseDown={() => setActiveIndex(-1)}
-            placeholder="Search apps..."
-            autoComplete="off"
-            spellCheck={false}
-            aria-label="Search apps"
-            aria-autocomplete="list"
-            aria-controls="search-suggestions"
-            aria-activedescendant={
-              activeIndex >= 0 ? `search-suggestion-${activeIndex}` : undefined
-            }
-          />
-          {query ? (
-            <button
-              type="button"
-              className={styles.clearButton}
-              onClick={handleClear}
-              aria-label="Clear search"
-            >
-              <FiX size={12} strokeWidth={3} />
-            </button>
-          ) : null}
-        </div>
-
-        {showRecent ? (
-          <div className={styles.body}>
-            <div className={styles.sectionLabel}>Recent</div>
-            <div className={styles.recentTags}>
-              {recentItems.map((item) => {
-                const key =
-                  item.type === "app" ? `app:${item.id}` : `query:${item.text}`;
-                const label = item.type === "app" ? item.name : item.text;
-
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={styles.recentTag}
-                    onClick={() => handleRecentClick(item)}
-                  >
-                    {item.type === "app" ? (
-                      <span className={styles.recentAppIcon}>
-                        <AppIcon id={item.id} name={item.name} icon={item.icon} />
-                      </span>
-                    ) : (
-                      <FiClock size={12} strokeWidth={2} />
-                    )}
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        {showSuggestions ? (
-          <div
-            className={styles.body}
-            ref={listRef}
-            id="search-suggestions"
-            role="listbox"
-            aria-label="App suggestions"
-          >
-            <div className={styles.sectionLabel}>Apps</div>
-            {suggestions.map((item, index) => (
+    <dialog {...dialogProps} className={styles.dialog} aria-label="Search apps">
+      {isOpen && (
+        <>
+          <div className={styles.inputRow}>
+            <FiSearch className={styles.searchIcon} size={18} strokeWidth={2.5} />
+            <input
+              ref={inputRef}
+              data-autofocus=""
+              className={styles.input}
+              type="text"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={handleKeyDown}
+              onMouseDown={() => setActiveIndex(-1)}
+              placeholder="Search apps..."
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Search apps"
+              aria-autocomplete="list"
+              aria-controls="search-suggestions"
+              aria-activedescendant={
+                activeIndex >= 0 ? `search-suggestion-${activeIndex}` : undefined
+              }
+            />
+            {query ? (
               <button
-                key={item.id}
-                id={`search-suggestion-${index}`}
                 type="button"
-                role="option"
-                aria-selected={index === activeIndex}
-                data-index={index}
-                className={`${styles.item} ${
-                  index === activeIndex ? styles.itemActive : ""
-                }`}
-                onClick={() => goToApp(item)}
-                onMouseEnter={() => setActiveIndex(index)}
+                className={styles.clearButton}
+                onClick={handleClear}
+                aria-label="Clear search"
               >
-                <div className={styles.itemIcon}>
-                  <AppIcon id={item.id} name={item.name} icon={item.icon} />
-                </div>
-                <div className={styles.itemInfo}>
-                  <div className={styles.itemName}>
-                    {highlightMatch(item.name, trimmedQuery)}
-                  </div>
-                  <div className={styles.itemMeta}>{item.id}</div>
-                </div>
-                <FiChevronRight className={styles.itemArrow} size={14} strokeWidth={2.5} />
+                <FiX size={12} strokeWidth={3} />
               </button>
-            ))}
+            ) : null}
           </div>
-        ) : null}
 
-        {showViewAll ? (
-          <div className={styles.footer}>
-            <div className={styles.footerHints}>
-              <span>
-                <kbd>↑</kbd>
-                <kbd>↓</kbd> navigate
-              </span>
-              <span>
-                <kbd>↵</kbd> select
-              </span>
+          {showRecent ? (
+            <div className={styles.body}>
+              <div className={styles.sectionLabel}>Recent</div>
+              <div className={styles.recentTags}>
+                {recentItems.map((item) => {
+                  const key =
+                    item.type === "app" ? `app:${item.id}` : `query:${item.text}`;
+                  const label = item.type === "app" ? item.name : item.text;
+
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={styles.recentTag}
+                      onClick={() => handleRecentClick(item)}
+                    >
+                      {item.type === "app" ? (
+                        <span className={styles.recentAppIcon}>
+                          <AppIcon id={item.id} name={item.name} icon={item.icon} />
+                        </span>
+                      ) : (
+                        <FiClock size={12} strokeWidth={2} />
+                      )}
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <button type="button" className={styles.viewAll} onClick={goToResults}>
-              View all results
-              <FiArrowRight size={13} strokeWidth={2.5} />
-            </button>
-          </div>
-        ) : null}
-      </div>
-    </div>
+          ) : null}
+
+          {showSuggestions ? (
+            <div
+              className={styles.body}
+              ref={listRef}
+              id="search-suggestions"
+              role="listbox"
+              aria-label="App suggestions"
+            >
+              <div className={styles.sectionLabel}>Apps</div>
+              {suggestions.map((item, index) => (
+                <button
+                  key={item.id}
+                  id={`search-suggestion-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  data-index={index}
+                  className={`${styles.item} ${
+                    index === activeIndex ? styles.itemActive : ""
+                  }`}
+                  onClick={() => goToApp(item)}
+                  onMouseEnter={() => setActiveIndex(index)}
+                >
+                  <div className={styles.itemIcon}>
+                    <AppIcon id={item.id} name={item.name} icon={item.icon} />
+                  </div>
+                  <div className={styles.itemInfo}>
+                    <div className={styles.itemName}>
+                      {highlightMatch(item.name, trimmedQuery)}
+                    </div>
+                    <div className={styles.itemMeta}>{item.id}</div>
+                  </div>
+                  <FiChevronRight className={styles.itemArrow} size={14} strokeWidth={2.5} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {showViewAll ? (
+            <div className={styles.footer}>
+              <div className={styles.footerHints}>
+                <span>
+                  <kbd>↑</kbd>
+                  <kbd>↓</kbd> navigate
+                </span>
+                <span>
+                  <kbd>↵</kbd> select
+                </span>
+              </div>
+              <button type="button" className={styles.viewAll} onClick={goToResults}>
+                View all results
+                <FiArrowRight size={13} strokeWidth={2.5} />
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+    </dialog>
   );
 }
 

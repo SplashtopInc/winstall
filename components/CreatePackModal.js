@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
-import Modal from "react-modal";
 
+import useNativeDialog from "../hooks/useNativeDialog";
 import { createPack, fetchMyPublicPackQuota, updatePack } from "../utils/fetchPackAPI";
 import { syncOwnPacksCacheEntry } from "../utils/packHelpers";
 import {
@@ -11,8 +11,6 @@ import {
   readPublicPackQuota,
 } from "../utils/packLimits";
 import styles from "../styles/createPackModal.module.scss";
-
-Modal.setAppElement("#__next");
 
 const defaultValues = {
   title: "",
@@ -100,6 +98,12 @@ export default function CreatePackModal({ isOpen, onClose, user, onCreated, pack
     onClose();
   };
 
+  const dialogProps = useNativeDialog({
+    isOpen,
+    onClose: handleClose,
+    busy: submitting,
+  });
+
   const onSubmit = async (values) => {
     setSubmitting(true);
     setError("");
@@ -130,126 +134,128 @@ export default function CreatePackModal({ isOpen, onClose, user, onCreated, pack
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={handleClose}
+    <dialog
+      {...dialogProps}
       className={styles.modal}
-      overlayClassName={styles.overlay}
-      contentLabel={isEditMode ? "Edit pack" : "Create a pack"}
+      aria-label={isEditMode ? "Edit pack" : "Create a pack"}
     >
-      <div className={styles.header}>
-        <h2>{isEditMode ? "Edit pack" : "Create a pack"}</h2>
-      </div>
+      {isOpen && (
+        <>
+          <div className={styles.header}>
+            <h2>{isEditMode ? "Edit pack" : "Create a pack"}</h2>
+          </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <label className={styles.field}>
-          <span className={styles.fieldHeader}>
-            Pack title
-            <span className={styles.charCount} aria-live="polite">
-              {(title || "").length}/{PACK_NAME_MAX_LENGTH}
-            </span>
-          </span>
-          <input
-            type="text"
-            placeholder="Give your pack a name"
-            autoComplete="off"
-            maxLength={PACK_NAME_MAX_LENGTH}
-            {...register("title", {
-              required: "Please enter a name for your pack.",
-              maxLength: {
-                value: PACK_NAME_MAX_LENGTH,
-                message: `Pack name must be ${PACK_NAME_MAX_LENGTH} characters or fewer.`,
-              },
-              validate: (value) =>
-                value.replace(/\s/g, "").length > 0 ||
-                "Please enter a name for your pack.",
-            })}
-          />
-          {errors.title && (
-            <span className={styles.fieldError}>{errors.title.message}</span>
-          )}
-        </label>
-
-        <label className={styles.field}>
-          <span className={styles.fieldHeader}>
-            Pack description
-            <span className={styles.charCount} aria-live="polite">
-              {(description || "").length}/{PACK_DESCRIPTION_MAX_LENGTH}
-            </span>
-          </span>
-          <textarea
-            placeholder="Give your pack a short description"
-            autoComplete="off"
-            maxLength={PACK_DESCRIPTION_MAX_LENGTH}
-            {...register("description", {
-              required: "Please enter a description for your pack.",
-              maxLength: {
-                value: PACK_DESCRIPTION_MAX_LENGTH,
-                message: `Description must be ${PACK_DESCRIPTION_MAX_LENGTH} characters or fewer.`,
-              },
-              validate: (value) =>
-                value.replace(/\s/g, "").length > 0 ||
-                "Please enter a description for your pack.",
-            })}
-          />
-          {errors.description && (
-            <span className={styles.fieldError}>{errors.description.message}</span>
-          )}
-        </label>
-
-        <div className={styles.checkboxContainer}>
-          <label>
-            <span className={styles.checkbox}>
+          <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
+            <label className={styles.field}>
+              <span className={styles.fieldHeader}>
+                Pack title
+                <span className={styles.charCount} aria-live="polite">
+                  {(title || "").length}/{PACK_NAME_MAX_LENGTH}
+                </span>
+              </span>
               <input
-                type="checkbox"
-                className={styles.checkboxInput}
-                disabled={publicCheckboxDisabled}
-                {...isPublicRegister}
+                type="text"
+                placeholder="Give your pack a name"
+                autoComplete="off"
+                maxLength={PACK_NAME_MAX_LENGTH}
+                {...register("title", {
+                  required: "Please enter a name for your pack.",
+                  maxLength: {
+                    value: PACK_NAME_MAX_LENGTH,
+                    message: `Pack name must be ${PACK_NAME_MAX_LENGTH} characters or fewer.`,
+                  },
+                  validate: (value) =>
+                    value.replace(/\s/g, "").length > 0 ||
+                    "Please enter a name for your pack.",
+                })}
               />
-              <img
-                src={checkboxIcon}
-                alt=""
-                aria-hidden="true"
-                className={styles.checkboxIcon}
-                width={17}
-                height={17}
+              {errors.title && (
+                <span className={styles.fieldError}>{errors.title.message}</span>
+              )}
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldHeader}>
+                Pack description
+                <span className={styles.charCount} aria-live="polite">
+                  {(description || "").length}/{PACK_DESCRIPTION_MAX_LENGTH}
+                </span>
+              </span>
+              <textarea
+                placeholder="Give your pack a short description"
+                autoComplete="off"
+                maxLength={PACK_DESCRIPTION_MAX_LENGTH}
+                {...register("description", {
+                  required: "Please enter a description for your pack.",
+                  maxLength: {
+                    value: PACK_DESCRIPTION_MAX_LENGTH,
+                    message: `Description must be ${PACK_DESCRIPTION_MAX_LENGTH} characters or fewer.`,
+                  },
+                  validate: (value) =>
+                    value.replace(/\s/g, "").length > 0 ||
+                    "Please enter a description for your pack.",
+                })}
               />
-            </span>
-            <p>Public pack</p>
-          </label>
-          <em>
-            {publicLimitReached
-              ? publicPackLimitMessage(publicQuota.maxPublic)
-              : "Appears in the public App Packs directory for anyone to discover."}
-          </em>
-        </div>
+              {errors.description && (
+                <span className={styles.fieldError}>{errors.description.message}</span>
+              )}
+            </label>
 
-        {error && <p className={styles.apiError}>{error}</p>}
+            <div className={styles.checkboxContainer}>
+              <label>
+                <span className={styles.checkbox}>
+                  <input
+                    type="checkbox"
+                    className={styles.checkboxInput}
+                    disabled={publicCheckboxDisabled}
+                    {...isPublicRegister}
+                  />
+                  <img
+                    src={checkboxIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.checkboxIcon}
+                    width={17}
+                    height={17}
+                  />
+                </span>
+                <p>Public pack</p>
+              </label>
+              <em>
+                {publicLimitReached
+                  ? publicPackLimitMessage(publicQuota.maxPublic)
+                  : "Appears in the public App Packs directory for anyone to discover."}
+              </em>
+            </div>
 
-        <div className={styles.footer}>
-          <button
-            type="button"
-            className={styles.cancelButton}
-            onClick={handleClose}
-            disabled={submitting}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={submitting}
-          >
-            {submitting
-              ? isEditMode
-                ? "Updating..."
-                : "Creating..."
-              : isEditMode
-                ? "Update"
-                : "Create Pack"}
-          </button>
-        </div>
-      </form>
-    </Modal>
+            {error && <p className={styles.apiError}>{error}</p>}
+
+            <div className={styles.footer}>
+              <button
+                type="button"
+                className={styles.cancelButton}
+                onClick={handleClose}
+                disabled={submitting}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={styles.submitButton}
+                disabled={submitting}
+              >
+                {submitting
+                  ? isEditMode
+                    ? "Updating..."
+                    : "Creating..."
+                  : isEditMode
+                    ? "Update"
+                    : "Create Pack"}
+              </button>
+            </div>
+          </form>
+        </>
+      )}
+    </dialog>
   );
 }

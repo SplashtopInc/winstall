@@ -1,21 +1,23 @@
 .wrap {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
 }
 
-.trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.select {
+  appearance: none;
   border: 0;
   border-radius: 50px;
-  padding: 5px 12px;
+  // Right padding leaves room for the chevron
+  padding: 5px 32px 5px 12px;
   background: var(--card-bg);
   color: var(--textColor);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
+  white-space: nowrap;
   cursor: pointer;
 
   &:hover:not(:disabled),
@@ -26,81 +28,95 @@
   &:disabled {
     cursor: default;
   }
-}
 
-.triggerOpen {
-  background: color-mix(in srgb, var(--textColor) 8%, var(--card-bg));
-}
-
-.value {
-  white-space: nowrap;
-}
-
-.chevron {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-  transition: transform 0.15s ease;
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 30;
-  margin: 0;
-  padding: 8px;
-  list-style: none;
-  min-width: 100%;
-  max-height: min(360px, 50vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: 14px;
-  background: var(--main-bg);
-  border: 1px solid var(--detail-brd, #edecf0);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-}
-
-.option {
-  display: block;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: transparent;
-  color: var(--textColor);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background: var(--card-bg);
+  // Dropdown of browsers without base-select
+  option {
+    background: var(--main-bg);
+    color: var(--textColor);
   }
 }
 
-.optionActive {
-  background: var(--card-bg);
-  color: var(--accent);
+.chevron {
+  position: absolute;
+  right: 12px;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  transition: transform 0.15s ease;
 }
 
-:global(.dark) {
-  .menu {
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select {
+    min-height: 0;
+    min-inline-size: 0;
+
+    &::picker-icon {
+      display: none;
+    }
+
+    &:open {
+      background: color-mix(in srgb, var(--textColor) 8%, var(--card-bg));
+    }
+
+    &:open + .chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  .select::picker(select) {
+    position-area: block-end span-inline-start;
+    margin-block: 8px;
+    padding: 8px;
+    max-height: min(360px, 50vh);
+    overscroll-behavior: contain;
+    border-radius: 14px;
+    background: var(--main-bg);
+    border: 1px solid var(--detail-brd, #edecf0);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  }
+
+  .select option {
+    display: block;
+    min-height: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &::checkmark {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--card-bg);
+    }
+
+    &:checked {
+      background: var(--card-bg);
+      color: var(--accent);
+    }
+  }
+
+  :global(.dark) .select::picker(select) {
     background: var(--card-bg);
     border-color: var(--detail-brd, #333438);
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   }
 
-  .option:hover,
-  .option:focus-visible,
-  .optionActive {
-    background: var(--main-bg);
+  :global(.dark) .select option {
+    &:hover,
+    &:focus-visible,
+    &:checked {
+      background: var(--main-bg);
+    }
   }
 }

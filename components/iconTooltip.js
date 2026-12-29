@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { getAnchorName } from "../hooks/usePopoverMenu";
 import styles from "../styles/iconTooltip.module.scss";
 import { computeTooltipPosition } from "../utils/iconTooltipPosition";
 
@@ -18,10 +18,13 @@ function isFocusVisible(element) {
 /**
  * Hover / keyboard-focus hint for an icon-only button.
  *
- * Wraps its child in an inline-flex span and renders the hint into
- * document.body with position: fixed so overflow-clipping ancestors cannot
- * cut it off. `label` should be the same string as the button's aria-label;
- * the hint itself is hidden from assistive tech to avoid a double read.
+ * Wraps its child in an inline-flex span and shows the hint as a popover in the
+ * top layer, so overflow-clipping ancestors cannot cut it off. It is tethered
+ * with CSS anchor positioning, or placed by script where that is missing.
+ * `popover="manual"` because "hint" light dismisses on a click of the button
+ * itself, and the hint has to survive that click.
+ * `label` should be the same string as the button's aria-label; the hint itself
+ * is hidden from assistive tech to avoid a double read.
  */
 export default function IconTooltip({
   label,
@@ -32,8 +35,10 @@ export default function IconTooltip({
 }) {
   const anchorRef = useRef(null);
   const tooltipRef = useRef(null);
+  const anchorName = getAnchorName(useId());
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState(null);
+  // Side the hint ended up on; null until it has been placed
+  const [side, setSide] = useState(null);
   const visible = open && !suppressed && Boolean(label);
 
   const hide = () => setOpen(false);
@@ -54,31 +59,56 @@ export default function IconTooltip({
 
   useIsomorphicLayoutEffect(() => {
     if (!visible) {
-      setPosition(null);
-      return;
+      setSide(null);
+      return undefined;
     }
     const anchor = anchorRef.current?.firstElementChild || anchorRef.current;
     const tooltip = tooltipRef.current;
-    if (!anchor || !tooltip) return;
-    setPosition(
-      computeTooltipPosition(
-        anchor.getBoundingClientRect(),
-        { width: tooltip.offsetWidth, height: tooltip.offsetHeight },
-        {
-          width: document.documentElement.clientWidth,
-          height: window.innerHeight,
-        },
-        placement
-      )
+    if (!anchor || !tooltip) return undefined;
+
+    tooltip.showPopover?.();
+
+    if (CSS.supports("position-area", "block-end")) {
+      const previousName = anchor.style.anchorName;
+      anchor.style.anchorName = previousName
+        ? `${previousName}, ${anchorName}`
+        : anchorName;
+      tooltip.style.positionAnchor = anchorName;
+      setSide(
+        tooltip.getBoundingClientRect().top < anchor.getBoundingClientRect().top
+          ? "top"
+          : "bottom"
+      );
+      return () => {
+        anchor.style.anchorName = previousName;
+      };
+    }
+
+    const position = computeTooltipPosition(
+      anchor.getBoundingClientRect(),
+      { width: tooltip.offsetWidth, height: tooltip.offsetHeight },
+      {
+        width: document.documentElement.clientWidth,
+        height: window.innerHeight,
+      },
+      placement
     );
-  }, [visible, label, placement]);
+    tooltip.style.margin = "0";
+    tooltip.style.top = `${position.top}px`;
+    tooltip.style.left = `${position.left}px`;
+    setSide(position.placement);
+    return undefined;
+  }, [visible, label, placement, anchorName]);
 
   useEffect(() => {
     if (!visible) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") hide();
+      if (event.key !== "Escape") return;
+      // Escape dismisses the hint only, not a dialog around the button
+      event.preventDefault();
+      hide();
     };
-    // Fixed coordinates go stale on scroll or resize, so just dismiss
+    // Spec: the hint goes away on scroll or resize
     document.addEventListener("keydown", handleKeyDown);
     window.addEventListener("scroll", hide, true);
     window.addEventListener("resize", hide);
@@ -91,8 +121,9 @@ export default function IconTooltip({
 
   const tooltipClassName = [
     styles.tooltip,
-    position ? styles.shown : "",
-    position?.placement === "top" ? styles.above : "",
+    placement === "top" ? styles.preferTop : "",
+    side ? styles.shown : "",
+    side === "top" ? styles.above : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -107,21 +138,17 @@ export default function IconTooltip({
       onBlur={handleBlur}
     >
       {children}
-      {visible &&
-        createPortal(
-          <span
-            ref={tooltipRef}
-            role="tooltip"
-            aria-hidden="true"
-            className={tooltipClassName}
-            style={
-              position ? { top: position.top, left: position.left } : undefined
-            }
-          >
-            {label}
-          </span>,
-          document.body
-        )}
+      {visible && (
+        <span
+          ref={tooltipRef}
+          popover="manual"
+          role="tooltip"
+          aria-hidden="true"
+          className={tooltipClassName}
+        >
+          {label}
+        </span>
+      )}
     </span>
   );
 }

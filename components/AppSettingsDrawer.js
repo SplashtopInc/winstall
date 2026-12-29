@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
+import useNativeDialog from "../hooks/useNativeDialog";
 import styles from "../styles/appSettingsDrawer.module.scss";
 import exportStyles from "../styles/exportApps.module.scss";
 import { CheckboxConfig, RadioConfig, TextInputConfig } from "./AppExport/InputComponents";
@@ -29,6 +30,8 @@ const AppSettingsDrawer = ({
 }) => {
     const [config, setConfig] = useState(DEFAULT_APP_CONFIG);
     const hiddenOptions = ["--ignore-unavailable"];
+    const dialogProps = useNativeDialog({ isOpen, onClose });
+    const titleId = useId();
 
     useEffect(() => {
         if (!isOpen) {
@@ -95,51 +98,48 @@ const AppSettingsDrawer = ({
         : (defaultFilters["--force"] ?? false);
 
     return (
-        <>
-            <div className={`${styles.overlay} ${isOpen ? styles.open : ''}`} onClick={onClose}></div>
-            <div className={`${styles.drawer} ${isOpen ? styles.open : ''}`}>
-                <div className={styles.header}>
-                    <button className={styles.closeButton} onClick={onClose} aria-label="Close">
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                            <path d="M1 1L13 13M13 1L1 13" strokeWidth="2.2" strokeLinecap="round"/>
-                        </svg>
-                    </button>
-                    <h2>Advanced Options - {app?.name}</h2>
-                </div>
+        <dialog {...dialogProps} className={styles.drawer} aria-labelledby={titleId}>
+            <div className={styles.header}>
+                <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M1 1L13 13M13 1L1 13" strokeWidth="2.2" strokeLinecap="round"/>
+                    </svg>
+                </button>
+                <h2 id={titleId}>Advanced Options - {app?.name}</h2>
+            </div>
 
-                <div className={styles.content}>
-                    <div className={exportStyles.expandBlock}>
-                        <CheckboxConfig
-                            id="customConfig"
-                            inputId="app-settings-customConfig"
-                            defaultChecked={config.customConfig}
-                            updateConfig={updateConfig}
-                            hiddenOptions={[]}
-                            labelText="Use custom configuration"
-                            hideParameterName={true}
-                        />
+            <div className={styles.content}>
+                <div className={exportStyles.expandBlock}>
+                    <CheckboxConfig
+                        id="customConfig"
+                        inputId="app-settings-customConfig"
+                        defaultChecked={config.customConfig}
+                        updateConfig={updateConfig}
+                        hiddenOptions={[]}
+                        labelText="Use custom configuration"
+                        hideParameterName={true}
+                    />
 
-                        <RadioConfig
-                            id="--scope"
-                            groupId="app-settings-scope"
-                            defaultChecked={scopeValue}
-                            options={[{ id: "", label: "Default" }, { id: "user", label: "User" }, { id: "machine", label: "Machine" }]}
-                            updateConfig={updateConfig}
-                            hiddenOptions={hiddenOptions}
-                            labelText="Installation scope"
-                            disabled={optionsDisabled}
-                        />
+                    <RadioConfig
+                        id="--scope"
+                        groupId="app-settings-scope"
+                        defaultChecked={scopeValue}
+                        options={[{ id: "", label: "Default" }, { id: "user", label: "User" }, { id: "machine", label: "Machine" }]}
+                        updateConfig={updateConfig}
+                        hiddenOptions={hiddenOptions}
+                        labelText="Installation scope"
+                        disabled={optionsDisabled}
+                    />
 
-                        <CheckboxConfig id="--interactive" inputId="app-settings-interactive" defaultChecked={interactiveValue} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Request interactive installation; user input may be needed" disabled={optionsDisabled}/>
-                        <CheckboxConfig id="--force" inputId="app-settings-force" defaultChecked={forceValue} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Override the installer hash check" disabled={optionsDisabled}/>
+                    <CheckboxConfig id="--interactive" inputId="app-settings-interactive" defaultChecked={interactiveValue} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Request interactive installation; user input may be needed" disabled={optionsDisabled}/>
+                    <CheckboxConfig id="--force" inputId="app-settings-force" defaultChecked={forceValue} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Override the installer hash check" disabled={optionsDisabled}/>
 
-                        <TextInputConfig id="--override" defaultValue={config["--override"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Override arguments to be passed on to the installer" inputPlaceholder="Enter arguments for installer"/>
-                        <TextInputConfig id="--log" defaultValue={config["--log"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Log location (if supported)" inputPlaceholder="Enter a valid file path for your local machine"/>
-                        <TextInputConfig id="--location" defaultValue={config["--location"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Location to install to (if supported)" inputPlaceholder="Enter a valid folder path for your local machine"/>
-                    </div>
+                    <TextInputConfig id="--override" defaultValue={config["--override"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Override arguments to be passed on to the installer" inputPlaceholder="Enter arguments for installer"/>
+                    <TextInputConfig id="--log" defaultValue={config["--log"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Log location (if supported)" inputPlaceholder="Enter a valid file path for your local machine"/>
+                    <TextInputConfig id="--location" defaultValue={config["--location"]} updateConfig={updateConfig} hiddenOptions={hiddenOptions} labelText="Location to install to (if supported)" inputPlaceholder="Enter a valid folder path for your local machine"/>
                 </div>
             </div>
-        </>
+        </dialog>
     );
 };
 

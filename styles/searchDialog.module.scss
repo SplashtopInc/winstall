@@ -1,41 +1,27 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: hsla(260, 30%, 10%, 0.42);
-  z-index: 1100;
-  display: flex;
-  justify-content: center;
-  padding-top: 72px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.overlayOpen {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 .dialog {
+  margin: 72px auto auto;
+  padding: 0;
+  border: 0;
   width: 560px;
   max-width: calc(100vw - 32px);
   max-height: 480px;
+  color: var(--textColor);
   background: var(--main-bg);
   border-radius: 16px;
   box-shadow:
     0 4px 8px hsla(260, 30%, 20%, 0.06),
     0 20px 56px hsla(260, 30%, 20%, 0.16);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  transform: translateY(10px) scale(0.97);
-  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1);
-  align-self: flex-start;
   font-family: "Nunito", sans-serif;
-}
 
-.overlayOpen .dialog {
-  transform: translateY(0) scale(1);
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: hsla(260, 30%, 10%, 0.42);
+  }
 }
 
 .inputRow {
@@ -94,14 +80,21 @@
   flex: 1;
   overflow-y: auto;
   padding: 6px 8px 8px;
+  --scrollbarThumb: color-mix(in srgb, var(--textColor) 20%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbarThumb) transparent;
 
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
+  @supports not (scrollbar-color: auto) {
+    scrollbar-width: auto;
 
-  &::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--textColor) 20%, transparent);
-    border-radius: 2px;
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--scrollbarThumb);
+      border-radius: 2px;
+    }
   }
 }
 
@@ -317,11 +310,8 @@
 }
 
 @media (max-width: 600px) {
-  .overlay {
-    padding-top: 48px;
-  }
-
   .dialog {
+    margin-top: 48px;
     max-height: calc(100vh - 64px);
   }
 }

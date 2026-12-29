@@ -1,10 +1,8 @@
 import { useState } from "react";
-import Modal from "react-modal";
 import { FiAlertCircle } from "react-icons/fi";
 
+import useNativeDialog from "../hooks/useNativeDialog";
 import styles from "../styles/deleteAccountModal.module.scss";
-
-Modal.setAppElement("#__next");
 
 export default function DeleteAccountModal({
   isOpen,
@@ -20,6 +18,12 @@ export default function DeleteAccountModal({
     onClose();
   };
 
+  const dialogProps = useNativeDialog({
+    isOpen,
+    onClose: handleClose,
+    busy: deleting,
+  });
+
   const handleConfirm = async () => {
     setError("");
     const result = await onConfirm?.();
@@ -29,43 +33,42 @@ export default function DeleteAccountModal({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={handleClose}
-      className={styles.modal}
-      overlayClassName={styles.overlay}
-      contentLabel="Delete account"
-    >
-      <div className={styles.iconWrap}>
-        <FiAlertCircle aria-hidden="true" />
-      </div>
+    <dialog {...dialogProps} className={styles.modal} aria-label="Delete account">
+      {isOpen && (
+        <>
+          <div className={styles.iconWrap}>
+            <FiAlertCircle aria-hidden="true" />
+          </div>
 
-      <h2 className={styles.title}>Delete account?</h2>
-      <p className={styles.description}>
-        This will permanently delete your account and all associated data. This
-        action cannot be undone.
-      </p>
+          <h2 className={styles.title}>Delete account?</h2>
+          <p className={styles.description}>
+            This will permanently delete your account and all associated data. This
+            action cannot be undone.
+          </p>
 
-      {error && <p className={styles.error}>{error}</p>}
+          {error && <p className={styles.error}>{error}</p>}
 
-      <div className={styles.footer}>
-        <button
-          type="button"
-          className={styles.cancelButton}
-          onClick={handleClose}
-          disabled={deleting}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          className={styles.deleteButton}
-          onClick={handleConfirm}
-          disabled={deleting}
-        >
-          {deleting ? "Deleting..." : "Delete"}
-        </button>
-      </div>
-    </Modal>
+          <div className={styles.footer}>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={handleClose}
+              disabled={deleting}
+              data-autofocus=""
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={styles.deleteButton}
+              onClick={handleConfirm}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        </>
+      )}
+    </dialog>
   );
 }

@@ -39,7 +39,7 @@ export default function AppDetailView({ app }) {
 
   const versions = useMemo(() => {
     if (!app.versions?.length) return [];
-    return [...app.versions].sort((a, b) =>
+    return app.versions.toSorted((a, b) =>
       compareVersion(b.version, a.version)
     );
   }, [app.versions]);

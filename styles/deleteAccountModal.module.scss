@@ -1,22 +1,19 @@
 .modal {
-  position: absolute;
+  box-sizing: border-box;
+  border: 0;
   outline: none;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(420px, calc(100vw - 32px));
+  width: min(484px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
   padding: 32px 32px 28px;
+  color: var(--textColor);
   background-color: var(--main-bg);
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   text-align: center;
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
+.modal::backdrop {
   background-color: rgba(0, 0, 0, 0.45);
-  z-index: 100;
 }
 
 .iconWrap {
