@@ -59,6 +59,10 @@ function Nav() {
     }
 
     if (navRef.current && navRef.current.contains(e.target)) {
+      // The account menu lives inside this dropdown: collapsing it here
+      // would hide the menu as soon as it opens
+      if (e.target.closest("[popovertarget], [popover]")) return;
+
       setDDShown(false);
       setTimeout(() => {
         navRef.current.classList.remove("shown");
