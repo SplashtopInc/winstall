@@ -1,24 +1,23 @@
 ## Context
 
-需求见同目录 `spec.md`，动机与覆盖范围见 `openspec/changes/archive/2026-12-22-icon-button-tooltips/proposal.md`。
+需求见同目录 `spec.md`，动机与覆盖范围见 `openspec/changes/archive/2026-12-22-icon-button-tooltips/proposal.md`。显示层改用原生 Popover API 与 CSS Anchor Positioning 的背景见 `openspec/changes/archive/2026-12-29-modernize-native-web-ui/`。
 
 顶栏提示（`styles/nav.module.scss` 的 `.navTooltip`）是纯 CSS 方案：提示元素以 `position: absolute` 放在按钮旁边，由父元素的 `:hover` / `:focus-within` 显示。顶栏没有裁切容器，所以这样做没问题。本次要覆盖的按钮所处环境不同：
 
-- 首页轮播 `.carousel` 设置了 `overflow: hidden`，翻页按钮在其内部。
 - 底部选择栏展开后的 App 列表设置了 `overflow-y: auto`，移除按钮在滚动容器里。
-- 添加 App 弹窗的面板设置了 `overflow: hidden`。
+- 添加 App 弹窗是模态 `<dialog>`，位于 Top Layer，内部内容区还会滚动。
 - 选择栏和回到顶部按钮都贴着视口底部，提示放在下方会超出屏幕。
 
-另外，⋮ 菜单和分享按钮点击后会在按钮下方展开菜单（按钮带 `aria-expanded`），提示不能盖住菜单。页面上现有 `z-index` 最高为 1100。
+另外，⋮ 菜单和分享按钮点击后会在按钮下方展开菜单（按钮带 `aria-expanded`），提示不能盖住菜单。
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- 一个通用组件覆盖全部 11 个按钮，各处只需包一层并传入文案。
+- 一个通用组件覆盖 `spec.md` 列出的全部按钮，各处只需包一层并传入文案。
 - 提示不被祖先容器裁切，不超出视口。
 - 视觉与顶栏提示一致（尺寸、圆角、边框、阴影、字号、过渡）。
-- 不新增依赖；定位计算是纯函数，可用 Node 原生测试覆盖。
+- 不新增依赖；优先用浏览器原生定位，回退的定位计算是纯函数，可用 Node 原生测试覆盖。
 
 **Non-Goals:**
 
@@ -27,19 +26,21 @@
 
 ## Decisions
 
-### 1. 提示通过 portal 渲染到 `document.body`，用 `position: fixed` 定位
+### 1. 提示以 `popover="manual"` 进入 Top Layer，用 CSS Anchor Positioning 定位
 
-新增 `components/iconTooltip.js`。打开时用 `createPortal` 把提示渲染到 `document.body`，根据按钮的 `getBoundingClientRect()` 计算 `top` / `left`，`z-index` 设为 1200，高于现有所有层（含弹窗）。
+`components/iconTooltip.js` 在提示需要显示时，把它作为按钮的兄弟节点渲染，并调用 `showPopover()`。组件给按钮追加 `anchor-name`（保留按钮已有的值，隐藏时还原），提示用 `position-anchor` 指向它：默认 `position-area: block-end`，`placement="top"` 时为 `block-start`，放不下时由 `position-try-fallbacks: flip-block` 翻到另一侧。`margin: 8px` 同时给出与按钮的间距和与视口边缘的距离。
 
-**理由：** 轮播、选择栏列表、弹窗面板都会裁切子元素，绝对定位的提示会被截掉；portal 到 `body` 后不受任何祖先的 `overflow` 影响。
+**理由：** Top Layer 中的元素不受任何祖先的 `overflow` 裁切，也能盖在模态 `<dialog>` 之上，不需要 portal 和 `z-index` 竞争；定位由浏览器完成。
 
 **备选：**
-- 沿用顶栏的纯 CSS 方案：实现最简单，但在上述三处会被裁切，要逐处改容器的 `overflow`，会影响原有布局。放弃。
-- 引入 `@floating-ui/react` 等定位库：功能完整，但为一个简单的“下方优先、放不下翻到上方、左右收进视口”增加依赖不值得。放弃。
+- `popover="hint"`：实测 Chrome 156 中点击提示所属按钮会 light-dismiss 掉提示（即使通过 `showPopover({ source })` 指定来源），与“点赞后提示随之变化”冲突。显示与隐藏本就由组件控制，故用 `manual`。
+- `createPortal` 渲染到 `document.body` 加脚本定位：此前的实现，已由原生能力替代。
+- 沿用顶栏的纯 CSS 方案：在裁切容器内会被截掉，要逐处改容器的 `overflow`，会影响原有布局。放弃。
+- 引入 `@floating-ui/react` 等定位库：为一个简单的“下方优先、放不下翻到上方、左右收进视口”增加依赖不值得。放弃。
 
-### 2. 定位逻辑抽成纯函数 `utils/iconTooltipPosition.js`
+### 2. 不支持 Anchor Positioning 时用纯函数 `utils/iconTooltipPosition.js` 回退
 
-输入按钮矩形、提示尺寸、视口尺寸和首选方向（`bottom` 默认，或 `top`），输出 `top`、`left` 和实际方向。规则：
+`CSS.supports("position-area", "block-end")` 为假时，组件用 `computeTooltipPosition` 计算 `position: fixed` 的 `top` / `left`，并把 `margin` 置 0。输入按钮矩形、提示尺寸、视口尺寸和首选方向（`bottom` 默认，或 `top`），输出 `top`、`left` 和实际方向。规则：
 
 1. 水平方向与按钮中心对齐。
 2. 按首选方向放置，间距 8px；放不下时翻到另一侧。
@@ -47,7 +48,7 @@
 
 选择栏内的按钮和回到顶部按钮首选 `top`，其余用默认的 `bottom`。
 
-**理由：** 纯函数不依赖 DOM，可以在 `test/` 下用 `node --test` 覆盖翻转与收边的各种情况。
+**理由：** 纯函数不依赖 DOM，`test/iconTooltipPosition.test.js` 用 `node --test` 覆盖翻转与收边的各种情况。
 
 ### 3. 组件用一层 `<span>` 包住按钮，而不是 `cloneElement`
 
@@ -61,9 +62,9 @@
 
 - `pointerenter` 且 `pointerType === "mouse"` 时显示，`pointerleave` 时隐藏。触屏和手写笔点按不会出现提示。
 - `focus` 时，只有按钮匹配 `:focus-visible` 才显示，`blur` 时隐藏。这样鼠标点击后不会因为按钮获得焦点而留下提示，键盘 Tab 进来时会显示。
-- 按 `Escape` 隐藏。
+- 按 `Escape` 隐藏，并对该按键调用 `preventDefault()`，只收起提示，不连带关闭外层 `<dialog>`。
 - 组件接受 `suppressed` 属性，为真时不显示。⋮ 菜单、Pack 选项和分享按钮传入各自的菜单展开状态，菜单展开时提示隐藏。
-- 显示期间监听 `scroll`（捕获阶段）与 `resize`，发生时直接隐藏，避免 `fixed` 定位后位置过时。
+- 显示期间监听 `scroll`（捕获阶段）与 `resize`，发生时直接隐藏，这是 `spec.md` 的要求，回退定位下也避免位置过时。
 
 **备选：** 用 `@media (hover: hover)` 区分设备。混合设备（带触屏的笔记本）上判断不准，按每次指针的 `pointerType` 判断更精确。
 
@@ -73,7 +74,7 @@
 
 ### 6. 样式独立成 `styles/iconTooltip.module.scss`
 
-数值照搬 `.navTooltip`：最小高度 32px、内边距 6px 12px、圆角 8px、`var(--main-bg)` 背景、`var(--nav-border)` 边框、同款阴影、13px / 600 字重、`pointer-events: none`、0.2s 透明度与位移过渡。位移方向随实际方向变化：在下方时从上往下滑入，在上方时从下往上滑入。
+数值照搬 `.navTooltip`：最小高度 32px、内边距 6px 12px、圆角 8px、`var(--main-bg)` 背景、浅色 `#e5e4e8` / 深色 `#3a3b3e` 边框、同款阴影、13px / 600 字重、`pointer-events: none`。提示在定位完成前为 `visibility: hidden`，显示时做 0.2s 透明度与位移动画：实际在下方时从上往下滑入，在上方时从下往上滑入。提示渲染在按钮所在的容器内，因此样式里显式重置字体、字距、大小写等可继承属性。
 
 ### 7. 回到顶部改为 `<button type="button">`
 
@@ -82,6 +83,9 @@
 ## Risks / Trade-offs
 
 - [包裹的 `<span>` 改变布局或让子选择器失效] → 实现时逐处检查父级样式；必要时把父级里对按钮的选择器改为同时匹配包裹层，并在浏览器中逐个确认布局不变。
-- [提示用 JS 计算位置，首次显示时还不知道提示尺寸] → 先以 `visibility: hidden` 渲染测量，在 `useLayoutEffect` 中算出位置后再显示，避免闪烁。
+- [提示在定位前就可见会闪烁] → 在 `useLayoutEffect` 中打开 popover 并确定方向，之后才设为可见。
+- [提示渲染在原处，可能被父级的 `span` 等选择器命中] → 样式模块重置可继承属性；新增使用处时在浏览器中确认外观。
+- [不支持 Popover API 的旧浏览器] → 提示退化为原处的 `position: fixed` 元素（`z-index: 1200`），带 `transform` 的祖先会使位置偏移，接受。
+- [目前只在 Chromium 中验证过] → Safari 与 Firefox 走原生或回退路径的实际表现需另行确认。
 - [点赞按钮请求进行中为 `disabled`，禁用的按钮不触发指针事件] → 请求很短，这段时间不出提示可以接受；监听放在外层 `<span>` 上，恢复可用后正常显示。
 - [顶栏和新组件是两套实现，以后可能样式漂移] → 视觉数值在设计中写明照搬；后续可以单独做一次迁移，让顶栏也用新组件。
