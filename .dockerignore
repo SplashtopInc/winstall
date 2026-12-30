@@ -9,9 +9,9 @@ node_modules
 # Build output, standalone mode need this
 #.next
 
-# Environment files
-.env
-.env.*
+# Environment files, at any depth: Next standalone output keeps a copy of .env
+**/.env
+**/.env.*
 !.env.docker.example
 
 # Testing
