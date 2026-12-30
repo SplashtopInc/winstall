@@ -10,7 +10,7 @@
 ## 2. 验证与回归测试
 
 - [x] 2.1 执行 `npm test`，确认现有测试全部通过（现有测试覆盖安装包路由的 HTTP 状态码与响应体契约；本次不改变接口，不新增单元测试，单元测试中不对日志输出做断言）
-- [ ] 2.2 人工核验日志（由评审人执行）：分别在 `NODE_ENV=production` 与 `NODE_ENV=development` 下触发一次缓存未命中构建、一次完成状态查询与一次 webhook 失败，确认生产环境日志只含 `taskId` / 状态码 / `correlationId`，开发环境日志保持原样
+- [x] 2.2 人工核验日志（由评审人执行）：分别在 `NODE_ENV=production` 与 `NODE_ENV=development` 下触发一次缓存未命中构建、一次完成状态查询与一次 webhook 失败，确认生产环境日志只含 `taskId` / 状态码 / `correlationId`，开发环境日志保持原样
 
 ## Workflow follow-up
 
