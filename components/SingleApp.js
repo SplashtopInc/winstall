@@ -209,7 +209,7 @@ let SingleApp = ({ app, onVersionChange = false, large = false, showTime = false
       <div className={styles.info}>
         {large ? (
           <h3>
-            <AppIcon id={app._id} name={app.name} icon={app.icon} iconUrl={app.iconUrl} iconPng={app.iconPng} />
+            <AppIcon id={app._id} name={app.name} icon={app.icon} />
             Install {app.name} with winget
             {showSettingsIcon && (
               <button
@@ -246,7 +246,7 @@ let SingleApp = ({ app, onVersionChange = false, large = false, showTime = false
               className={styles.identity}
             >
               <span className={styles.icon}>
-                <AppIcon id={app._id} name={app.name} icon={app.icon} iconUrl={app.iconUrl} iconPng={app.iconPng} />
+                <AppIcon id={app._id} name={app.name} icon={app.icon} />
               </span>
               <span className={styles.identityText}>
                 {removed ? (

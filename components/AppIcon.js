@@ -1,8 +1,6 @@
-import popularAppsList from "../data/popularApps.json";
-import categoryAppsList from "../data/categoryApps.json";
-import localIconOverrides from "../data/localIconOverrides.json";
 import { useState } from "react";
 import { getIconBase } from "../utils/runtimeConfig";
+import { resolveAppIconSources } from "../utils/appIconSources";
 import {
   getAppLetter,
   getAppLetterBackground,
@@ -34,106 +32,66 @@ function LetterAppIcon({ letter, background }) {
   );
 }
 
-function LocalAppIcon({ img }) {
-  return (
-    <AppPicture
-      srcSetPng={`/assets/apps/fallback/${img.replace("webp", "png")}`}
-      srcSetWebp={`/assets/apps/${img}`}
-    />
+const AppIcon = ({ id, name, icon }) => {
+  const sources = resolveAppIconSources(
+    { icon },
+    { iconBase: getIconBase() }
   );
-}
 
-const AppIcon = ({ id, name, icon, iconUrl, iconPng }) => {
-  const targetApp =
-    Object.values(popularAppsList).find((app) => app._id === id) ||
-    Object.values(categoryAppsList).flat().find((app) => app._id === id);
-  if (targetApp) {
-    return <LocalAppIcon img={targetApp.img} />;
-  }
-
-  const overrideImg = localIconOverrides[id];
-  if (overrideImg) {
-    return <LocalAppIcon img={overrideImg} />;
-  }
-
-  if (iconUrl && iconPng) {
-    return <AppPicture srcSetPng={iconPng} srcSetWebp={iconUrl} />;
-  }
-
-  const iconValue = typeof icon === "string" ? icon.trim() : icon;
-  if (!iconValue) {
-    const letter = getAppLetter({ name, id });
+  if (sources.length === 0) {
+    // A letter means the catalog has no icon; a box means it could not be drawn.
+    const hasIcon = typeof icon === "string" && icon.trim();
+    const letter = hasIcon ? "" : getAppLetter({ name, id });
     if (letter) {
       return (
-        <LetterAppIcon
-          letter={letter}
-          background={getAppLetterBackground(id)}
-        />
+        <LetterAppIcon letter={letter} background={getAppLetterBackground(id)} />
       );
     }
     return <GenericAppIcon />;
   }
 
-  if (iconValue.startsWith("http")) {
-    return <ExternalAppIcon src={iconValue} />;
-  }
-
-  const iconName = String(iconValue).replace(".png", "");
-
+  // Remount when the app or its candidate changes so failures do not carry over.
   return (
-    <AppPicture
-      srcSetPng={`${getIconBase()}/icons/${iconName}.png`}
-      srcSetWebp={`${getIconBase()}/icons/next/${iconName}.webp`}
+    <IconChain
+      key={`${id}|${sources[0].src || sources[0].webp}`}
+      sources={sources}
     />
   );
 };
 
-const ExternalAppIcon = ({ src }) => {
-  const [hasError, setHasError] = useState(false);
+const IconChain = ({ sources }) => {
+  const [failed, setFailed] = useState(0);
+  const source = sources[failed];
 
-  if (hasError) {
+  if (!source) {
     return <GenericAppIcon />;
   }
 
-  return (
+  const img = (
     <img
+      key={failed}
       className={styles.iconImg}
-      src={src}
-      draggable={false}
+      src={source.src || source.png}
       alt=""
       aria-hidden="true"
+      draggable={false}
       loading="lazy"
       decoding="async"
       width="25"
       height="25"
-      onError={() => setHasError(true)}
+      onError={() => setFailed(failed + 1)}
     />
   );
-};
 
-const AppPicture = ({ srcSetPng, srcSetWebp }) => {
-  const [hasError, setHasError] = useState(false);
-
-  if (hasError) {
-    return <GenericAppIcon />;
+  if (source.src) {
+    return img;
   }
 
   return (
-    <picture className={styles.picture}>
-      <source srcSet={srcSetWebp} type="image/webp" />
-      <source srcSet={srcSetPng} type="image/png" />
-      <img
-        className={styles.iconImg}
-        src={srcSetPng}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        width="25"
-        height="25"
-        onError={() => setHasError(true)}
-      />
+    <picture key={failed} className={styles.picture}>
+      <source srcSet={source.webp} type="image/webp" />
+      <source srcSet={source.png} type="image/png" />
+      {img}
     </picture>
   );
 };

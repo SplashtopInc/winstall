@@ -4,7 +4,7 @@
 
 首页 ISR 加载 `/apps` 总数以及两侧周榜。广告只能在客户端挑选：`pickAd` 依赖 `sessionStorage`，服务端返回 null。
 
-公开周榜已存在：`GET /apps/trending`、`GET /packs/trending`（匿名、物化周榜、无榜时 `data` 为空）。Pack 榜后期可用 bootscore 人工置顶，名单可能相对固定，因此 Pack 卡不展示 `#N this week`。首页 **不渲染 Popular Apps**，Pack 卡与 Trending Apps 共用 `var(--card-bg)` 底色（无彩色渐变头）。`data/popularApps.json` 仍供 `AppIcon` 本地精选图使用，首页不再读取或补全该列表。
+公开周榜已存在：`GET /apps/trending`、`GET /packs/trending`（匿名、物化周榜、无榜时 `data` 为空）。Pack 榜后期可用 bootscore 人工置顶，名单可能相对固定，因此 Pack 卡不展示 `#N this week`。首页 **不渲染 Popular Apps**，Pack 卡与 Trending Apps 共用 `var(--card-bg)` 底色（无彩色渐变头）。
 
 本仓现有 React 组件多为 PascalCase（如 `PackPreview.js`）。本能力新增文件按 `AGENTS.md` 使用 lowerCamelCase，不重命名旧文件。
 

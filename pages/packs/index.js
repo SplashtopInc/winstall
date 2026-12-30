@@ -15,7 +15,6 @@ import Error from "../../components/Error";
 import { LoginButtons } from "../../components/LoginPanel";
 import { fetchMyPacks, fetchPublicPacks } from "../../utils/fetchPackAPI";
 import { setLastLoginProvider } from "../../utils/lastLoginProvider";
-import { getIconBase } from "../../utils/runtimeConfig";
 import {
   OWN_PACKS_UPDATED_EVENT,
   PUBLIC_PACKS_UPDATED_EVENT,
@@ -25,26 +24,6 @@ import { getDocumentShellStaticProps } from "../../utils/documentShellStaticProp
 import styles from "../../styles/packsIndex.module.scss";
 
 const PACKS_PER_PAGE = 24;
-
-function transformPackIcons(packs, apiBase) {
-  const base = apiBase || getIconBase();
-  if (!base || !packs) return packs;
-
-  return packs.map((pack) => ({
-    ...pack,
-    apps: (pack.apps || []).map((app) => {
-      if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-        const iconName = app.icon.replace(".png", "");
-        return {
-          ...app,
-          iconUrl: `${base}/icons/next/${iconName}.webp`,
-          iconPng: `${base}/icons/${iconName}.png`,
-        };
-      }
-      return app;
-    }),
-  }));
-}
 
 function CreatePackCard({ onClick }) {
   return (
@@ -113,9 +92,8 @@ export default function PacksPage() {
             setPublicTotal(0);
           }
         } else if (response?.data) {
-          const nextPacks = transformPackIcons(response.data, getIconBase());
           setPublicPacks((current) =>
-            append ? current.concat(nextPacks) : nextPacks
+            append ? current.concat(response.data) : response.data
           );
           setPublicTotal(
             typeof response.total === "number" ? response.total : 0
@@ -153,7 +131,7 @@ export default function PacksPage() {
         setMyPacksError(error);
         setMyPacks([]);
       } else if (userPacks) {
-        setMyPacks(transformPackIcons(userPacks, getIconBase()));
+        setMyPacks(userPacks);
       }
     } catch (err) {
       setMyPacksError(err.message || "Failed to load packs.");
@@ -319,10 +297,9 @@ export default function PacksPage() {
       const updatedPack = event.detail;
       if (!updatedPack?._id) return;
 
-      const [pack] = transformPackIcons([updatedPack], getIconBase());
       setMyPacks((current) =>
         current.map((item) =>
-          item._id === pack._id ? { ...item, ...pack } : item
+          item._id === updatedPack._id ? { ...item, ...updatedPack } : item
         )
       );
     };
@@ -349,10 +326,7 @@ export default function PacksPage() {
   };
 
   const handlePackCreated = (newPack) => {
-    const [pack] = transformPackIcons(
-      [{ ...newPack, apps: newPack.apps || [] }],
-      getIconBase()
-    );
+    const pack = { ...newPack, apps: newPack.apps || [] };
     setMyPacks((current) => [pack, ...current]);
     setShowCreateModal(false);
     setActiveTab("mine");

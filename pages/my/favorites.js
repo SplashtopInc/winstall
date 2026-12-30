@@ -16,42 +16,10 @@ import SingleApp from "../../components/SingleApp";
 import { getDocumentShellStaticProps } from "../../utils/documentShellStaticProps";
 import fetchWinstallAPI from "../../utils/fetchWinstallAPI";
 import { setLastLoginProvider } from "../../utils/lastLoginProvider";
-import { getIconBase } from "../../utils/runtimeConfig";
 import styles from "../../styles/myFavorites.module.scss";
 import packStyles from "../../styles/packsIndex.module.scss";
 
 const LIKED_PAGE_LIMIT = 24;
-
-function withIconUrls(items) {
-  items.forEach((app) => {
-    if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-      const iconName = app.icon.replace(".png", "");
-      app.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-      app.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-    }
-  });
-  return items;
-}
-
-function transformPackIcons(packs) {
-  const base = getIconBase();
-  if (!base || !packs) return packs || [];
-
-  return packs.map((pack) => ({
-    ...pack,
-    apps: (pack.apps || []).map((app) => {
-      if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-        const iconName = app.icon.replace(".png", "");
-        return {
-          ...app,
-          iconUrl: `${base}/icons/next/${iconName}.webp`,
-          iconPng: `${base}/icons/${iconName}.png`,
-        };
-      }
-      return app;
-    }),
-  }));
-}
 
 function readEnvelope(response) {
   const data = Array.isArray(response?.data) ? response.data : [];
@@ -111,7 +79,7 @@ export default function MyFavoritesPage() {
       setAppsError(appsResult.error || "Could not load apps.");
     } else {
       const normalized = readEnvelope(appsResult.response);
-      setApps(withIconUrls(normalized.data));
+      setApps(normalized.data);
       setAppsTotal(normalized.total);
     }
     setAppsLoaded(true);
@@ -120,7 +88,7 @@ export default function MyFavoritesPage() {
       setPacksError(packsResult.error || "Could not load packs.");
     } else {
       const normalized = readEnvelope(packsResult.response);
-      setPacks(transformPackIcons(normalized.data));
+      setPacks(normalized.data);
       setPacksTotal(normalized.total);
     }
     setPacksLoaded(true);
@@ -172,12 +140,12 @@ export default function MyFavoritesPage() {
 
     const normalized = readEnvelope(response);
     if (kind === "apps") {
-      setApps((current) => current.concat(withIconUrls(normalized.data)));
+      setApps((current) => current.concat(normalized.data));
       setAppsTotal(normalized.total);
       return;
     }
 
-    setPacks((current) => current.concat(transformPackIcons(normalized.data)));
+    setPacks((current) => current.concat(normalized.data));
     setPacksTotal(normalized.total);
   };
 

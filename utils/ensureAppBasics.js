@@ -2,7 +2,7 @@ import fetchWinstallAPI from "./fetchWinstallAPI";
 import { compareVersion } from "./helpers";
 
 /**
- * Static popular/express entries only have {_id, name, img}.
+ * Static express entries only have {_id, name}.
  * When enrichment failed at SSG (e.g. Docker build without API), selection
  * carries that thin object into /generate. Fill basics from the live API.
  */
@@ -29,7 +29,6 @@ export async function ensureAppBasics(app) {
     ...app,
     ...appData,
     _id: app._id,
-    img: app.img,
     name: app.name || appData.name,
   };
 }
@@ -75,7 +74,6 @@ export async function ensureAppWithVersions(app) {
     ...app,
     ...appData,
     _id: app._id,
-    img: app.img,
     name: app.name || appData.name,
     versions,
     latestVersion,

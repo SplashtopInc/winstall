@@ -49,8 +49,6 @@ export default function AddAppPickerCard({
               id={app._id}
               name={app.name}
               icon={app.icon}
-              iconUrl={app.iconUrl}
-              iconPng={app.iconPng}
             />
           </span>
           <span className={styles.pickerIdentityText}>

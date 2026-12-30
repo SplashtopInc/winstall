@@ -43,7 +43,6 @@ import {
   getCatalogLatestVersion,
   resolvePackAppVersion,
 } from "../../utils/installVersion";
-import { getIconBase } from "../../utils/runtimeConfig";
 import { trackPackStats } from "../../utils/trackPackStats";
 import {
   DEFAULT_INSTALL_FILTERS,
@@ -54,26 +53,6 @@ import { hasInstallOptions } from "../../utils/installOptions";
 
 import styles from "../../styles/packDetail.module.scss";
 
-function transformPackIcons(pack, apiBase) {
-  const base = apiBase || getIconBase();
-  if (!pack) return pack;
-
-  return {
-    ...pack,
-    apps: (pack.apps || []).map((app) => {
-      if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-        const iconName = app.icon.replace(".png", "");
-        return {
-          ...app,
-          iconUrl: `${base}/icons/next/${iconName}.webp`,
-          iconPng: `${base}/icons/${iconName}.png`,
-        };
-      }
-      return app;
-    }),
-  };
-}
-
 function formatCreatedDate(isoDate) {
   if (!isoDate) return "—";
   return new Date(isoDate).toLocaleDateString("en-US", {
@@ -83,13 +62,12 @@ function formatCreatedDate(isoDate) {
   });
 }
 
-function normalizeDetailPack(pack, apiBase) {
-  const transformed = transformPackIcons(pack, apiBase);
-  if (!transformed) return transformed;
+function normalizeDetailPack(pack) {
+  if (!pack) return pack;
 
   return {
-    ...transformed,
-    apps: normalizePackDetailApps(transformed.apps || []),
+    ...pack,
+    apps: normalizePackDetailApps(pack.apps || []),
   };
 }
 
@@ -188,8 +166,7 @@ export default function PackDetailPage() {
         return;
       }
 
-      const apiBase = getIconBase();
-      transformed = normalizeDetailPack(response, apiBase);
+      transformed = normalizeDetailPack(response);
       setPack(transformed);
       setApps(transformed.apps || []);
       setDefaultFilters(toDefaultInstallFilters(transformed.defaultInstallOptions));
@@ -223,7 +200,7 @@ export default function PackDetailPage() {
     if (seq !== refreshSeqRef.current) return;
 
     if (response) {
-      const normalized = normalizeDetailPack(response, getIconBase());
+      const normalized = normalizeDetailPack(response);
       setPack(normalized);
       setApps(normalized.apps || []);
       setDefaultFilters(toDefaultInstallFilters(normalized.defaultInstallOptions));
@@ -232,11 +209,10 @@ export default function PackDetailPage() {
     }
 
     if (writebackPack) {
-      const transformed = transformPackIcons(writebackPack, getIconBase());
-      const thinApps = normalizePackDetailApps(transformed.apps || []);
+      const thinApps = normalizePackDetailApps(writebackPack.apps || []);
       setPack((current) => ({
         ...current,
-        ...transformed,
+        ...writebackPack,
         apps: mergeAppsWithEnrichedData(current?.apps, thinApps),
       }));
       setApps((current) => mergeAppsWithEnrichedData(current || [], thinApps));
@@ -337,8 +313,7 @@ export default function PackDetailPage() {
   };
 
   const handlePackMadePublic = (updatedPack) => {
-    const apiBase = getIconBase();
-    const transformed = transformPackIcons(updatedPack, apiBase);
+    const transformed = { ...updatedPack, apps: updatedPack.apps || [] };
     setPack((current) => ({
       ...current,
       ...transformed,
@@ -387,8 +362,7 @@ export default function PackDetailPage() {
       }
 
       if (response) {
-        const apiBase = getIconBase();
-        const transformed = transformPackIcons(response, apiBase);
+        const transformed = { ...response, apps: response.apps || [] };
         // Keep optimistic UI filters and hydrated apps — don't refetch or replace apps.
         setPack((current) => ({
           ...current,

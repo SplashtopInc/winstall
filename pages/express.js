@@ -13,7 +13,6 @@ import Footer from "../components/Footer";
 import Error from "../components/Error";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { getRevalidateTime } from "../utils/revalidateCache";
-import { getIconBase } from "../utils/runtimeConfig";
 
 const categoryNames = {
   "all": "All",
@@ -162,16 +161,9 @@ export async function getStaticProps() {
 
         enrichedCount += 1;
 
-        if (appData.icon && !appData.icon.startsWith("http") && !appData.iconUrl) {
-          const iconName = appData.icon.replace(".png", "");
-          appData.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-          appData.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-        }
-
         return {
           ...appData,
           _id: entry._id,
-          img: entry.img,
         };
       })
     );

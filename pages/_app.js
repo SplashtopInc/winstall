@@ -13,7 +13,6 @@ import { checkTheme } from "../utils/helpers";
 import { trackPageLoaded } from "../utils/gtm";
 import Nav from "../components/Nav";
 import SelectionBar from "../components/SelectionBar";
-import PopularContext from "../ctx/PopularContext";
 import { AuthGateProvider } from "../ctx/AuthGateContext";
 import { SearchDialogProvider } from "../ctx/SearchDialogContext";
 import { AppsTotalProvider } from "../ctx/appsTotalContext";
@@ -99,9 +98,6 @@ function winstall({ Component, pageProps: { session, ...pageProps } }) {
     setDefaultInstallOptions,
   };
 
-  const [popular, setPopular] = useState([]);
-  const popularApps = { popular, setPopular };
-
   useEffect(() => {
     // Track page views on route change
     const handleRouteChange = (url) => {
@@ -150,15 +146,13 @@ function winstall({ Component, pageProps: { session, ...pageProps } }) {
         <SearchDialogProvider>
           <AppsTotalProvider>
             <SelectedContext.Provider value={selectedAppValue}>
-              <PopularContext.Provider value={popularApps}>
-                <>
-                  <Nav />
-                  <div className="container">
-                    <Component {...pageProps} />
-                  </div>
-                  <SelectionBar />
-                </>
-              </PopularContext.Provider>
+              <>
+                <Nav />
+                <div className="container">
+                  <Component {...pageProps} />
+                </div>
+                <SelectionBar />
+              </>
             </SelectedContext.Provider>
           </AppsTotalProvider>
         </SearchDialogProvider>

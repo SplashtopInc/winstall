@@ -1,9 +1,9 @@
-import { isLikePath, isLikedListPath } from "./engagementPaths";
-import { authorizationFromSession, isOptionalUserJwtRequest } from "./optionalUserJwt";
-import { getRuntimeConfig } from "./runtimeConfig";
-import { searchRecordHeaders } from "./searchQueryRecord";
-import { isTrendingPath } from "./trendingData";
-import { requiresUserPackReadJwt } from "./userPackReads";
+import { isLikePath, isLikedListPath } from "./engagementPaths.js";
+import { authorizationFromSession, isOptionalUserJwtRequest } from "./optionalUserJwt.js";
+import { getRuntimeConfig } from "./runtimeConfig.js";
+import { searchRecordHeaders } from "./searchQueryRecord.js";
+import { isTrendingPath } from "./trendingData.js";
+import { requiresUserPackReadJwt } from "./userPackReads.js";
 
 const PACK_RESOURCE = /^\/packs\/[^/]+$/;
 const PACK_COPY = /^\/packs\/[^/]+\/copy$/;
@@ -80,7 +80,11 @@ const fetchWinstallAPI = async (path, givenOptions, throwErr) => {
   const urlPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${apiBase}${urlPath}`;
   const isDebug = process.env.WINSTALL_API_DEBUG === "1";
-  const timeoutMs = Number(process.env.WINSTALL_API_TIMEOUT_MS || 15000);
+  const givenTimeout = Number(givenOptions?.timeoutMs);
+  const timeoutMs =
+    Number.isFinite(givenTimeout) && givenTimeout > 0
+      ? givenTimeout
+      : Number(process.env.WINSTALL_API_TIMEOUT_MS || 15000);
   const method = (givenOptions?.method || "GET").toUpperCase();
   const { pathname } = splitPath(urlPath);
   const canRetryAuth = typeof window !== "undefined" && requiresUserJwt(method, pathname);
@@ -93,6 +97,7 @@ const fetchWinstallAPI = async (path, givenOptions, throwErr) => {
     headerOptions = { ...givenOptions?.headers };
     delete additionalOptions["headers"];
     delete additionalOptions.recordSearch;
+    delete additionalOptions.timeoutMs;
   }
 
   let response, error, status;

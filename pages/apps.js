@@ -12,7 +12,6 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { getRevalidateTime } from "../utils/revalidateCache";
-import { getIconBase } from "../utils/runtimeConfig";
 import {
   parseAppsListQuery,
   isAppsQueryPage,
@@ -76,17 +75,6 @@ function normalizeAppsPayload(payload) {
   return { items: [], total: 0, totalKnown: false, offset: 0, limit: 0 };
 }
 
-function withIconUrls(items) {
-  items.forEach((app) => {
-    if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-      const iconName = app.icon.replace(".png", "");
-      app.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-      app.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-    }
-  });
-  return items;
-}
-
 function Store({ data, error, buildTime }) {
   const router = useRouter();
   const { setAppsTotal } = useAppsTotal();
@@ -94,7 +82,7 @@ function Store({ data, error, buildTime }) {
   const hasInitialItems = initialNormalized.items.length > 0;
 
   const [apps, setApps] = useState(() =>
-    hasInitialItems ? withIconUrls(initialNormalized.items) : []
+    hasInitialItems ? initialNormalized.items : []
   );
   const [searchInput, setSearchInput] = useState();
   const [total, setTotal] = useState(() =>
@@ -166,10 +154,6 @@ function Store({ data, error, buildTime }) {
     }
 
     const normalized = normalizeAppsPayload(response);
-    if (normalized.items.length) {
-      withIconUrls(normalized.items);
-    }
-
     setApps((prev) =>
       append ? [...prev, ...normalized.items] : normalized.items
     );
@@ -229,7 +213,6 @@ function Store({ data, error, buildTime }) {
 
         const normalized = normalizeAppsPayload(data);
         if (normalized.items.length && !buildTime) {
-          withIconUrls(normalized.items);
           if (cancelled) return;
           listSessionRef.current = true;
           setApps(normalized.items);

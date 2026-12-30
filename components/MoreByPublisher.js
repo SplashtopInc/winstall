@@ -3,7 +3,6 @@ import Link from "next/link";
 import styles from "../styles/appDetail.module.scss";
 import RelatedAppCard from "./RelatedAppCard";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
-import { getIconBase } from "../utils/runtimeConfig";
 import { publishersListPath, publisherAppsPagePath } from "../utils/parsePublisherQuery";
 
 const MAX_PUBLISHER_APPS = 4;
@@ -40,14 +39,6 @@ const MoreByPublisher = ({ publisher, currentAppId }) => {
         setTotalCount(total);
 
         const limited = filtered.slice(0, MAX_PUBLISHER_APPS);
-
-        limited.forEach((app) => {
-          if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-            const iconName = app.icon.replace(".png", "");
-            app.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-            app.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-          }
-        });
 
         setApps(limited);
       } catch (err) {

@@ -11,13 +11,14 @@ import MoreByPublisher from "../../components/MoreByPublisher";
 import RelatedApps from "../../components/RelatedApps";
 import { loadAppDetail } from "../../utils/appDetailResult";
 import fetchWinstallAPI from "../../utils/fetchWinstallAPI";
+import { loadRelatedApps } from "../../utils/relatedApps";
 import {
   isAppRemoved,
   removedAppDocumentDescription,
   removedAppDocumentTitle,
 } from "../../utils/isAppRemoved";
 
-function AppDetail({ app }) {
+function AppDetail({ app, relatedApps = null }) {
   const removed = isAppRemoved(app);
 
   return (
@@ -50,7 +51,13 @@ function AppDetail({ app }) {
 
       <MoreByPublisher publisher={app.publisher} currentAppId={app._id} />
 
-      <RelatedApps appId={app._id} />
+      {!removed && (
+        <RelatedApps
+          key={app._id}
+          appId={app._id}
+          initialApps={relatedApps}
+        />
+      )}
 
       <AppDetailPacks appId={app._id} />
 
@@ -99,14 +106,20 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }) {
   // Let API failures throw: ISR then keeps serving the last good page.
-  const app = await loadAppDetail(params.id, fetchWinstallAPI);
+  const [app, relatedAppsResult] = await Promise.all([
+    loadAppDetail(params.id, fetchWinstallAPI),
+    loadRelatedApps(params.id, fetchWinstallAPI, { timeoutMs: 1500 }),
+  ]);
 
   if (!app) {
     return { notFound: true, revalidate: 3600 };
   }
 
+  const slimApp = slimAppForDetailPage(app);
+  const relatedApps = isAppRemoved(slimApp) ? null : relatedAppsResult;
+
   return {
-    props: { app: slimAppForDetailPage(app) },
+    props: { app: slimApp, relatedApps },
     revalidate: 3600,
   };
 }

@@ -61,8 +61,6 @@ const RelatedAppCard = ({ app }) => {
             id={app._id}
             name={app.name}
             icon={app.icon}
-            iconUrl={app.iconUrl}
-            iconPng={app.iconPng}
           />
         </Link>
       </div>

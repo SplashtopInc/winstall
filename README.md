@@ -28,10 +28,10 @@ winstall is powered by an API that I have built. The API regularly checks Micros
 
 The API updates its data every 15 minutes on weekdays, and every 3 hours on weekends. I will be making the API open-source in the near-future.
 
-Popular apps
-------------
+App icons
+---------
 
-The list of popular apps are fetched from a `.json` file with a pre-populated set of data. On the front-end, a random selection of 6 apps from the list is displayed. If you would like to add an app to the list of popular apps, you can do so by [adding an app here](https://github.com/omaha-consulting/winstall/blob/master/data/popularApps.json) and creating a pull request. You will also have to provide a logo for that app, which needs to have a transparent image, be 80x80px, and in the .webp format. The logo must be [added in this folder.](https://github.com/omaha-consulting/winstall/tree/master/public/assets/apps). And because Safari does not like .webp, you need to also add a .png version of the same image under /apps/fallback.
+You do not need to add image files to this repository. Icons are collected automatically by the winstall API from the `Icons` field of the app's [winget-pkgs](https://github.com/microsoft/winget-pkgs) manifest, or from the favicon of its `PackageUrl`. To change an app's icon, update its manifest upstream.
 
 History
 ------------

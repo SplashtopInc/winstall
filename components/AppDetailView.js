@@ -367,8 +367,6 @@ export default function AppDetailView({ app }) {
             id={app._id}
             name={app.name}
             icon={app.icon}
-            iconUrl={app.iconUrl}
-            iconPng={app.iconPng}
           />
         </div>
         <div className={styles.identityText}>

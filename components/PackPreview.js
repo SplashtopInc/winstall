@@ -12,8 +12,6 @@ export default function PackPreview({ pack, hideMeta, showDelete=false, auth, de
     useEffect(() => {
         const appIcons = (pack.apps || []).map(a => ({
             icon: a.icon,
-            iconUrl: a.iconUrl,
-            iconPng: a.iconPng,
             name: a.name,
             _id: a._id
         }));
@@ -54,8 +52,6 @@ export default function PackPreview({ pack, hideMeta, showDelete=false, auth, de
                                 <li key={index}>
                                     <AppIcon
                                         icon={app.icon}
-                                        iconUrl={app.iconUrl}
-                                        iconPng={app.iconPng}
                                         id={app._id}
                                         name={app.name}
                                     />

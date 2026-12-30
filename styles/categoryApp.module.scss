@@ -30,9 +30,15 @@
     align-items: center;
     justify-content: center;
 
-    img {
+    // AppIcon draws a picture, a bare img or a letter span at 25px by default
+    picture,
+    img,
+    > span {
       width: 32px;
       height: 32px;
+    }
+
+    img {
       display: block;
       user-select: none;
     }

@@ -1,5 +1,4 @@
 import fetchWinstallAPI from "./fetchWinstallAPI";
-import { getIconBase } from "./runtimeConfig";
 
 /**
  * Optional slug → API category label map.
@@ -43,23 +42,6 @@ function normalizeCategoryEnvelope(payload) {
   };
 }
 
-function applyIconBase(apps) {
-  const base = getIconBase();
-  if (!base || !apps?.length) return apps || [];
-
-  return apps.map((app) => {
-    if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-      const iconName = app.icon.replace(".png", "");
-      return {
-        ...app,
-        iconUrl: `${base}/icons/next/${iconName}.webp`,
-        iconPng: `${base}/icons/${iconName}.png`,
-      };
-    }
-    return app;
-  });
-}
-
 /**
  * @param {{ slug: string, offset?: number, limit?: number }} params
  */
@@ -84,7 +66,6 @@ export async function fetchCategoryApps({ slug, offset = 0, limit = 56 }) {
   const normalized = normalizeCategoryEnvelope(response);
   return {
     ...normalized,
-    items: applyIconBase(normalized.items),
     error: null,
     status,
   };

@@ -80,8 +80,6 @@ export default function TrendingApps({ apps = [] }) {
                     id={app._id}
                     name={app.name}
                     icon={app.icon}
-                    iconUrl={app.iconUrl}
-                    iconPng={app.iconPng}
                   />
                 </span>
                 <div className={styles.copy}>

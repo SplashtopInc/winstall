@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import detailStyles from "../styles/appDetail.module.scss";
 import RelatedAppCard from "./RelatedAppCard";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
-import { getIconBase } from "../utils/runtimeConfig";
 
 const MAX_SUGGESTIONS = 4;
 
@@ -12,20 +11,6 @@ function normalizeApps(response) {
   if (response && Array.isArray(response.apps)) return response.apps;
   if (response && Array.isArray(response.data)) return response.data;
   return [];
-}
-
-function withIconUrls(apps) {
-  return apps.map((app) => {
-    if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-      const iconName = app.icon.replace(".png", "");
-      return {
-        ...app,
-        iconUrl: `${getIconBase()}/icons/next/${iconName}.webp`,
-        iconPng: `${getIconBase()}/icons/${iconName}.png`,
-      };
-    }
-    return app;
-  });
 }
 
 function TrySearching({ query, className }) {
@@ -56,7 +41,7 @@ function TrySearching({ query, className }) {
           return;
         }
 
-        setApps(withIconUrls(normalizeApps(response).slice(0, MAX_SUGGESTIONS)));
+        setApps(normalizeApps(response).slice(0, MAX_SUGGESTIONS));
       } catch {
         if (!cancelled) setApps([]);
       } finally {

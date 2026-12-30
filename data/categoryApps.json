@@ -2,620 +2,502 @@
   "browser": [
     {
       "_id": "Google.Chrome",
-      "name": "Google Chrome",
-      "img": "chrome.webp"
+      "name": "Google Chrome"
     },
     {
       "_id": "Mozilla.Firefox",
-      "name": "Mozilla Firefox",
-      "img": "firefox.webp"
+      "name": "Mozilla Firefox"
     },
     {
       "_id": "Mozilla.Firefox.ESR",
-      "name": "Mozilla Firefox ESR",
-      "img": "firefox.webp"
+      "name": "Mozilla Firefox ESR"
     },
     {
       "_id": "Opera.Opera",
-      "name": "Opera Browser",
-      "img": "opera.webp"
+      "name": "Opera Browser"
     },
     {
       "_id": "Microsoft.Edge",
-      "name": "Microsoft Edge Browser",
-      "img": "edge.webp"
+      "name": "Microsoft Edge Browser"
     },
     {
       "_id": "Yandex.Browser",
-      "name": "Yandex Browser",
-      "img": "yandex.webp"
+      "name": "Yandex Browser"
     },
     {
       "_id": "TheBrowserCompany.Arc",
-      "name": "Arc",
-      "img": "arc.webp"
+      "name": "Arc"
     },
     {
       "_id": "Brave.Brave",
-      "name": "Brave",
-      "img": "brave.webp"
+      "name": "Brave"
     },
     {
       "_id": "Vivaldi.Vivaldi",
-      "name": "Vivaldi",
-      "img": "vivaldi.webp"
+      "name": "Vivaldi"
     }
   ],
   "communication": [
     {
       "_id": "Microsoft.Teams",
-      "name": "Microsoft Teams",
-      "img": "teams.webp"
+      "name": "Microsoft Teams"
     },
     {
       "_id": "Telegram.TelegramDesktop",
-      "name": "Telegram",
-      "img": "telegram.webp"
+      "name": "Telegram"
     },
     {
       "_id": "Discord.Discord.x86",
-      "name": "Discord",
-      "img": "discord.webp"
+      "name": "Discord"
     },
     {
       "_id": "Pidgin.Pidgin",
-      "name": "Pidgin",
-      "img": "pidgin.webp"
+      "name": "Pidgin"
     },
     {
       "_id": "CeruleanStudios.Trillian",
-      "name": "Trillian",
-      "img": "trillian.webp"
+      "name": "Trillian"
     },
     {
       "_id": "SlackTechnologies.Slack",
-      "name": "Slack",
-      "img": "slack.webp"
+      "name": "Slack"
     },
     {
       "_id": "Mozilla.Thunderbird",
-      "name": "Thunderbird",
-      "img": "thunderbird.webp"
+      "name": "Thunderbird"
     },
     {
       "_id": "Mozilla.Thunderbird.ESR",
-      "name": "Thunderbird ESR",
-      "img": "thunderbird.webp"
+      "name": "Thunderbird ESR"
     }
   ],
   "social_media": [],
   "productivity": [
     {
       "_id": "Notion.Notion",
-      "name": "Notion",
-      "img": "notion.webp"
+      "name": "Notion"
     },
     {
       "_id": "Evernote.Evernote",
-      "name": "Evernote",
-      "img": "evernote.webp"
+      "name": "Evernote"
     },
     {
       "_id": "Xmind.Xmind",
-      "name": "Xmind",
-      "img": "xmind.webp"
+      "name": "Xmind"
     }
   ],
   "documents": [
     {
       "_id": "Microsoft.Office",
-      "name": "Microsoft 365",
-      "img": "office.webp"
+      "name": "Microsoft 365"
     },
     {
       "_id": "Adobe.Acrobat.Reader.64-bit",
-      "name": "Adobe Acrobat Reader DC",
-      "img": "adobe.webp"
+      "name": "Adobe Acrobat Reader DC"
     },
     {
       "_id": "Foxit.FoxitReader.Inno",
-      "name": "Foxit Reader",
-      "img": "foxit.webp"
+      "name": "Foxit Reader"
     },
     {
       "_id": "Kingsoft.WPSOffice",
-      "name": "WPS Office",
-      "img": "wps.webp"
+      "name": "WPS Office"
     },
     {
       "_id": "TheDocumentFoundation.LibreOffice",
-      "name": "LibreOffice",
-      "img": "libreoffice.webp"
+      "name": "LibreOffice"
     },
     {
       "_id": "AcroSoftware.CutePDFWriter",
-      "name": "CutePDF Writer",
-      "img": "cutepdf.webp"
+      "name": "CutePDF Writer"
     }
   ],
   "collaboration": [
     {
       "_id": "Splashtop.SplashtopBusiness",
-      "name": "Splashtop Business",
-      "img": "splashtopbusiness.webp"
+      "name": "Splashtop Business"
     },
     {
       "_id": "Cisco.Webex",
-      "name": "WebEx",
-      "img": "webex.webp"
+      "name": "WebEx"
     },
     {
       "_id": "Zoom.Zoom",
-      "name": "Zoom",
-      "img": "zoom.webp"
+      "name": "Zoom"
     }
   ],
   "cloud_storage": [
     {
       "_id": "Dropbox.Dropbox",
-      "name": "Dropbox",
-      "img": "dropbox.webp"
+      "name": "Dropbox"
     },
     {
       "_id": "Apple.iCloud",
-      "name": "iCloud",
-      "img": "icloud.webp"
+      "name": "iCloud"
     },
     {
       "_id": "Microsoft.OneDrive",
-      "name": "OneDrive",
-      "img": "onedrive.webp"
+      "name": "OneDrive"
     },
     {
       "_id": "Google.GoogleDrive",
-      "name": "Google Drive",
-      "img": "googledrive.webp"
+      "name": "Google Drive"
     }
   ],
   "development": [
     {
       "_id": "Microsoft.PowerToys",
-      "name": "PowerToys",
-      "img": "powertoys.webp"
+      "name": "PowerToys"
     },
     {
       "_id": "Python.PythonInstallManager",
-      "name": "Python Install Manager",
-      "img": "python.webp"
+      "name": "Python Install Manager"
     },
     {
       "_id": "Microsoft.VisualStudioCode",
-      "name": "Visual Studio Code",
-      "img": "code.webp"
+      "name": "Visual Studio Code"
     },
     {
       "_id": "Python.Python.3.14",
-      "name": "Python 3.14",
-      "img": "python.webp"
+      "name": "Python 3.14"
     },
     {
       "_id": "Python.Python.3.13",
-      "name": "Python 3.13",
-      "img": "python.webp"
+      "name": "Python 3.13"
     },
     {
       "_id": "Docker.DockerDesktop",
-      "name": "Docker Desktop",
-      "img": "docker.webp"
+      "name": "Docker Desktop"
     },
     {
       "_id": "Ngrok.Ngrok",
-      "name": "Ngrok",
-      "img": "ngrok.webp"
+      "name": "Ngrok"
     },
     {
       "_id": "Termius.Termius",
-      "name": "Termius",
-      "img": "termius.webp"
+      "name": "Termius"
     },
     {
       "_id": "Git.Git",
-      "name": "Git",
-      "img": "git.webp"
+      "name": "Git"
     },
     {
       "_id": "PuTTY.PuTTY",
-      "name": "PuTTY",
-      "img": "putty.webp"
+      "name": "PuTTY"
     },
     {
       "_id": "Notepad++.Notepad++",
-      "name": "Notepad++",
-      "img": "npp.webp"
+      "name": "Notepad++"
     },
     {
       "_id": "WinMerge.WinMerge",
-      "name": "WinMerge",
-      "img": "winmerge.webp"
+      "name": "WinMerge"
     },
     {
       "_id": "Anysphere.Cursor",
-      "name": "Cursor",
-      "img": "cursor.webp"
+      "name": "Cursor"
     }
   ],
   "entertainment": [
     {
       "_id": "Spotify.Spotify",
-      "name": "Spotify",
-      "img": "spotify.webp"
+      "name": "Spotify"
     },
     {
       "_id": "Apple.iTunes",
-      "name": "iTunes",
-      "img": "itunes.webp"
+      "name": "iTunes"
     },
     {
       "_id": "VideoLAN.VLC",
-      "name": "VLC Media Player",
-      "img": "vlc.webp"
+      "name": "VLC Media Player"
     },
     {
       "_id": "Daum.PotPlayer",
-      "name": "PotPlayer",
-      "img": "potplayer.webp"
+      "name": "PotPlayer"
     }
   ],
   "utilities": [
     {
       "_id": "7zip.7zip",
-      "name": "7-Zip",
-      "img": "7zip.webp"
+      "name": "7-Zip"
     },
     {
       "_id": "Corel.WinZip",
-      "name": "WinZip",
-      "img": "winzip.webp"
+      "name": "WinZip"
     },
     {
       "_id": "RARLab.WinRAR",
-      "name": "WinRAR",
-      "img": "winrar.webp"
+      "name": "WinRAR"
     },
     {
       "_id": "subhra74.XtremeDownloadManager",
-      "name": "Xtreme Download Manager - XDM",
-      "img": "xdm.webp"
+      "name": "Xtreme Download Manager - XDM"
     },
     {
       "_id": "qBittorrent.qBittorrent",
-      "name": "qBittorrent",
-      "img": "qbittorrent.webp"
+      "name": "qBittorrent"
     },
     {
       "_id": "Google.EarthPro",
-      "name": "Google Earth Pro",
-      "img": "googleearthpro.webp"
+      "name": "Google Earth Pro"
     }
   ],
   "security": [
     {
       "_id": "Bitwarden.Bitwarden",
-      "name": "Bitwarden",
-      "img": "bitwarden.webp"
+      "name": "Bitwarden"
     },
     {
       "_id": "AgileBits.1Password",
-      "name": "1Password",
-      "img": "1password.webp"
+      "name": "1Password"
     },
     {
       "_id": "LastPass.LastPass",
-      "name": "LastPass",
-      "img": "lastpass.webp"
+      "name": "LastPass"
     },
     {
       "_id": "ESET.Nod32",
-      "name": "ESET NOD32",
-      "img": "eset.webp"
+      "name": "ESET NOD32"
     },
     {
       "_id": "Malwarebytes.Malwarebytes",
-      "name": "Malwarebytes",
-      "img": "malwarebytes.webp"
+      "name": "Malwarebytes"
     },
     {
       "_id": "KeeperSecurity.KeeperDesktop",
-      "name": "Keeper",
-      "img": "keeper.webp"
+      "name": "Keeper"
     }
   ],
   "game": [
     {
       "_id": "Valve.Steam",
-      "name": "Steam",
-      "img": "steam.webp"
+      "name": "Steam"
     },
     {
       "_id": "EpicGames.EpicGamesLauncher",
-      "name": "Epic Games Launcher",
-      "img": "epicgameslauncher.webp"
+      "name": "Epic Games Launcher"
     }
   ],
   "photo": [
     {
       "_id": "ByteDance.CapCut",
-      "name": "CapCut",
-      "img": "capcut.webp"
+      "name": "CapCut"
     },
     {
       "_id": "OBSProject.OBSStudio",
-      "name": "OBS Studio",
-      "img": "obs.webp"
+      "name": "OBS Studio"
     },
     {
       "_id": "KDE.Krita",
-      "name": "Krita",
-      "img": "krita.webp"
+      "name": "Krita"
     },
     {
       "_id": "BlenderFoundation.Blender",
-      "name": "Blender",
-      "img": "blender.webp"
+      "name": "Blender"
     },
     {
       "_id": "dotPDN.PaintDotNet",
-      "name": "Paint.NET",
-      "img": "paintdotnet.webp"
+      "name": "Paint.NET"
     },
     {
       "_id": "GIMP.GIMP.3",
-      "name": "GIMP",
-      "img": "gimp.webp"
+      "name": "GIMP"
     },
     {
       "_id": "IrfanSkiljan.IrfanView",
-      "name": "IrfanView",
-      "img": "irfanview.webp"
+      "name": "IrfanView"
     },
     {
       "_id": "XnSoft.XnView.Classic",
-      "name": "XnView Classic",
-      "img": "xnviewclassic.webp"
+      "name": "XnView Classic"
     },
     {
       "_id": "Inkscape.Inkscape",
-      "name": "Inkscape",
-      "img": "inkscape.webp"
+      "name": "Inkscape"
     },
     {
       "_id": "FastStone.Viewer",
-      "name": "FastStone Viewer",
-      "img": "faststoneviewer.webp"
+      "name": "FastStone Viewer"
     }
   ],
   "screenshots": [
     {
       "_id": "ShareX.ShareX",
-      "name": "ShareX",
-      "img": "sharex.webp"
+      "name": "ShareX"
     },
     {
       "_id": "Greenshot.Greenshot",
-      "name": "Greenshot",
-      "img": "greenshot.webp"
+      "name": "Greenshot"
     }
   ],
   "runtimes": [
     {
       "_id": "Microsoft.DotNet.Runtime.10",
-      "name": "Microsoft .NET Runtime 10.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Runtime 10.0"
     },
     {
       "_id": "Microsoft.DotNet.Runtime.9",
-      "name": "Microsoft .NET Runtime 9.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Runtime 9.0"
     },
     {
       "_id": "Microsoft.DotNet.Runtime.8",
-      "name": "Microsoft .NET Runtime 8.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Runtime 8.0"
     },
     {
       "_id": "Microsoft.DotNet.DesktopRuntime.10",
-      "name": "Microsoft .NET Windows Desktop Runtime 10.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Windows Desktop Runtime 10.0"
     },
     {
       "_id": "Microsoft.DotNet.DesktopRuntime.9",
-      "name": "Microsoft .NET Windows Desktop Runtime 9.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Windows Desktop Runtime 9.0"
     },
     {
       "_id": "Microsoft.DotNet.DesktopRuntime.8",
-      "name": "Microsoft .NET Windows Desktop Runtime 8.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Windows Desktop Runtime 8.0"
     },
     {
       "_id": "Microsoft.DotNet.Framework.Runtime",
-      "name": "Microsoft .NET Framework Runtime 4.8.1",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET Framework Runtime 4.8.1"
     },
     {
       "_id": "Microsoft.DotNet.SDK.10",
-      "name": "Microsoft .NET SDK 10.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET SDK 10.0"
     },
     {
       "_id": "Microsoft.DotNet.SDK.9",
-      "name": "Microsoft .NET SDK 9.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET SDK 9.0"
     },
     {
       "_id": "Microsoft.DotNet.SDK.8",
-      "name": "Microsoft .NET SDK 8.0",
-      "img": "dotnet.webp"
+      "name": "Microsoft .NET SDK 8.0"
     },
     {
       "_id": "Oracle.JDK.25",
-      "name": "Java(TM) SE Development Kit 25",
-      "img": "jdk.webp"
+      "name": "Java(TM) SE Development Kit 25"
     },
     {
       "_id": "Oracle.JDK.21",
-      "name": "Java(TM) SE Development Kit 21",
-      "img": "jdk.webp"
+      "name": "Java(TM) SE Development Kit 21"
     },
     {
       "_id": "Oracle.JDK.17",
-      "name": "Java(TM) SE Development Kit 17",
-      "img": "jdk.webp"
+      "name": "Java(TM) SE Development Kit 17"
     },
     {
       "_id": "Oracle.JavaRuntimeEnvironment",
-      "name": "Java 8 ",
-      "img": "jdk.webp"
+      "name": "Java 8 "
     },
     {
       "_id": "EclipseAdoptium.Temurin.25.JDK",
-      "name": "Eclipse Temurin JDK with Hotspot 25",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JDK with Hotspot 25"
     },
     {
       "_id": "EclipseAdoptium.Temurin.25.JRE",
-      "name": "Eclipse Temurin JRE with Hotspot 25",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JRE with Hotspot 25"
     },
     {
       "_id": "EclipseAdoptium.Temurin.21.JDK",
-      "name": "Eclipse Temurin JDK with Hotspot 21",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JDK with Hotspot 21"
     },
     {
       "_id": "EclipseAdoptium.Temurin.21.JRE",
-      "name": "Eclipse Temurin JRE with Hotspot 21",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JRE with Hotspot 21"
     },
     {
       "_id": "EclipseAdoptium.Temurin.17.JDK",
-      "name": "Eclipse Temurin JDK with Hotspot 17",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JDK with Hotspot 17"
     },
     {
       "_id": "EclipseAdoptium.Temurin.17.JRE",
-      "name": "Eclipse Temurin JRE with Hotspot 17",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JRE with Hotspot 17"
     },
     {
       "_id": "EclipseAdoptium.Temurin.11.JDK",
-      "name": "Eclipse Temurin JDK with Hotspot 11",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JDK with Hotspot 11"
     },
     {
       "_id": "EclipseAdoptium.Temurin.11.JRE",
-      "name": "Eclipse Temurin JRE with Hotspot 11",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JRE with Hotspot 11"
     },
     {
       "_id": "EclipseAdoptium.Temurin.8.JDK",
-      "name": "Eclipse Temurin JDK with Hotspot 8",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JDK with Hotspot 8"
     },
     {
       "_id": "EclipseAdoptium.Temurin.8.JRE",
-      "name": "Eclipse Temurin JRE with Hotspot 8",
-      "img": "temurin.webp"
+      "name": "Eclipse Temurin JRE with Hotspot 8"
     },
     {
       "_id": "Amazon.Corretto.25.JDK",
-      "name": "Amazon Corretto 25",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto 25"
     },
     {
       "_id": "Amazon.Corretto.21.JDK",
-      "name": "Amazon Corretto 21",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto 21"
     },
     {
       "_id": "Amazon.Corretto.17.JDK",
-      "name": "Amazon Corretto 17",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto 17"
     },
     {
       "_id": "Amazon.Corretto.11.JDK",
-      "name": "Amazon Corretto 11",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto 11"
     },
     {
       "_id": "Amazon.Corretto.8.JDK",
-      "name": "Amazon Corretto 8",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto 8"
     },
     {
       "_id": "Amazon.Corretto.8.JRE",
-      "name": "Amazon Corretto JRE 8",
-      "img": "corretto.webp"
+      "name": "Amazon Corretto JRE 8"
     },
     {
       "_id": "Microsoft.VCRedist.2015+.x64",
-      "name": "Microsoft Visual C++ 2015-2022 Redistributable (x64)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2015-2022 Redistributable (x64)"
     },
     {
       "_id": "Microsoft.VCRedist.2015+.x86",
-      "name": "Microsoft Visual C++ 2015-2022 Redistributable (x86)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2015-2022 Redistributable (x86)"
     },
     {
       "_id": "Microsoft.VCRedist.2013.x64",
-      "name": "Microsoft Visual C++ 2013 Redistributable (x64)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2013 Redistributable (x64)"
     },
     {
       "_id": "Microsoft.VCRedist.2013.x86",
-      "name": "Microsoft Visual C++ 2013 Redistributable (x86)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2013 Redistributable (x86)"
     },
     {
       "_id": "Microsoft.VCRedist.2012.x64",
-      "name": "Microsoft Visual C++ 2012 Redistributable (x64)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2012 Redistributable (x64)"
     },
     {
       "_id": "Microsoft.VCRedist.2012.x86",
-      "name": "Microsoft Visual C++ 2012 Redistributable (x86)",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2012 Redistributable (x86)"
     },
     {
       "_id": "Microsoft.VCRedist.2010.x64",
-      "name": "Microsoft Visual C++ 2010 X64 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2010 X64 Redistributable"
     },
     {
       "_id": "Microsoft.VCRedist.2010.x86",
-      "name": "Microsoft Visual C++ 2010 x86 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2010 x86 Redistributable"
     },
     {
       "_id": "Microsoft.VCRedist.2008.x64",
-      "name": "Microsoft Visual C++ 2008 X64 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2008 X64 Redistributable"
     },
     {
       "_id": "Microsoft.VCRedist.2008.x86",
-      "name": "Microsoft Visual C++ 2008 x86 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2008 x86 Redistributable"
     },
     {
       "_id": "Microsoft.VCRedist.2005.x64",
-      "name": "Microsoft Visual C++ 2005 X64 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2005 X64 Redistributable"
     },
     {
       "_id": "Microsoft.VCRedist.2005.x86",
-      "name": "Microsoft Visual C++ 2005 x86 Redistributable",
-      "img": "vcredist.webp"
+      "name": "Microsoft Visual C++ 2005 x86 Redistributable"
     }
   ]
 }

@@ -8,7 +8,6 @@ import SingleApp from "../components/SingleApp";
 import ListPackages from "../components/ListPackages";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { useSearchDialog } from "../ctx/SearchDialogContext";
-import { getIconBase } from "../utils/runtimeConfig";
 import {
   parseAppsListQuery,
   appsListPath,
@@ -165,15 +164,6 @@ function Search({ onSearch, label, placeholder, preventGlobalSelect, isPackView,
     }
 
     const items = normalizeAppsPayload(response);
-
-    // Transform icons to full URLs for search results
-    items.forEach(app => {
-      if (app.icon && !app.icon.startsWith('http') && !app.iconUrl) {
-        const iconName = app.icon.replace('.png', '');
-        app.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-        app.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-      }
-    });
 
     const nextResults = items.slice(0, resultLimit);
     setResults(nextResults);

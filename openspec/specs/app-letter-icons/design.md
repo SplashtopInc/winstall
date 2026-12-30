@@ -2,7 +2,7 @@
 
 约束见仓库根目录 `AGENTS.md` 与 `openspec/config.yaml`。需求见同目录 `spec.md`。
 
-`components/AppIcon.js` 是全站应用图标入口：本地精选 / `localIconOverrides` → 成对 `iconUrl`+`iconPng` → 空 `icon` 走字母占位（抽不出字则 `GenericAppIcon`，`/generic-app-icon.svg`）→ 外链或 CDN 文件名；`ExternalAppIcon` 与 `AppPicture` 的 `onError` 仍落到包装盒。`PackPreview` 将空 `icon` 的应用纳入马赛克并传入 `name`。
+`components/AppIcon.js` 是全站应用图标入口：仅接收 `id`、`name`、`icon`，通过 `utils/appIconSources.js` 按运行时 `WINSTALL_ICON_BASE` 解析外链或 CDN 图标；无候选时若 `icon` 为空则走字母占位（抽不出字则 `GenericAppIcon`，`/generic-app-icon.svg`），若 `icon` 非空或图片加载 `onError` 则落到包装盒。`PackPreview` 将空 `icon` 的应用纳入马赛克并传入 `name`。
 
 ## Goals / Non-Goals
 
@@ -17,13 +17,13 @@
 - 加载失败改字母、两字符、圆形头像。
 - 服务端生成 PNG、改 API、补全缺失 icon。
 - 为 carousel 采色伪造 raster（无图仍 `null`）。
-- 改写 `CategoryApp` 的本地精选 `<picture>`（不走 `AppIcon`）。
+- 改写 `CategoryApp` 的图标渲染已单独在 `app-icon-resolution` 中统一改用 `AppIcon`。
 
 ## Decisions
 
 ### 1. 字母只接在「空 icon」分支
 
-**选择：** 保持现有优先级。仅当未命中本地精选 / override，且没有成对 `iconUrl`+`iconPng`，且 `icon` 去空白后为空时，才尝试字母；失败再 `GenericAppIcon`。`onError` 不改。
+**选择：** 保持现有优先级。仅当 `icon` 去空白后为空时，才尝试字母；失败再 `GenericAppIcon`。`onError` 不改。
 
 **理由：** 与选定范围一致：字母表示「目录没给图」，包装盒表示「给了图但没画出来」。
 

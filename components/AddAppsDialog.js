@@ -9,7 +9,6 @@ import useNativeDialog from "../hooks/useNativeDialog";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
 import { fetchCategoryApps } from "../utils/fetchCategoryApps";
 import { addAppsToPack } from "../utils/packHelpers";
-import { getIconBase } from "../utils/runtimeConfig";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "../utils/categoryMeta";
 import {
   parseAppsListQuery,
@@ -73,21 +72,6 @@ function normalizeAppsPayload(payload) {
   }
 
   return { items: [], total: 0, totalKnown: false, offset: 0, limit: 0 };
-}
-
-function transformAppIcons(apps) {
-  const base = getIconBase();
-  return apps.map((app) => {
-    if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-      const iconName = app.icon.replace(".png", "");
-      return {
-        ...app,
-        iconUrl: `${base}/icons/next/${iconName}.webp`,
-        iconPng: `${base}/icons/${iconName}.png`,
-      };
-    }
-    return app;
-  });
 }
 
 function getAppId(app) {
@@ -246,7 +230,7 @@ export default function AddAppsDialog({
     }
 
     const normalized = normalizeAppsPayload(response);
-    const items = transformAppIcons([...normalized.items]);
+    const items = [...normalized.items];
     setApps(items);
     setTotal(normalized.total);
     setTotalKnown(normalized.totalKnown);
@@ -395,7 +379,7 @@ export default function AddAppsDialog({
       }
 
       const normalized = normalizeAppsPayload(response);
-      const items = transformAppIcons([...normalized.items]);
+      const items = [...normalized.items];
       setApps((prev) => [...prev, ...items]);
       if (normalized.totalKnown) {
         setTotal(normalized.total);

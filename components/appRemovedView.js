@@ -45,8 +45,6 @@ export default function AppRemovedView({ app }) {
             id={app._id}
             name={app.name}
             icon={app.icon}
-            iconUrl={app.iconUrl}
-            iconPng={app.iconPng}
           />
         </div>
         <div className={styles.identityText}>

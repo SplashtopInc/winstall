@@ -2,7 +2,7 @@
  * Winget package ids always have at least two dot-separated parts.
  * Anything else would hit another winstall-api route, such as /apps/trending.
  */
-function isPackageId(id) {
+export function isPackageId(id) {
   return typeof id === "string" && id.includes(".");
 }
 

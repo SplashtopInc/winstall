@@ -246,8 +246,6 @@ function SelectionBar({ router }) {
                           id={app._id}
                           name={app.name}
                           icon={app.icon}
-                          iconUrl={app.iconUrl}
-                          iconPng={app.iconPng}
                         />
                       </div>
                       <span className={barStyles.appName}>{app.name}</span>
@@ -282,8 +280,6 @@ function SelectionBar({ router }) {
                           id={app._id}
                           name={app.name}
                           icon={app.icon}
-                          iconUrl={app.iconUrl}
-                          iconPng={app.iconPng}
                         />
                       </div>
                     ))}

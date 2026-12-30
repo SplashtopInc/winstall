@@ -2,62 +2,59 @@ import { useState, useEffect } from "react";
 import styles from "../styles/appDetail.module.scss";
 import RelatedAppCard from "./RelatedAppCard";
 import fetchWinstallAPI from "../utils/fetchWinstallAPI";
-import { getIconBase } from "../utils/runtimeConfig";
+import { relatedAppsPath, readRelatedApps } from "../utils/relatedApps";
 
-const MAX_RELATED = 4;
-
-const RelatedApps = ({ appId }) => {
-  const [apps, setApps] = useState([]);
-  const [loading, setLoading] = useState(true);
+const RelatedApps = ({ appId, initialApps = null }) => {
+  const hasInitialApps = Array.isArray(initialApps);
+  const [apps, setApps] = useState(hasInitialApps ? initialApps : []);
+  const [loading, setLoading] = useState(!hasInitialApps);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (hasInitialApps || !appId) {
+      return;
+    }
+
+    let cancelled = false;
+
     const fetchRelatedApps = async () => {
       try {
         setLoading(true);
-        const { response, error: fetchError } = await fetchWinstallAPI(
-          `/apps/related/${appId}?limit=${MAX_RELATED}`
+        const { response, error: fetchError, status } = await fetchWinstallAPI(
+          relatedAppsPath(appId)
         );
 
-        if (fetchError) {
-          setError(fetchError);
+        if (cancelled) return;
+
+        if (fetchError || (typeof status === "number" && status >= 400)) {
+          setError(fetchError || "Failed to load related apps");
           return;
         }
 
-        let items = [];
-
-        if (Array.isArray(response)) {
-          items = response;
-        } else if (response && Array.isArray(response.items)) {
-          items = response.items;
-        } else if (response && Array.isArray(response.apps)) {
-          items = response.apps;
-        } else if (response && Array.isArray(response.data)) {
-          items = response.data;
+        const items = readRelatedApps(response);
+        if (!items) {
+          setError("Invalid related apps response");
+          return;
         }
-
-        items = items.slice(0, MAX_RELATED);
-
-        items.forEach((app) => {
-          if (app.icon && !app.icon.startsWith("http") && !app.iconUrl) {
-            const iconName = app.icon.replace(".png", "");
-            app.iconUrl = `${getIconBase()}/icons/next/${iconName}.webp`;
-            app.iconPng = `${getIconBase()}/icons/${iconName}.png`;
-          }
-        });
 
         setApps(items);
       } catch (err) {
-        setError(err.message || "Failed to load related apps");
+        if (!cancelled) {
+          setError(err.message || "Failed to load related apps");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    if (appId) {
-      fetchRelatedApps();
-    }
-  }, [appId]);
+    fetchRelatedApps();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appId, hasInitialApps]);
 
   if (loading) {
     return (
@@ -70,11 +67,7 @@ const RelatedApps = ({ appId }) => {
     );
   }
 
-  if (error) {
-    return null;
-  }
-
-  if (!apps || apps.length === 0) {
+  if (error || !apps || apps.length === 0) {
     return null;
   }
 
