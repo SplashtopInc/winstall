@@ -207,3 +207,10 @@ SHELF_SLUGS / CATEGORY_LABELS / CATEGORY_ICONS
 4. 后端移除 `runtimes` 分类数据。
 
 回滚：恢复 `SHELF_SLUGS`、`CATEGORY_LABELS`、`CATEGORY_ICONS` 三处改动并重新发布。若后端已移除 `runtimes` 数据，回滚后 Runtimes 货架为空网格。
+
+## 列表卡片广告（extend-banner-ads-to-list-and-detail，2026-12-31）
+
+以下内容来自变更 `2026-12-31-extend-banner-ads-to-list-and-detail`。与上文冲突时以本节为准，完整设计见 `openspec/specs/list-detail-ads/design.md`。
+
+- 分类页与 `/apps` 的广告格改为 `SiteAdSlot`（`AD_SLOTS.appsList`，卡片尺寸），`useSiteAd("appsList")` 在页面顶层调用，切换分类不重新请求、不重复推曝光。
+- 确定广告前先显示同高占位；广告列表为空时才不留格子。

@@ -32,3 +32,10 @@
 - 任何人都能用 `?ad=` 看到指定广告，包括已停用的货架广告。这些广告本就是公开内容，风险可以接受。
 - 预览时点击出站链接仍会带 UTM 到达目标站，目标站的统计会多一次来自 winstall 的访问。量很小，不做处理。
 - 带 `?ad=` 的页面 canonical 仍指向不带参数的地址，不会产生新的索引页。
+
+## 三个广告位共用一份列表（extend-banner-ads-to-list-and-detail，2026-12-31）
+
+以下内容来自变更 `2026-12-31-extend-banner-ads-to-list-and-detail`。与上文冲突时以本节为准，完整设计见 `openspec/specs/list-detail-ads/design.md`。
+
+- `?ad=` 在首页、Apps 列表页、App 详情页都从 `data/homeBannerAds.json` 查找；旧货架列表和"预览已停用广告"一并去掉，旧 id 会被忽略。
+- 预览由 `hooks/useSiteAd.js` 处理：不请求接口，不读写 `winstall_ad_ids` 缓存与 `winstall_home_ad_arms` 分组，不推曝光和点击。

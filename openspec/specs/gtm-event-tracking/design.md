@@ -182,3 +182,12 @@
 ### Open Questions
 
 无。
+
+## 三个广告位都推曝光（extend-banner-ads-to-list-and-detail，2026-12-31）
+
+以下内容来自变更 `2026-12-31-extend-banner-ads-to-list-and-detail`。与上文冲突时以本节为准，完整设计见 `openspec/specs/list-detail-ads/design.md`。
+
+- `GTM_VALUE.adPlacement` 只剩 `home-carousel`、`apps-list`、`app-detail`，去掉 `pack-list`；`IMPRESSION_PLACEMENTS` 等于这三个值。
+- 曝光由 `components/siteAdSlot.js` 统一调用 `useAdImpression`，每次进入页面只推一条；`useAdImpression` 按"广告 id + 进入次数"去重，在详情页之间跳转算一次新进入。
+- 接口返回、按缓存选出、兜底展示的广告都算曝光；`?ad=` 预览不推。
+- GTM 容器里 `ws_ad_impression` 与 `ws_ad_click` 的触发器不按 `ad_placement` 过滤。

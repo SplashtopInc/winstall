@@ -288,3 +288,13 @@
 - 实际上线日期若不是 `261224`，上线时改 `utmCampaign` 的日期段；只改数据，不影响 spec 和实现。
 - 是否新增广告曝光事件，以及 `ws_ad_click` 是否带上实验名：会修改 `gtm-event-tracking`，如需要另开变更。
 - 3 条新广告的最终 id 待和后端核对；改 id 只影响数据和测试用例里的字面量。
+
+## 三个广告位共用（extend-banner-ads-to-list-and-detail，2026-12-31）
+
+以下内容来自变更 `2026-12-31-extend-banner-ads-to-list-and-detail`。与上文冲突时以本节为准，完整设计见 `openspec/specs/list-detail-ads/design.md`。
+
+- `data/homeBannerAds.json` 是站内唯一的广告列表，首页、Apps 列表页、App 详情页共用；`data/ads.json`、`DonateCard`、`useRandomAd`、`pickAd` 已删除。
+- `hooks/useHomeBannerAd.js` 由 `hooks/useSiteAd.js`（`useSiteAd(slotKey, visitKey)`）取代，渲染由 `components/siteAdSlot.js` 负责；广告位描述集中在 `utils/homeBannerAd.js` 的 `AD_SLOTS`。
+- 数据里的 `utmContent` 改为编号 `utmVariant`，`utm_content` 由广告位前缀拼出：`home-N`、`apps-list-N`、`app-detail-N`。
+- 接口结果存在 `localStorage` 的 `winstall_ad_ids`（`{ adIds, at, placement }`），三个广告位共用，写入后 5 分钟有效、不续期；只缓存成功结果，超时后才到的成功结果也缓存。前提是后端对三个 placement 返回相同结果。
+- 兜底改为固定展示列表第 1 条，不再在它所属的实验内分组，也不读写 `winstall_home_ad_arms`；上文第 223、233、272 行附近关于"兜底分组"的描述不再适用。

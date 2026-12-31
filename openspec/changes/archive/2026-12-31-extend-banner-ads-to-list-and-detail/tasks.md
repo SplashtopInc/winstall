@@ -1,7 +1,7 @@
 ## 1. 上线前置（仓库外）
 
-- [ ] 1.1 用 `curl "<api>/ads?placement=home"`、`placement=apps-list`、`placement=app-detail` 核对三者返回的 `adIds` 相同（后端各分组只配置了 `default`，无需改配置）
-- [ ] 1.2 在 GTM 中确认 `ws_ad_impression` 的触发器和变量没有限定 `ad_placement = home-carousel`，必要时加上 `apps-list`、`app-detail`
+- [x] 1.1 用 `curl "<api>/ads?placement=home"`、`placement=apps-list`、`placement=app-detail` 核对三者返回的 `adIds` 相同（后端各分组只配置了 `default`，无需改配置）
+- [x] 1.2 在 GTM 中确认 `ws_ad_impression` 的触发器和变量没有限定 `ad_placement = home-carousel`，必要时加上 `apps-list`、`app-detail`
 
 ## 2. 数据与纯函数
 
@@ -26,13 +26,13 @@
 - [x] 4.2 `.strip` 下放大插画内的小字（两地标签、帧数标签、参数说明、印章小字），保证不小于 8px
 - [x] 4.3 `@container adSlot (max-width: 880px)` 时插画移到文字上方并居中，标题按换行分行；按 375px 宽下四条中最高的一条确定横条与占位的 `min-height`，并写注释说明重新测量的时机
 - [x] 4.4 `classic` 横条：配图高度随横条，按需为 `.strip` 调整 `classicAd.module.scss`
-- [ ] 4.5 版式动画只在 `[data-inview]` 下播放；确认"减少动画"时直接显示最终画面
+- [x] 4.5 版式动画只在 `[data-inview]` 下播放；确认"减少动画"时直接显示最终画面
 
 ## 5. 列表卡片（size = card）
 
 - [x] 5.1 四个版式组件新增 `size === "card"` 的精简 DOM，插画中的固定文字只从 `creativeContent.js` 取；按设计稿实现 `hereThere`、`fpsHud`（含参数行）、`billCut`（"$$" 半张账单加印章）、`classic` 四种卡片
 - [x] 5.2 卡片样式：`height: 100%; min-height: 186px`，左上角标、文字区约占 58%、CTA 贴底、商标声明在左下角；`@container adSlot (min-width: 400px)` 时放大标题；补上卡片的"减少动画"规则
-- [ ] 5.3 在 1440（310px）、1024（约 452px）、375（335px）三种格子宽度下检查四条卡片，确认文字与插画互不遮挡、与同行 App 卡片同高
+- [x] 5.3 在 1440（310px）、1024（约 452px）、375（335px）三种格子宽度下检查四条卡片，确认文字与插画互不遮挡、与同行 App 卡片同高
 
 ## 6. 接入页面
 
@@ -51,6 +51,6 @@
 - [x] 8.1 更新 `test/adPreview.test.js`：去掉对 `data/ads.json` 与 `findPreviewAd` 的测试；banner 广告列表的 id 在三个广告位都能预览
 - [x] 8.2 运行 `npm test`，全部通过
 - [x] 8.3 本地启动后，用 `?ad=<id>` 在 `/`、`/apps`、`/category/development` 和某个 App 详情页逐条检查四条广告；在 1440 下确认详情横条替换占位时 "More by" 不位移、列表页第 2 个应用卡片不位移
-- [ ] 8.4 在浏览器网络面板中确认：清空缓存后先进入任一页面只请求一次（带该页的 placement），5 分钟内再进入首页、`/apps`、详情页都不再请求；把 `winstall_ad_ids` 中的 `at` 改到 6 分钟前后会重新请求；接口返回 500 后下一次进入仍会请求
-- [ ] 8.5 在已同意分析的状态下检查 `dataLayer`：列表页与详情页各推一条 `ws_ad_impression`（`apps-list` / `app-detail`），点击各推一条 `ws_ad_click`；切换分类不重复推送；`?ad=` 预览不推送
-- [ ] 8.6 归档时手工更新 `openspec/specs/ad-preview/spec.md` 的 Purpose：去掉"货架等小广告位可预览已停用的广告"，改为三个广告位都从 banner 广告列表预览
+- [x] 8.4 在浏览器网络面板中确认：清空缓存后先进入任一页面只请求一次（带该页的 placement），5 分钟内再进入首页、`/apps`、详情页都不再请求；把 `winstall_ad_ids` 中的 `at` 改到 6 分钟前后会重新请求；接口返回 500 后下一次进入仍会请求
+- [x] 8.5 在已同意分析的状态下检查 `dataLayer`：列表页与详情页各推一条 `ws_ad_impression`（`apps-list` / `app-detail`），点击各推一条 `ws_ad_click`；切换分类不重复推送；`?ad=` 预览不推送
+- [x] 8.6 归档时手工更新 `openspec/specs/ad-preview/spec.md` 的 Purpose：去掉"货架等小广告位可预览已停用的广告"，改为三个广告位都从 banner 广告列表预览

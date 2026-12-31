@@ -1,13 +1,13 @@
 # home-geo-banner Specification
 
 ## Purpose
-首页顶部按访客所在地区只展示一条广告。展示哪一条，由 `winstall-api` 的 `GET /ads` 返回的广告 id 决定；同一 A/B 实验的多条广告由前端按访客分组选择并保持不变。广告的文案、版式和链接由前端的 banner 专用广告列表提供，每条广告按各自的版式渲染。接口拿不到结果时，展示列表第 1 条，或在它所属的实验内按分组选择。
+首页顶部按访客所在地区只展示一条广告。展示哪一条，由 `winstall-api` 的 `GET /ads` 返回的广告 id 决定；同一 A/B 实验的多条广告由前端按访客分组选择并保持不变。广告的文案、版式和链接由前端的 banner 专用广告列表提供，每条广告按各自的版式渲染。接口拿不到结果时，固定展示列表第 1 条。接口结果在本地缓存 5 分钟，并由首页、Apps 列表页与 App 详情页共用。
 ## Requirements
 ### Requirement: 首页 banner 使用独立的广告列表
 
-首页 banner MUST 只从 banner 专用广告列表中取广告。该列表 MUST 与货架、App 详情、Pack 列表使用的广告列表相互独立：修改其中一个 MUST NOT 影响另一个的展示。列表 MUST 至少有 1 条广告，列表中各条的 `id` MUST 互不相同。列表顺序有意义：第 1 条是兜底广告。
+首页 banner MUST 只从 banner 专用广告列表中取广告。该列表是站内唯一的广告列表，由首页 banner、Apps 列表页与 App 详情页三个广告位共用（后两者见 `list-detail-ads`）；站内 MUST NOT 再有其它来源的广告。列表 MUST 至少有 1 条广告，列表中各条的 `id` MUST 互不相同。列表顺序有意义：第 1 条是兜底广告。
 
-每条广告 MUST 提供 `id`、`product`、标题、CTA 文案、目标链接、UTM 的 campaign 与 content，MAY 声明版式和所属 A/B 实验。未声明版式的广告按 `classic` 版式展示。版式 MUST 为 `classic`、`hereThere`、`fpsHud`、`billCut` 之一。列表只提供各广告自己的文案与投放信息，其余内容如下：
+每条广告 MUST 提供 `id`、`product`、标题、CTA 文案、目标链接、UTM 的 campaign，以及一个用于生成 `utm_content` 的编号，MAY 声明版式和所属 A/B 实验。各条广告的编号 MUST 互不相同。出站链接的 `utm_content` MUST 为 `<广告位前缀>-<编号>`，首页 banner 的前缀为 `home`。未声明版式的广告按 `classic` 版式展示。版式 MUST 为 `classic`、`hereThere`、`fpsHud`、`billCut` 之一。列表只提供各广告自己的文案与投放信息，其余内容如下：
 
 - `classic`：MUST 提供副标题、配图（可以是动画 SVG 或静态图）、底色起止色；MAY 提供"减少动画"时使用的静态配图和商标声明。
 - `hereThere`：无其它内容。
@@ -16,12 +16,17 @@
 
 `hereThere`、`fpsHud`、`billCut` 插画中的固定文字（城市名与时间、参数、印章文字）属于版式本身，MUST NOT 由广告列表提供；这些文字 MUST 与对应广告标题或副标题中的说法一致。标题中的换行为分行位置，`hereThere` 与 `billCut` 把多行标题的最后一行作为强调句。
 
-列表第 1 条 MAY 属于某个 A/B 实验，此时兜底按「接口无可用结果时展示列表第 1 条」在该实验内分组。同属一个实验、用于只比较版式的广告，其标题、副标题、CTA 与商标声明在忽略换行与空白后 MUST 完全相同。
+列表第 1 条 MAY 属于某个 A/B 实验；兜底时仍固定展示第 1 条，不在该实验内分组（见「接口无可用结果时展示列表第 1 条」）。同属一个实验、用于只比较版式的广告，其标题、副标题、CTA 与商标声明在忽略换行与空白后 MUST 完全相同。
 
 #### Scenario: 修改货架广告不影响 banner
 
-- **WHEN** 运营停用或删除了货架广告列表中的某条广告
-- **THEN** 首页 banner 的候选广告和兜底广告保持不变
+- **WHEN** 旧的货架广告列表 `data/ads.json` 被删除
+- **THEN** 首页 banner、Apps 列表页与 App 详情页的候选广告和兜底广告保持不变
+
+#### Scenario: 三个广告位共用一份列表
+
+- **WHEN** 运营从 banner 广告列表中删除了 `sba_fps_hud`
+- **THEN** 首页 banner、Apps 列表页与 App 详情页都不再展示 `sba_fps_hud`
 
 #### Scenario: 列表第 1 条即兜底广告
 
@@ -36,7 +41,7 @@
 #### Scenario: 列表第 1 条属于实验
 
 - **WHEN** banner 广告列表依次为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`，第 1 条属于实验 `sba_home_ab_1`
-- **THEN** 兜底在 `sba_here_there` 与 `sba_fps_hud` 之间按分组选择，不会选到 `sba_home_ab_2` 的广告
+- **THEN** 兜底广告固定为 `sba_here_there`，不按 `sba_home_ab_1` 的分组改选 `sba_fps_hud`
 
 #### Scenario: 只比较版式的两组文案一致
 
@@ -48,14 +53,19 @@
 - **WHEN** `sba_bill_cut` 的印章写着 "50%"，`sba_here_there` 的插画标注 Tokyo 与 Austin
 - **THEN** `sba_bill_cut` 的标题包含 "50%"，`sba_here_there` 的标题包含 "Tokyo" 与 "Austin"
 
+#### Scenario: 首页 utm_content 不变
+
+- **WHEN** 已同意的用户点击首页 banner 中编号为 3 的 `sba_anydesk_alt`
+- **THEN** 出站链接的 `utm_content` 为 `home-3`
+
 ### Requirement: 按接口返回的 id 选择广告
 
-首页在浏览器中加载后 MUST 请求 `GET /ads?placement=home`，且每次进入首页都 MUST 重新请求。系统 MUST 按响应中 `adIds` 的顺序，找到第一个在 banner 广告列表中存在、且版式为前端认识的值的 id。`adIds` 中本地列表没有的 id，以及版式不被认识的 id，MUST 被跳过，且不导致报错。
+首页在浏览器中加载后 MUST 按「接口结果在本地缓存 5 分钟」取得 `adIds`：缓存有效时直接使用缓存，否则请求 `GET /ads?placement=home`。每次进入首页都 MUST 重新确定广告。系统 MUST 按响应中 `adIds` 的顺序，找到第一个在 banner 广告列表中存在、且版式为前端认识的值的 id。`adIds` 中本地列表没有的 id，以及版式不被认识的 id，MUST 被跳过，且不导致报错。
 
 - 若找到的广告不属于任何 A/B 实验，banner MUST 展示该条广告。
 - 若找到的广告属于某个 A/B 实验，系统 MUST 把 `adIds` 中所有本地存在、版式可识别、且属于同一实验的广告作为该实验的候选，再按「同一实验内的分组保持不变」选出 1 条展示。
 
-除 A/B 实验的分组记录外，系统 MUST NOT 沿用之前页面或会话保存的选择结果。
+除 A/B 实验的分组记录和接口结果缓存外，系统 MUST NOT 沿用之前页面或会话保存的选择结果。缓存中的 `adIds` 与接口刚返回的 `adIds` 按同样的规则选择广告。
 
 #### Scenario: 命中多个 id 时取第一个
 
@@ -87,22 +97,24 @@
 - 未配置 API 地址，因而没有发出请求；
 - `adIds` 中的 id 都不在本地列表中。
 
-兜底时：若 banner 广告列表的第 1 条不属于任何 A/B 实验，banner MUST 展示该条；若它属于某个实验，banner MUST 在列表中属于该实验的全部广告里按「同一实验内的分组保持不变」选出 1 条展示，MUST NOT 选到其它实验的广告。兜底时 MUST NOT 再按产品随机抽取广告，也 MUST NOT 让首页其它区块报错或变空。
+兜底时 banner MUST 展示 banner 广告列表的第 1 条，不论它是否属于某个 A/B 实验，也不论浏览器中保存了什么分组；兜底 MUST NOT 读取或改写分组记录。兜底时 MUST NOT 再按产品随机抽取广告，也 MUST NOT 让首页其它区块报错或变空。
+
+兜底展示的广告与接口返回的广告一样推送曝光；因此分到实验另一组的访客在接口失败时会看到第 1 条，这部分曝光会计入第 1 条。
 
 #### Scenario: 未配置地区返回空清单
 
 - **WHEN** 访客所在国家未被后端任何分组覆盖、后端也没有配置 `default` 分组，接口返回 `{"adIds": [], "placement": "home"}`
-- **THEN** banner 按兜底规则展示列表第 1 条，或在第 1 条所属的实验内按分组展示 1 条
+- **THEN** banner 展示列表第 1 条
 
 #### Scenario: 接口超时
 
 - **WHEN** `GET /ads` 在超时时长内没有返回
-- **THEN** banner 按兜底规则展示 1 条广告；之后接口即使返回结果，banner 也 MUST NOT 换成其它广告
+- **THEN** banner 展示列表第 1 条；之后接口即使返回结果，banner 也 MUST NOT 换成其它广告
 
 #### Scenario: 接口出错不影响首页其它区块
 
 - **WHEN** `GET /ads` 返回 HTTP 500
-- **THEN** banner 按兜底规则展示 1 条广告，Top Categories、Trending Apps、Featured Packs 照常渲染
+- **THEN** banner 展示列表第 1 条，Top Categories、Trending Apps、Featured Packs 照常渲染
 
 ### Requirement: 等待接口结果时显示占位
 
@@ -196,8 +208,9 @@ CTA MUST 在新标签页打开该条广告的目标链接，链接 MUST 带 `rel
 - 若浏览器中保存了该实验的分组，且保存的广告 id 在本次候选中，banner MUST 展示该条广告。
 - 否则系统 MUST 从本次候选中等概率随机选 1 条展示，并把"实验名 → 广告 id"保存在浏览器中，覆盖该实验原先的记录。
 - 分组记录 MUST 只包含实验名和广告 id，MUST NOT 包含任何能识别访客的信息。不同实验的记录 MUST 互不影响。
+- 分组记录 MUST 由首页 banner、Apps 列表页与 App 详情页三个广告位共用：任一广告位写入的分组，其它广告位读取时按同样规则生效。
 - 浏览器存储不可用（例如被禁用或写入失败）时，banner MUST 仍按本次随机结果展示，且 MUST NOT 报错；此时下次进入首页可能分到另一组。
-- 兜底时（见「接口无可用结果时展示列表第 1 条」），若列表第 1 条属于某个实验，候选为列表中属于该实验的全部广告，同样按上述规则读取和保存分组；若第 1 条不属于任何实验，系统 MUST NOT 改写任何分组记录。
+- 兜底时（见「接口无可用结果时展示列表第 1 条」）不在实验候选中选择：系统固定展示列表第 1 条，MUST NOT 读取或改写任何分组记录。
 
 #### Scenario: 首次访问随机分组
 
@@ -221,13 +234,18 @@ CTA MUST 在新标签页打开该条广告的目标链接，链接 MUST 带 `rel
 
 #### Scenario: 兜底时沿用分组
 
-- **WHEN** 列表第 1 条属于实验 `sba_home_ab_1`，浏览器中保存了 `sba_home_ab_1 → sba_fps_hud`，`GET /ads` 超时
-- **THEN** banner 展示 `sba_fps_hud`，分组记录不变
+- **WHEN** 列表第 1 条 `sba_here_there` 属于实验 `sba_home_ab_1`，浏览器中保存了 `sba_home_ab_1 → sba_fps_hud`，`GET /ads` 超时
+- **THEN** banner 展示 `sba_here_there`，分组记录仍为 `sba_home_ab_1 → sba_fps_hud`；下次接口正常返回时访客仍看到 `sba_fps_hud`
 
 #### Scenario: 兜底时首次分组
 
-- **WHEN** 列表第 1 条属于实验 `sba_home_ab_1`，浏览器中没有该实验的记录，`GET /ads` 返回 HTTP 500
-- **THEN** banner 从 `sba_here_there` 与 `sba_fps_hud` 中等概率选 1 条展示，并保存 `sba_home_ab_1 → 被选中的 id`
+- **WHEN** 列表第 1 条 `sba_here_there` 属于实验 `sba_home_ab_1`，浏览器中没有该实验的记录，`GET /ads` 返回 HTTP 500
+- **THEN** banner 展示 `sba_here_there`，不保存任何分组记录；下次接口正常返回时再随机分组
+
+#### Scenario: 列表页写入的分组在首页生效
+
+- **WHEN** 访客先在 `/apps` 被分到 `sba_home_ab_1 → sba_here_there`，随后进入首页，接口返回 `["sba_here_there", "sba_fps_hud"]`
+- **THEN** 首页 banner 展示 `sba_here_there`，分组记录不变
 
 ### Requirement: 非 classic 版式的公共要求
 
@@ -302,3 +320,42 @@ CTA MUST 在新标签页打开该条广告的目标链接，链接 MUST 带 `rel
 - **WHEN** 检查 `billCut` 版式的配图
 - **THEN** 账单上只有 "$$$$"、"$$" 和占位条，没有任何数字金额，也没有竞品 Logo
 
+### Requirement: 接口结果在本地缓存 5 分钟
+
+首页 banner、Apps 列表页与 App 详情页 MUST 在浏览器本地共用一份 `GET /ads` 结果缓存。这条规则的前提是：后端对三个广告位（`home`、`apps-list`、`app-detail`）返回相同的 `adIds`（目前后端各分组只配置了 `default` 清单，满足这一前提）。各页面缺少有效缓存时，仍 MUST 带上自己的 `placement` 请求接口，返回的结果供三个广告位共用。
+
+- 只有成功的结果 MUST 写入缓存：HTTP 2xx，且响应是包含 `adIds` 数组的 JSON（`adIds` 为空数组也算成功）。写入时 MUST 覆盖原先的缓存，并记录写入时间和发出请求的广告位。
+- 请求失败、返回非 2xx、响应格式不对时 MUST NOT 写入缓存。请求超过超时时长后才返回的成功结果 MUST 写入缓存，但 MUST NOT 改变本次已展示的广告。
+- 进入任一广告位所在的页面时，若缓存写入时间距当前不超过 5 分钟，系统 MUST 直接用缓存的 `adIds` 选择广告，MUST NOT 请求 `GET /ads`，不论缓存是哪个广告位写入的；否则 MUST 请求接口。
+- 缓存 MUST 只包含 `adIds`、写入时间和发出请求的广告位，MUST NOT 包含任何能识别访客的信息。
+- 浏览器存储不可用、缓存内容无法解析，或写入时间晚于当前时间时，系统 MUST 视为没有缓存并照常请求接口，MUST NOT 报错。
+
+#### Scenario: 5 分钟内再次进入不请求
+
+- **WHEN** 访客打开首页，`GET /ads?placement=home` 成功返回 `["sba_here_there", "sba_fps_hud"]`；2 分钟后访客再次进入首页
+- **THEN** 第二次进入时不发出 `GET /ads` 请求，banner 按缓存的 `adIds` 和分组记录展示同一条广告
+
+#### Scenario: 超过 5 分钟重新请求
+
+- **WHEN** 缓存写入于 6 分钟前，访客进入首页
+- **THEN** 浏览器请求 `GET /ads?placement=home`，成功后用新结果覆盖缓存
+
+#### Scenario: 失败结果不缓存
+
+- **WHEN** 访客打开首页，`GET /ads?placement=home` 返回 HTTP 500，banner 按兜底规则展示；1 分钟后访客再次进入首页
+- **THEN** 第二次进入时仍然请求 `GET /ads?placement=home`
+
+#### Scenario: 各广告位共用缓存
+
+- **WHEN** 访客 1 分钟前在首页通过 `GET /ads?placement=home` 写入了缓存，随后打开 `/apps`，再打开某个 App 详情页
+- **THEN** 列表页和详情页都不请求 `GET /ads`，都按缓存的 `adIds` 和分组记录选择广告
+
+#### Scenario: 由列表页写入的缓存供首页使用
+
+- **WHEN** 访客先打开 `/apps`，`GET /ads?placement=apps-list` 成功返回；3 分钟后进入首页
+- **THEN** 首页不请求 `GET /ads`，按 `/apps` 写入的缓存选择广告
+
+#### Scenario: 存储不可用时照常请求
+
+- **WHEN** 浏览器禁止访问本地存储，访客连续两次进入首页
+- **THEN** 两次都请求 `GET /ads?placement=home`，banner 正常展示，控制台没有未捕获的错误
