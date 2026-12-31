@@ -6,7 +6,7 @@ Apps 列表页和 App 详情页展示与首页 banner 同一份广告列表中�
 ## Requirements
 ### Requirement: 列表页与详情页按广告位请求广告
 
-Apps 列表页（`/apps`、`/category`、`/category/<slug>`）与 App 详情页（`/apps/:id`）的广告 MUST 只从 banner 广告列表中选取，与首页 banner 使用同一份列表。列表页使用 `placement=apps-list`，详情页使用 `placement=app-detail`，系统 MUST 按 `home-geo-banner` 的「接口结果在本地缓存 5 分钟」取得 `adIds`：三个广告位共用的缓存有效时直接使用，否则在浏览器中带上本页的 `placement` 请求 `GET /ads`。选择规则 MUST 与首页 banner 相同：按 `adIds` 顺序取第一个本地存在且版式可识别的 id，跳过其它 id，命中实验时在该实验的候选中按分组选择；超时时长、兜底规则（含兜底时在列表第 1 条所属实验内分组）也 MUST 与首页相同。接口失败、超时或无命中时 MUST NOT 让页面其它内容报错或变空。
+Apps 列表页（`/apps`、`/category`、`/category/<slug>`）与 App 详情页（`/apps/:id`）的广告 MUST 只从 banner 广告列表中选取，与首页 banner 使用同一份列表。列表页使用 `placement=apps-list`，详情页使用 `placement=app-detail`，系统 MUST 按 `home-geo-banner` 的「接口结果在本地缓存 5 分钟」取得 `adIds`：三个广告位共用的缓存有效时直接使用，否则在浏览器中带上本页的 `placement` 请求 `GET /ads`。选择规则 MUST 与首页 banner 相同：按 `adIds` 顺序取第一个本地存在且版式可识别的 id，跳过其它 id，命中实验时在该实验的候选中按分组选择；超时时长与兜底规则也 MUST 与首页相同：接口无可用结果时固定展示 banner 广告列表第 1 条，不在该条所属实验内分组，MUST NOT 读写分组记录。接口失败、超时或无命中时 MUST NOT 让页面其它内容报错或变空。
 
 每次进入列表页、每次进入一个 App 的详情页（包括在站内从一个 App 跳到另一个 App）都 MUST 按上述缓存规则重新确定广告。广告一旦展示，在本次页面访问中 MUST NOT 换成另一条：在同一个列表页内切换分类、Load more 或重新渲染 MUST NOT 重新确定广告，也 MUST NOT 请求接口。
 
