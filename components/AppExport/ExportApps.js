@@ -5,6 +5,7 @@ import getEffectiveConfig from "../../utils/getEffectiveConfig";
 import { quoteWingetValue } from "../../utils/installOptions";
 import { DEFAULT_INSTALL_FILTERS } from "../../utils/defaultInstallOptions";
 import { getPinnedInstallVersion } from "../../utils/installVersion";
+import { buildExportInstallCommand } from "../../utils/wingetCommand";
 import GenericExport from "./GenericExport";
 import InstallerExport from "./InstallerExport";
 import AdvancedConfig from "./AdvancedConfig";
@@ -137,10 +138,13 @@ const ExportApps = ({
         apps.map((app) => {
             const appFilters = buildFilterString(getEffectiveConfig(filters, app.installOptions));
             const pinnedVersion = getPinnedInstallVersion(app);
-            const versionFlag = pinnedVersion ? ` -v "${pinnedVersion}"` : "";
 
             installs.push(
-                `winget install --id=${app._id}${versionFlag} -e ${appFilters}`
+                buildExportInstallCommand({
+                    id: app._id,
+                    pinnedVersion,
+                    flags: appFilters,
+                })
             );
             return app;
         });

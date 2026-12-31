@@ -43,7 +43,7 @@ function splitScriptLines(script, fileExtension) {
 }
 
 function CommandLine({ command, joiner }) {
-    const idMatch = command.match(/^(winget install --id=)(\S+)(.*)$/);
+    const idMatch = command.match(/^(winget install --id )("[^"]+")(.*)$/);
     const importMatch = command.match(/^(winget import --import-file )(.+)$/);
 
     let body = command;

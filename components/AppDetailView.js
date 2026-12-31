@@ -33,6 +33,7 @@ import {
   categoryPagePath,
   detailShelfSlugs,
 } from "../utils/categoryShelfPath";
+import { buildDetailCommand } from "../utils/wingetCommand";
 
 export default function AppDetailView({ app }) {
   const { selectedApps, setSelectedApps } = useContext(SelectedContext);
@@ -254,16 +255,19 @@ export default function AppDetailView({ app }) {
     setCopied(false);
   };
 
-  const handleCopy = async () => {
-    const command =
-      commandTab === "upgrade"
-        ? `winget upgrade -e --id ${app._id}`
-        : pinnedVersion
-          ? `winget install -e --id ${app._id} -v "${pinnedVersion}"`
-          : `winget install -e --id ${app._id}`;
+  const detailCommand = buildDetailCommand({
+    id: app._id,
+    pinnedVersion,
+    upgrade: commandTab === "upgrade",
+  });
 
+  const detailMatch = detailCommand.match(
+    /^(winget (?:install|upgrade) -e --id )("[^"]+")(?: (-v )("[^"]+"))?$/
+  );
+
+  const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(command);
+      await navigator.clipboard.writeText(detailCommand);
       setCopied(true);
       setToast("Command copied");
       trackAppStats(app._id, "download");
@@ -453,22 +457,20 @@ export default function AppDetailView({ app }) {
           }
         >
           <div className={styles.cmdText}>
-            {commandTab === "upgrade" ? (
+            {detailMatch ? (
               <span>
-                winget upgrade -e --id{" "}
-                <span className={styles.cmdId}>{app._id}</span>
-              </span>
-            ) : (
-              <span>
-                winget install -e --id{" "}
-                <span className={styles.cmdId}>{app._id}</span>
-                {pinnedVersion && (
+                {detailMatch[1]}
+                <span className={styles.cmdId}>{detailMatch[2]}</span>
+                {detailMatch[3] && (
                   <>
                     {" "}
-                    -v <span className={styles.cmdId}>{`"${pinnedVersion}"`}</span>
+                    {detailMatch[3]}
+                    <span className={styles.cmdId}>{detailMatch[4]}</span>
                   </>
                 )}
               </span>
+            ) : (
+              <span>{detailCommand}</span>
             )}
           </div>
           <button
