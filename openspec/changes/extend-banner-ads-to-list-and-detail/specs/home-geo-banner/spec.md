@@ -42,7 +42,7 @@
 
 `hereThere`、`fpsHud`、`billCut` 插画中的固定文字（城市名与时间、参数、印章文字）属于版式本身，MUST NOT 由广告列表提供；这些文字 MUST 与对应广告标题或副标题中的说法一致。标题中的换行为分行位置，`hereThere` 与 `billCut` 把多行标题的最后一行作为强调句。
 
-列表第 1 条 MAY 属于某个 A/B 实验，此时兜底按「接口无可用结果时展示列表第 1 条」在该实验内分组。同属一个实验、用于只比较版式的广告，其标题、副标题、CTA 与商标声明在忽略换行与空白后 MUST 完全相同。
+列表第 1 条 MAY 属于某个 A/B 实验；兜底时仍固定展示第 1 条，不在该实验内分组（见「接口无可用结果时展示列表第 1 条」）。同属一个实验、用于只比较版式的广告，其标题、副标题、CTA 与商标声明在忽略换行与空白后 MUST 完全相同。
 
 #### Scenario: 修改货架广告不影响 banner
 
@@ -67,7 +67,7 @@
 #### Scenario: 列表第 1 条属于实验
 
 - **WHEN** banner 广告列表依次为 `sba_here_there`、`sba_fps_hud`、`sba_anydesk_alt`、`sba_bill_cut`，第 1 条属于实验 `sba_home_ab_1`
-- **THEN** 兜底在 `sba_here_there` 与 `sba_fps_hud` 之间按分组选择，不会选到 `sba_home_ab_2` 的广告
+- **THEN** 兜底广告固定为 `sba_here_there`，不按 `sba_home_ab_1` 的分组改选 `sba_fps_hud`
 
 #### Scenario: 只比较版式的两组文案一致
 
@@ -93,7 +93,7 @@
 - 分组记录 MUST 只包含实验名和广告 id，MUST NOT 包含任何能识别访客的信息。不同实验的记录 MUST 互不影响。
 - 分组记录 MUST 由首页 banner、Apps 列表页与 App 详情页三个广告位共用：任一广告位写入的分组，其它广告位读取时按同样规则生效。
 - 浏览器存储不可用（例如被禁用或写入失败）时，banner MUST 仍按本次随机结果展示，且 MUST NOT 报错；此时下次进入首页可能分到另一组。
-- 兜底时（见「接口无可用结果时展示列表第 1 条」），若列表第 1 条属于某个实验，候选为列表中属于该实验的全部广告，同样按上述规则读取和保存分组；若第 1 条不属于任何实验，系统 MUST NOT 改写任何分组记录。
+- 兜底时（见「接口无可用结果时展示列表第 1 条」）不在实验候选中选择：系统固定展示列表第 1 条，MUST NOT 读取或改写任何分组记录。
 
 #### Scenario: 首次访问随机分组
 
@@ -117,18 +117,47 @@
 
 #### Scenario: 兜底时沿用分组
 
-- **WHEN** 列表第 1 条属于实验 `sba_home_ab_1`，浏览器中保存了 `sba_home_ab_1 → sba_fps_hud`，`GET /ads` 超时
-- **THEN** banner 展示 `sba_fps_hud`，分组记录不变
+- **WHEN** 列表第 1 条 `sba_here_there` 属于实验 `sba_home_ab_1`，浏览器中保存了 `sba_home_ab_1 → sba_fps_hud`，`GET /ads` 超时
+- **THEN** banner 展示 `sba_here_there`，分组记录仍为 `sba_home_ab_1 → sba_fps_hud`；下次接口正常返回时访客仍看到 `sba_fps_hud`
 
 #### Scenario: 兜底时首次分组
 
-- **WHEN** 列表第 1 条属于实验 `sba_home_ab_1`，浏览器中没有该实验的记录，`GET /ads` 返回 HTTP 500
-- **THEN** banner 从 `sba_here_there` 与 `sba_fps_hud` 中等概率选 1 条展示，并保存 `sba_home_ab_1 → 被选中的 id`
+- **WHEN** 列表第 1 条 `sba_here_there` 属于实验 `sba_home_ab_1`，浏览器中没有该实验的记录，`GET /ads` 返回 HTTP 500
+- **THEN** banner 展示 `sba_here_there`，不保存任何分组记录；下次接口正常返回时再随机分组
 
 #### Scenario: 列表页写入的分组在首页生效
 
 - **WHEN** 访客先在 `/apps` 被分到 `sba_home_ab_1 → sba_here_there`，随后进入首页，接口返回 `["sba_here_there", "sba_fps_hud"]`
 - **THEN** 首页 banner 展示 `sba_here_there`，分组记录不变
+
+### Requirement: 接口无可用结果时展示列表第 1 条
+
+出现下列任一情况时，banner MUST 兜底：
+
+- 接口返回的 `adIds` 为空数组；
+- 请求失败、返回非 2xx 状态，或响应不是包含 `adIds` 数组的 JSON；
+- 请求超过设定的超时时长仍未返回；
+- 未配置 API 地址，因而没有发出请求；
+- `adIds` 中的 id 都不在本地列表中。
+
+兜底时 banner MUST 展示 banner 广告列表的第 1 条，不论它是否属于某个 A/B 实验，也不论浏览器中保存了什么分组；兜底 MUST NOT 读取或改写分组记录。兜底时 MUST NOT 再按产品随机抽取广告，也 MUST NOT 让首页其它区块报错或变空。
+
+兜底展示的广告与接口返回的广告一样推送曝光；因此分到实验另一组的访客在接口失败时会看到第 1 条，这部分曝光会计入第 1 条。
+
+#### Scenario: 未配置地区返回空清单
+
+- **WHEN** 访客所在国家未被后端任何分组覆盖、后端也没有配置 `default` 分组，接口返回 `{"adIds": [], "placement": "home"}`
+- **THEN** banner 展示列表第 1 条
+
+#### Scenario: 接口超时
+
+- **WHEN** `GET /ads` 在超时时长内没有返回
+- **THEN** banner 展示列表第 1 条；之后接口即使返回结果，banner 也 MUST NOT 换成其它广告
+
+#### Scenario: 接口出错不影响首页其它区块
+
+- **WHEN** `GET /ads` 返回 HTTP 500
+- **THEN** banner 展示列表第 1 条，Top Categories、Trending Apps、Featured Packs 照常渲染
 
 ## ADDED Requirements
 

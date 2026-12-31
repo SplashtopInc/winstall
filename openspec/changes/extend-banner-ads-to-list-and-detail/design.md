@@ -44,7 +44,7 @@ export const AD_SLOTS = {
 
 ### 2. `useSiteAd(slotKey, visitKey)` 取代 `useHomeBannerAd`
 
-把 `useHomeBannerAd` 的逻辑原样泛化：请求 `/ads?placement=${AD_SLOTS[slotKey].api}`，超时、兜底、`?ad=` 预览和分组读写都不变，并在请求前先查本地缓存（见决策 10）；分组记录仍存在 `winstall_home_ad_arms`，键名不改，这样首页已有访客的分组可以直接带到其它广告位。`visitKey` 变化时重新确定广告（缓存有效时不请求），用于详情页在站内跳到另一个 App（传 app id）；列表页不传，整个页面挂载期间只确定一次。
+把 `useHomeBannerAd` 的逻辑原样泛化：请求 `/ads?placement=${AD_SLOTS[slotKey].api}`，超时、`?ad=` 预览和分组读写都不变（兜底改为固定展示列表第 1 条，见决策 11），并在请求前先查本地缓存（见决策 10）；分组记录仍存在 `winstall_home_ad_arms`，键名不改，这样首页已有访客的分组可以直接带到其它广告位。`visitKey` 变化时重新确定广告（缓存有效时不请求），用于详情页在站内跳到另一个 App（传 app id）；列表页不传，整个页面挂载期间只确定一次。
 
 `useHomeBannerAd` 保留为 `useSiteAd("home")` 的一行封装，也可以直接删掉并改调用方。
 
@@ -130,6 +130,12 @@ export const AD_SLOTS = {
 - `sessionStorage`：关掉标签页就失效，跨标签页也不共享，起不到"5 分钟内不调用"的效果，已否决。
 - 内存缓存：整页刷新或从外部链接进入就失效，与"本地保留 5 分钟"的要求不符，已否决。
 - 缓存选中的广告：会绕过分组记录和前端列表的更新，已否决。
+
+### 11. 接口失败时固定展示列表第 1 条
+
+接口无可用结果（失败、超时、空列表、id 都不在本地列表）时，三个广告位都固定展示 `data/homeBannerAds.json` 的第 1 条，不再在第 1 条所属实验内按分组选择，也不读写 `winstall_home_ad_arms`。这样兜底结果完全确定，运营只需调整列表顺序就能决定故障时展示什么。
+
+代价：第 1 条现在是 `sba_here_there`，它属于实验 `sba_home_ab_1`。分到 `sba_fps_hud` 的访客遇到接口失败时会看到 `sba_here_there`，这次曝光计入 `sba_here_there`；分析实验时可以按需排除兜底期间的数据。分组记录不变，接口恢复后访客仍回到自己的组。
 
 ## Risks / Trade-offs
 

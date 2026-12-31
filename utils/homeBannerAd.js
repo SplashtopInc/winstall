@@ -75,9 +75,8 @@ function pickArm(candidates, experiment, storedArms, random) {
  * Hits are returned ids that exist in `list` with a known layout, in response
  * order. The first hit wins unless it belongs to an A/B experiment: then the
  * stored arm (if still a hit) or a uniformly random hit of that experiment
- * wins. No hit falls back to the first ad of `list`; when that ad belongs to
- * an experiment, the same arm rule runs over every ad of that experiment in
- * `list`, so fallback visitors stay split and sticky too.
+ * wins. No hit falls back to the first ad of `list`, whatever its
+ * experiment; the fallback returns no arm, so stored assignments stay as is.
  * Does not read window or storage.
  * @param {object[]} list banner-only ad list; order matters
  * @param {unknown} adIds `adIds` from the API response (anything non-array counts as empty)
@@ -102,14 +101,15 @@ export function selectHomeBannerAd(list, adIds, options = {}) {
     }
   }
 
-  // Fallback: the first ad of the list, or an arm of its experiment.
-  const pool = hits.length > 0 ? hits : ads.filter(isKnownLayout);
-  const first = hits.length > 0 ? hits[0] : ads[0];
+  // Fallback: always the first ad of the list. It ignores A/B arms and
+  // never touches the stored assignments.
+  if (hits.length === 0) return { ad: ads[0], arm: null };
+
+  const first = hits[0];
   const experiment = experimentOf(first);
   if (!experiment) return { ad: first, arm: null };
 
-  const candidates = pool.filter((ad) => experimentOf(ad) === experiment);
-  if (candidates.length === 0) return { ad: first, arm: null };
+  const candidates = hits.filter((ad) => experimentOf(ad) === experiment);
   return pickArm(candidates, experiment, storedArms, random);
 }
 

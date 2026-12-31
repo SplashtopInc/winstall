@@ -10,6 +10,7 @@
 - [x] 2.3 在 `utils/homeBannerAd.js` 中新增缓存纯函数 `readCachedAdIds(raw, now)` 与 `serializeCachedAdIds(adIds, placement, now)`：三个广告位共用一份 `{ adIds, at, placement }`，5 分钟有效，读取时不比较 `placement`；解析失败或 `at` 晚于 `now` 视为无缓存
 - [x] 2.4 为缓存纯函数补测试：4 分 59 秒内有效、5 分钟后失效、任一广告位写入的缓存对其它广告位同样有效、新写入覆盖旧缓存、非法内容与未来时间视为无缓存、空 `adIds` 也能缓存
 - [x] 2.5 更新 `test/homeBannerAd.test.js`：必填字段改为 `utmVariant` 且各条编号互不相同；三个广告位生成的 `utm_content` 分别为 `home-N`、`apps-list-N`、`app-detail-N`；标题不超过 3 行、总长不超过 60 个字符
+- [x] 2.6 兜底改为固定展示列表第 1 条：`selectHomeBannerAd` 在没有命中时直接返回第 1 条且不返回分组；测试覆盖空列表、`null`、未知 id，以及各种已保存分组和随机数下都得到第 1 条
 
 ## 3. 选广告 hook 与通用外壳
 

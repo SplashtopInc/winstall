@@ -111,31 +111,17 @@ const abFirstList = [
   { id: "g", layout: "billCut", experiment: "ab2" },
 ];
 
-test("selectHomeBannerAd fallback splits the first ad's experiment", async () => {
+test("selectHomeBannerAd fallback always shows the first ad, ignoring its experiment", async () => {
   const { selectHomeBannerAd } = await load();
-  for (const ids of [[], null, ["unknown_ad"]]) {
-    const low = selectHomeBannerAd(abFirstList, ids, { random: () => 0 });
-    const high = selectHomeBannerAd(abFirstList, ids, { random: () => 0.99 });
-    assert.equal(low.ad.id, "e");
-    assert.equal(high.ad.id, "c");
-    assert.deepEqual(high.arm, { experiment: "ab1", adId: "c" });
+  for (const ids of [[], null, undefined, ["unknown_ad"]]) {
+    for (const random of [() => 0, () => 0.99]) {
+      for (const storedArms of [{}, { ab1: "c" }, { ab1: "g" }]) {
+        const result = selectHomeBannerAd(abFirstList, ids, { random, storedArms });
+        assert.equal(result.ad.id, "e");
+        assert.equal(result.arm, null);
+      }
+    }
   }
-});
-
-test("selectHomeBannerAd fallback keeps the stored arm", async () => {
-  const { selectHomeBannerAd } = await load();
-  const result = selectHomeBannerAd(abFirstList, [], {
-    storedArms: { ab1: "c", ab2: "a" },
-    random: () => 0,
-  });
-  assert.equal(result.ad.id, "c");
-  assert.deepEqual(result.arm, { experiment: "ab1", adId: "c" });
-});
-
-test("selectHomeBannerAd fallback never draws from another experiment", async () => {
-  const { selectHomeBannerAd } = await load();
-  const result = selectHomeBannerAd(abFirstList, [], { storedArms: { ab1: "g" }, random: () => 0.99 });
-  assert.equal(result.ad.id, "c");
 });
 
 test("parseStoredArms ignores unusable stored values", async () => {

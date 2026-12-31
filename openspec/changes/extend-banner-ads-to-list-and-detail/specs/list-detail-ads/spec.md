@@ -38,7 +38,7 @@ Apps 列表页（`/apps`、`/category`、`/category/<slug>`）与 App 详情页�
 #### Scenario: 接口出错时兜底
 
 - **WHEN** 访客打开 `/apps`，`GET /ads?placement=apps-list` 返回 HTTP 500
-- **THEN** 广告位按首页相同的兜底规则展示 1 条广告，应用列表照常渲染
+- **THEN** 广告位按首页相同的兜底规则展示广告列表第 1 条，应用列表照常渲染
 
 ### Requirement: 各广告位共用 A/B 分组
 
