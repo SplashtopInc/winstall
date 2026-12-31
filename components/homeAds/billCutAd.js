@@ -30,22 +30,68 @@ function Receipt() {
   );
 }
 
+function Title({ ad }) {
+  return (
+    <AccentTitle
+      title={ad.title}
+      className={styles.title}
+      lineClassName={styles.line}
+      accentClassName={`${styles.line} ${styles.accent}`}
+    />
+  );
+}
+
+function Stamp({ className }) {
+  return (
+    <span className={className}>
+      <span className={styles.stampSmall}>{BILL_CUT_STAMP.top}</span>
+      <span className={styles.stampBig}>{BILL_CUT_STAMP.value}</span>
+      <span className={styles.stampSmall}>{BILL_CUT_STAMP.bottom}</span>
+    </span>
+  );
+}
+
+/** List card: half a "$$" bill and the stamp, which only lands (no cut). */
+function BillCutCard({ ad, Cta }) {
+  return (
+    <div className={`${styles.root} ${styles.card} ${ad.trademarkNote ? styles.hasNote : ""}`}>
+      <FromSplashtopTag size="card" />
+      <div className={styles.cardArt} aria-hidden="true">
+        <div className={styles.cardHalf}>
+          <div className={styles.cardPaper}>
+            <div className={styles.cardHead}>REMOTE</div>
+            <i style={{ width: "70%" }} />
+            <i style={{ width: "52%" }} />
+            <i style={{ width: "78%" }} />
+            <small>TOTAL</small>
+            <b>$$</b>
+          </div>
+        </div>
+        <Stamp className={styles.cardStamp} />
+      </div>
+      <div className={styles.copy}>
+        <Title ad={ad} />
+        <Cta className={styles.cta} />
+      </div>
+      {ad.trademarkNote ? <p className={styles.note}>{ad.trademarkNote}</p> : null}
+    </div>
+  );
+}
+
 /**
  * billCut layout: scissors cut a "$$$$" bill in half, the right half drops
  * away and a stamp lands. Plays once. No real prices, no competitor logos.
  * Title lines come from "\n"; the last line is highlighted.
+ * size: "banner" (home), "strip" (detail, same DOM) or "card" (list cell).
  */
-export default function BillCutAd({ ad, Cta }) {
+export default function BillCutAd({ ad, Cta, size = "banner" }) {
+  if (size === "card") return <BillCutCard ad={ad} Cta={Cta} />;
+
   return (
-    <div className={styles.root}>
-      <FromSplashtopTag />
+    <div className={`${styles.root} ${styles[size] || ""}`}>
+      <FromSplashtopTag size={size} />
       <div className={styles.copy}>
-        <AccentTitle
-          title={ad.title}
-          className={styles.title}
-          lineClassName={styles.line}
-          accentClassName={`${styles.line} ${styles.accent}`}
-        />
+        <Title ad={ad} />
         {ad.subtitle ? <p className={styles.subtitle}>{ad.subtitle}</p> : null}
         <Cta className={styles.cta} />
       </div>
@@ -67,11 +113,7 @@ export default function BillCutAd({ ad, Cta }) {
             </svg>
           </span>
         </div>
-        <span className={styles.stamp}>
-          <span className={styles.stampSmall}>{BILL_CUT_STAMP.top}</span>
-          <span className={styles.stampBig}>{BILL_CUT_STAMP.value}</span>
-          <span className={styles.stampSmall}>{BILL_CUT_STAMP.bottom}</span>
-        </span>
+        <Stamp className={styles.stamp} />
       </div>
     </div>
   );

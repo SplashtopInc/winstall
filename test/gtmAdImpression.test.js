@@ -45,12 +45,35 @@ test("trackAdImpression falls back to ad_id for ad_product", async () => {
   assert.equal(lastEvent(dataLayer).ad_product, "sba_here_there");
 });
 
-test("trackAdImpression only reports the home ad placement", async () => {
+test("trackAdImpression reports every ad slot placement", async () => {
   const { trackAdImpression } = await load();
-  for (const placement of ["apps-list", "app-detail", "pack-list"]) {
+  for (const placement of ["home-carousel", "apps-list", "app-detail"]) {
     const dataLayer = setupWindow();
-    trackAdImpression({ adId: "ad", adPlacement: placement, adProduct: "SBA" });
-    assert.equal(dataLayer.length, 0, `${placement} should not report impressions`);
+    trackAdImpression({ adId: "sba_bill_cut", adPlacement: placement, adProduct: "SBA" });
+    const pushed = lastEvent(dataLayer);
+    assert.equal(pushed.event, "ws_ad_impression", placement);
+    assert.equal(pushed.ad_placement, placement);
+    assert.equal(pushed.ad_id, "sba_bill_cut");
+  }
+});
+
+test("pack-list is no longer an ad placement for clicks or impressions", async () => {
+  const { trackAdImpression, trackAdClick, GTM_VALUE } = await load();
+  assert.equal(Object.values(GTM_VALUE.adPlacement).includes("pack-list"), false);
+  const dataLayer = setupWindow();
+  trackAdImpression({ adId: "ad", adPlacement: "pack-list", adProduct: "SBA" });
+  trackAdClick({ adId: "ad", adPlacement: "pack-list", adProduct: "SBA" });
+  assert.equal(dataLayer.length, 0);
+});
+
+test("trackAdClick reports the list and detail placements", async () => {
+  const { trackAdClick } = await load();
+  for (const placement of ["apps-list", "app-detail"]) {
+    const dataLayer = setupWindow();
+    trackAdClick({ adId: "sba_fps_hud", adPlacement: placement, adProduct: "SBA" });
+    const pushed = lastEvent(dataLayer);
+    assert.equal(pushed.event, "ws_ad_click");
+    assert.equal(pushed.ad_placement, placement);
   }
 });
 

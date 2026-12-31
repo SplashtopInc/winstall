@@ -117,3 +117,140 @@
   max-width: none;
   padding-right: 0;
 }
+
+// ── Detail strip (size "strip") ────────────────────────────────────────────
+// Same DOM and art as the banner; the slot sets --slot-min-h: 184px, so the
+// art box shrinks with art(). Rules sit under .strip, so the banner keeps its
+// own sizes; the home @media rules are scoped to .banner for the same reason.
+
+@mixin strip-root {
+  padding: 34px 40px 30px;
+}
+
+@mixin strip-copy {
+  gap: 8px;
+  padding-right: 32px;
+}
+
+@mixin strip-title {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+@mixin strip-subtitle {
+  max-width: 560px;
+  font-size: 14.5px;
+}
+
+@mixin strip-cta {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 20px;
+  font-size: 14.5px;
+}
+
+// Strip in a slot of 880px or less: art on top, copy below.
+@mixin strip-narrow-root {
+  flex-direction: column;
+  align-items: stretch;
+  // The slot's min-height covers the tallest ad; centre the shorter ones.
+  justify-content: center;
+  gap: 16px;
+  padding: 46px 18px 22px;
+}
+
+@mixin strip-narrow-title {
+  font-size: 22px;
+}
+
+// ── List card (size "card") ─────────────────────────────────────────────────
+// Its own small DOM, drawn in px: tag top-left, copy column (~58%) with the
+// CTA at the bottom, art on the right, trademark note bottom-left.
+
+@mixin card-root {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: var(--slot-min-h);
+  padding: 38px 16px 14px;
+  color: #fff;
+}
+
+@mixin card-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  box-sizing: border-box;
+  width: 58%;
+  min-width: 0;
+  max-width: none;
+  padding-right: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+
+  @container adSlot (min-width: 400px) {
+    width: 56%;
+  }
+}
+
+@mixin card-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+
+  @container adSlot (min-width: 400px) {
+    font-size: 18.5px;
+  }
+}
+
+@mixin card-cta {
+  min-height: 32px;
+  margin-top: auto;
+  padding: 0 15px;
+  font-size: 13px;
+}
+
+@mixin card-note {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
+  z-index: 2;
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+
+// Layout animations wait until the slot marks the ad in view
+// (data-inview, set by components/siteAdSlot.js). Include it last in a
+// layout's root rule so it wins over the animation shorthands above it.
+@mixin wait-for-view {
+  & *,
+  & *::after {
+    animation-play-state: paused;
+  }
+
+  :global([data-inview]) & *,
+  :global([data-inview]) & *::after {
+    animation-play-state: running;
+  }
+}
+
+// Art of a strip in a slot of 880px or less: as wide as the copy column
+// times $share, but never taller than $max-h, so the strip height (and the
+// placeholder's one min-height) barely changes with the slot width.
+// 100cqw is the slot (adSlot), 36px its side padding.
+@mixin strip-narrow-art($art-ratio, $max-h, $share) {
+  width: auto;
+  max-width: none;
+  height: min(#{$max-h}, calc((100cqw - 36px) * #{$share} / #{$art-ratio}));
+}

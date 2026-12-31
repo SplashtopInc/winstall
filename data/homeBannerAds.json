@@ -8,7 +8,7 @@
     "cta": "Start free trial",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_HereThere",
-    "utmContent": "home-1"
+    "utmVariant": "1"
   },
   {
     "id": "sba_fps_hud",
@@ -20,7 +20,7 @@
     "cta": "Start free trial",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_FpsHud",
-    "utmContent": "home-2"
+    "utmVariant": "2"
   },
   {
     "id": "sba_anydesk_alt",
@@ -31,7 +31,7 @@
     "cta": "Try it free",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_AnyDeskAlt",
-    "utmContent": "home-3",
+    "utmVariant": "3",
     "image": "assets/ads/home/anydeskAltAnim.svg",
     "imageStatic": "assets/ads/home/anydeskAltStatic.svg",
     "trademarkNote": "AnyDesk is a trademark of its respective owner.",
@@ -48,7 +48,7 @@
     "cta": "Try it free",
     "targetUrl": "https://www.splashtop.com/products/remote-access",
     "utmCampaign": "261224_WW_WW_EN_Winstall_SBA_BillCut",
-    "utmContent": "home-4",
+    "utmVariant": "4",
     "trademarkNote": "AnyDesk is a trademark of its respective owner."
   }
 ]

@@ -1,0 +1,87 @@
+// Shell of the list card and the detail strip (components/siteAdSlot.js).
+// The home banner keeps its own shell, homeCarousel.module.scss.
+//
+// The shell is a size container named adSlot: the card and strip rules in
+// styles/homeAds/* switch on the slot's own width with @container, while the
+// home banner keeps its viewport @media breakpoints.
+
+.slot {
+  position: relative;
+  container: adSlot / inline-size;
+  overflow: hidden;
+}
+
+.slide {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--slot-min-h);
+  overflow: hidden;
+}
+
+// List card: one grid cell, as tall as the app cards of its row.
+.card {
+  --slot-min-h: 186px;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+
+  > .slide {
+    flex: 1;
+  }
+}
+
+// Detail strip: full content width. The slide min-height is the tallest of
+// the four ads at each slot width (measured), so the placeholder and the ad
+// take the same space and "More by" below does not move:
+// - over 1040px: 184px, the art height;
+// - 881-1040px: 198px (fpsHud's subtitle wraps to two lines);
+// - 880px or less the art sits on top of the copy (its height is capped, see
+//   base.strip-narrow-art): 412px, the tallest ad at a 325px slot (375px
+//   viewport; 359-411px); wider slots wrap into fewer lines and are shorter.
+// Re-measure when copy gets longer or a layout is added.
+.strip {
+  --slot-min-h: 184px;
+  --slot-art-h: 140px;
+
+  border-radius: 16px;
+}
+
+@container adSlot (max-width: 1040px) {
+  .strip > .slide {
+    min-height: 198px;
+  }
+}
+
+@container adSlot (max-width: 880px) {
+  .strip > .slide {
+    min-height: 412px;
+  }
+}
+
+.placeholder {
+  background: linear-gradient(to bottom, #e6f2fe, #c9e0fa);
+  animation: placeholderPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes placeholderPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placeholder {
+    animation: none;
+    opacity: 0.7;
+  }
+}

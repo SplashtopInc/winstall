@@ -150,3 +150,20 @@
   border-radius: art(6) art(6) art(2) art(2);
   background: #c7ccd3;
 }
+
+// List card monitor: fixed px frame.
+.compact {
+  .monitorScreen {
+    border-width: 4px;
+    border-radius: 5px;
+  }
+
+  .monitorNeck {
+    height: 10px;
+  }
+
+  .monitorFoot {
+    height: 4px;
+    border-radius: 3px 3px 1px 1px;
+  }
+}

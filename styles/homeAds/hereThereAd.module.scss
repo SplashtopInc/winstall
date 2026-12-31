@@ -186,25 +186,217 @@ $split: polygon(28% 0, 100% 0, 100% 100%, 10% 100%);
   }
 }
 
+// Home banner only; the strip and the card switch on their slot width below.
 @media (max-width: 900px) {
-  .root {
+  .banner {
     @include base.narrow-root;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+    }
+
+    .day {
+      display: none;
+    }
+
+    .artDay {
+      display: block;
+    }
   }
+}
+
+// ── Detail strip ────────────────────────────────────────────────────────────
+.root.strip {
+  @include base.strip-root;
 
   .copy {
-    @include base.narrow-copy;
+    @include base.strip-copy;
   }
 
-  .art {
-    @include base.narrow-art($ratio);
+  .title {
+    @include base.strip-title;
   }
 
+  // Lines run together as one paragraph in the strip.
+  .line {
+    display: inline;
+  }
+
+  .cta {
+    @include base.strip-cta;
+  }
+
+  // The sun is drawn in px on the banner; scale it to the 184px strip.
   .day {
-    display: none;
+    background:
+      radial-gradient(circle at 86% 21%, #fff6c9 0 16px, rgba(255, 214, 102, 0.75) 17px, rgba(255, 214, 102, 0) 74px),
+      linear-gradient(180deg, #7cc7ff 0%, #c4e6ff 70%, #f6e7c8 100%);
   }
 
-  .artDay {
-    display: block;
+  // Place labels ~1.2x the banner's, so they stay at least 8px tall while the
+  // "You" label still clears the start of the arc.
+  .place {
+    gap: art(8);
+    padding: art(7) art(13) art(7) art(9);
+    font-size: art(15);
+    font-weight: 700;
+
+    i {
+      width: art(20);
+      height: art(20);
+    }
+  }
+
+  .here {
+    left: art(2);
+    top: art(116);
+    background: rgba(255, 255, 255, 0.16);
+
+    i {
+      box-shadow: inset art(-6) art(-2) 0 0 #ffe7a8;
+    }
+  }
+
+  .there {
+    left: art(350);
+    top: art(62);
+    background: rgba(255, 255, 255, 0.88);
+  }
+}
+
+@container adSlot (max-width: 880px) {
+  .root.strip {
+    @include base.strip-narrow-root;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .title {
+      @include base.strip-narrow-title;
+    }
+
+    .line {
+      display: block;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+      @include base.strip-narrow-art($ratio, 150px, 1);
+    }
+
+    .day {
+      display: none;
+    }
+
+    .artDay {
+      display: block;
+    }
+  }
+}
+
+// ── List card ───────────────────────────────────────────────────────────────
+.root.card {
+  @include base.card-root;
+
+  .copy {
+    @include base.card-copy;
+  }
+
+  .title {
+    @include base.card-title;
+  }
+
+  .cta {
+    @include base.card-cta;
+  }
+}
+
+.cardDay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(72% 0, 100% 0, 100% 100%, 60% 100%);
+  background:
+    radial-gradient(circle at 90% 14%, #fff6c9 0 9px, rgba(255, 214, 102, 0.75) 10px, rgba(255, 214, 102, 0) 48px),
+    linear-gradient(180deg, #7cc7ff 0%, #c4e6ff 70%, #f6e7c8 100%);
+}
+
+.cardArt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cardPlace {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  b {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+}
+
+.cardHere {
+  left: 59%;
+  top: 9px;
+  background: rgba(7, 11, 42, 0.55);
+  color: #fff;
+
+  i {
+    box-shadow: inset -3px -1px 0 0 #ffe7a8;
+  }
+}
+
+.cardThere {
+  right: 10px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #1b2a44;
+
+  i {
+    background: radial-gradient(circle, #ffcc33 45%, rgba(255, 204, 51, 0.35) 46% 60%, transparent 61%);
+  }
+}
+
+.cardMonitor {
+  right: 12px;
+  top: 62px;
+  width: 33%;
+}
+
+.cardArc {
+  position: absolute;
+  left: 62%;
+  top: 30px;
+  z-index: 1;
+  width: 26%;
+  height: 36px;
+  overflow: visible;
+
+  .arcDot {
+    stroke-width: 8;
   }
 }
 
@@ -213,4 +405,8 @@ $split: polygon(28% 0, 100% 0, 100% 100%, 10% 100%);
     animation: none;
     stroke-dashoffset: -100;
   }
+}
+
+.root {
+  @include base.wait-for-view;
 }

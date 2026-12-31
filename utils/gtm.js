@@ -75,7 +75,6 @@ export const GTM_VALUE = {
     homeCarousel: "home-carousel",
     appsList: "apps-list",
     appDetail: "app-detail",
-    packList: "pack-list",
   },
   likeAction: {
     like: "like",
@@ -101,7 +100,8 @@ const PACK_INSTALL_FORMATS = new Set([
 const SHARE_TYPES = new Set(Object.values(GTM_VALUE.shareType));
 const SHARE_CHANNELS = new Set(Object.values(GTM_VALUE.shareChannel));
 const AD_PLACEMENTS = new Set(Object.values(GTM_VALUE.adPlacement));
-const IMPRESSION_PLACEMENTS = new Set([GTM_VALUE.adPlacement.homeCarousel]);
+// Every ad slot reports impressions (home, apps list, app detail).
+const IMPRESSION_PLACEMENTS = new Set(Object.values(GTM_VALUE.adPlacement));
 const COMMAND_TYPES = new Set(Object.values(GTM_VALUE.commandType));
 const LIKE_ACTIONS = new Set(Object.values(GTM_VALUE.likeAction));
 const LIKE_TYPES = new Set(Object.values(GTM_VALUE.likeType));
@@ -272,9 +272,8 @@ export function trackAdClick({ adId, adPlacement, adProduct } = {}) {
 }
 
 /**
- * Push once when the home ad is rendered (see hooks/useAdImpression.js).
- * Same fields as trackAdClick; only the home-carousel placement reports
- * impressions for now.
+ * Push once when an ad slot renders its ad (see hooks/useAdImpression.js).
+ * Same fields and placements as trackAdClick.
  * @param {{ adId: string, adPlacement: string, adProduct?: string }} input
  */
 export function trackAdImpression({ adId, adPlacement, adProduct } = {}) {

@@ -131,31 +131,214 @@ $pad-y: 36px;
   }
 }
 
+// Home banner only; the strip and the card switch on their slot width below.
 @media (max-width: 900px) {
-  .adSlide {
+  .banner {
     grid-template-columns: 1fr;
     justify-content: stretch;
     gap: 16px;
     // Room for the From Splashtop tag above the art.
     padding: 44px 20px 24px;
+
+    .adMedia {
+      order: 0;
+      justify-items: center;
+    }
+
+    .adImage {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+    }
+
+    .adCopy {
+      gap: 20px;
+    }
+
+    .adName {
+      font-size: 26px;
+    }
   }
+}
+
+// ── Detail strip ────────────────────────────────────────────────────────────
+// Same DOM; the image is as tall as --slot-art-h (140px in the strip).
+// The image is laid over the right side, vertically centred, so the strip
+// stays 184px tall: in the grid flow it would add the padding to its height.
+$strip-image-ratio: 1.78; // anydeskAltAnim.svg is 280 x 158
+
+.adSlide.strip {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 16px;
+  padding: 34px 40px 34px;
 
   .adMedia {
-    order: 0;
-    justify-items: center;
-  }
-
-  .adImage {
-    width: 100%;
-    max-width: 520px;
-    height: auto;
+    position: absolute;
+    right: 36px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   .adCopy {
-    gap: 20px;
+    gap: 12px;
+    max-width: none;
+    padding-right: calc(var(--slot-art-h) * #{$strip-image-ratio} + 32px);
+  }
+
+  .adTop {
+    gap: 8px;
   }
 
   .adName {
     font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.16;
+    white-space: normal;
   }
+
+  .adHeadline {
+    max-width: 560px;
+    font-size: 14.5px;
+  }
+
+  .adCta {
+    min-height: 40px;
+    padding: 0 20px;
+    font-size: 14.5px;
+  }
+
+  .adNote {
+    position: absolute;
+    left: 40px;
+    bottom: 11px;
+    font-size: 10.5px;
+  }
+}
+
+@container adSlot (max-width: 880px) {
+  .adSlide.strip {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 16px;
+    padding: 46px 18px 34px;
+
+    .adMedia {
+      position: relative;
+      right: auto;
+      top: auto;
+      order: 0;
+      justify-items: center;
+      transform: none;
+    }
+
+    .adCopy {
+      padding-right: 0;
+    }
+
+    // Same cap as the other strips' art (see base.strip-narrow-art).
+    .adImage {
+      width: auto;
+      max-width: none;
+      height: min(134px, calc((100cqw - 36px) * 0.82 / #{$strip-image-ratio}));
+    }
+
+    .adName {
+      font-size: 22px;
+    }
+
+    .adNote {
+      left: 18px;
+    }
+  }
+}
+
+// ── List card ───────────────────────────────────────────────────────────────
+.card {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: var(--slot-min-h);
+  padding: 38px 16px 14px;
+  color: #1a1a2e;
+  background: linear-gradient(
+    to bottom,
+    var(--ad-start-color, #e6f2fe),
+    var(--ad-end-color, #c9e0fa)
+  );
+
+  &.hasNote {
+    padding-bottom: 26px;
+  }
+}
+
+.cardArt {
+  position: absolute;
+  right: 12px;
+  top: 44px;
+  z-index: 1;
+  width: 38%;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(16, 42, 90, 0.18));
+
+  .adImage {
+    width: 100%;
+    height: auto;
+    filter: none;
+  }
+}
+
+.cardCopy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  box-sizing: border-box;
+  width: 58%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+
+  @container adSlot (min-width: 400px) {
+    width: 56%;
+  }
+}
+
+.cardTitle {
+  margin: 0;
+  color: #1a1a2e;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+
+  @container adSlot (min-width: 400px) {
+    font-size: 18.5px;
+  }
+}
+
+.adCta.cardCta {
+  min-height: 32px;
+  margin-top: auto;
+  padding: 0 15px;
+  font-size: 13px;
+}
+
+.cardNote {
+  position: absolute;
+  left: 16px;
+  bottom: 8px;
+  z-index: 2;
+  margin: 0;
+  color: #4f5b6b;
+  font-size: 9.5px;
+  line-height: 1.3;
 }

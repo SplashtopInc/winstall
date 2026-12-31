@@ -44,9 +44,10 @@ export function Laptop({ className }) {
   );
 }
 
-export function Monitor({ className }) {
+/** compact: fixed px frame for the list card, whose art is not drawn in art() units. */
+export function Monitor({ className, compact = false }) {
   return (
-    <div className={`${styles.monitor} ${className || ""}`}>
+    <div className={`${styles.monitor} ${compact ? styles.compact : ""} ${className || ""}`}>
       <div className={styles.monitorScreen}>
         <MiniDesktop />
       </div>

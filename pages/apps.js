@@ -19,7 +19,9 @@ import {
   listScopeKey,
 } from "../utils/parsePublisherQuery";
 import Error from "../components/Error";
-import DonateCard from "../components/DonateCard";
+import SiteAdSlot from "../components/siteAdSlot";
+import useSiteAd from "../hooks/useSiteAd";
+import { AD_SLOTS } from "../utils/homeBannerAd";
 import SearchEmptyState from "../components/SearchEmptyState";
 import { useAppsTotal } from "../ctx/appsTotalContext";
 import { consumeSearchRecord } from "../utils/searchQueryRecord";
@@ -116,6 +118,9 @@ function Store({ data, error, buildTime }) {
   const robotsDirective =
     router.isReady && isAppsQueryPage(queryFromRouter) ? "noindex, follow" : undefined;
   const hasActiveQuery = listQuery.kind !== "list";
+  // Page level, not in the grid cell: the ad is chosen once per visit and
+  // survives Load more, list re-renders and the cell remounting.
+  const adState = useSiteAd("appsList");
   const currentScope = listScopeKey(listQuery);
   const listReady = loadedScope === currentScope;
   const showLoadMore =
@@ -351,9 +356,13 @@ function Store({ data, error, buildTime }) {
               >
                 <SingleApp app={app} showSelectCheckbox />
 
-                {!hasActiveQuery && index === SHELF_AD_INDEX && (
-                  <DonateCard addMargin="" placement="apps-list" />
-                )}
+                {!hasActiveQuery &&
+                  index === SHELF_AD_INDEX &&
+                  adState.status !== "empty" && (
+                    <li className={styles.adCell}>
+                      <SiteAdSlot slot={AD_SLOTS.appsList} state={adState} />
+                    </li>
+                  )}
               </React.Fragment>
             ))}
           </ul>

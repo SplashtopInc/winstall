@@ -268,23 +268,239 @@ $paper: #fbfaf6;
   }
 }
 
+// Home banner only; the strip and the card switch on their slot width below.
 @media (max-width: 900px) {
-  .root {
+  .banner {
     @include base.narrow-root;
     padding-bottom: 36px;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+      max-width: 420px;
+    }
+
+    .note {
+      left: 20px;
+    }
   }
+}
+
+// ── Detail strip ────────────────────────────────────────────────────────────
+.root.strip {
+  @include base.strip-root;
+  padding-bottom: 34px;
 
   .copy {
-    @include base.narrow-copy;
+    @include base.strip-copy;
   }
 
-  .art {
-    @include base.narrow-art($ratio);
-    max-width: 420px;
+  .title {
+    @include base.strip-title;
+  }
+
+  .line {
+    display: inline;
+  }
+
+  .subtitle {
+    @include base.strip-subtitle;
+  }
+
+  .cta {
+    @include base.strip-cta;
   }
 
   .note {
-    left: 20px;
+    left: 40px;
+    bottom: 11px;
+    font-size: 10.5px;
+  }
+
+  // Stamp words ~1.2x the banner's, so they stay at least 8px tall.
+  .stampSmall {
+    font-size: art(13);
+    letter-spacing: 0.2em;
+  }
+}
+
+@container adSlot (max-width: 880px) {
+  .root.strip {
+    @include base.strip-narrow-root;
+    padding-bottom: 34px;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .title {
+      @include base.strip-narrow-title;
+    }
+
+    .line {
+      display: block;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+      @include base.strip-narrow-art($ratio, 160px, 0.78);
+    }
+
+    .note {
+      left: 18px;
+    }
+  }
+}
+
+// ── List card ───────────────────────────────────────────────────────────────
+.root.card {
+  @include base.card-root;
+  background:
+    radial-gradient(40% 120% at 88% 40%, rgba(51, 151, 250, 0.55), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 22px 100%,
+    linear-gradient(135deg, #051f45 0%, #0a3f80 60%, #0d6dc0 100%);
+
+  &.hasNote {
+    padding-bottom: 26px;
+  }
+
+  .copy {
+    @include base.card-copy;
+  }
+
+  .title {
+    @include base.card-title;
+  }
+
+  .cta {
+    @include base.card-cta;
+  }
+
+  .note {
+    @include base.card-note;
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.cardArt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cardHalf {
+  position: absolute;
+  right: 44px;
+  top: 26px;
+  width: 66px;
+  height: 116px;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+
+.cardPaper {
+  position: relative;
+  box-sizing: border-box;
+  height: 108px;
+  padding: 9px 0 0 9px;
+  border-right: 2px dashed #ffd23f;
+  background: $paper;
+  color: #1b2a44;
+  font: 700 7px / 1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  // Torn zigzag edge.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: -2px;
+    bottom: -6px;
+    height: 6px;
+    background:
+      linear-gradient(135deg, $paper 50%, transparent 50%),
+      linear-gradient(-135deg, $paper 50%, transparent 50%);
+    background-size: 8px 8px;
+  }
+
+  i {
+    display: block;
+    height: 4px;
+    margin-top: 7px;
+    border-radius: 2px;
+    background: #d9dde5;
+  }
+
+  small {
+    display: block;
+    margin-top: 9px;
+    color: #7a8496;
+    font-size: 6.5px;
+    letter-spacing: 0.2em;
+  }
+
+  b {
+    display: block;
+    color: #0d2c57;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+}
+
+.cardHead {
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.cardStamp {
+  position: absolute;
+  right: 8px;
+  top: 86px;
+  display: block;
+  box-sizing: border-box;
+  width: 84px;
+  padding: 6px 0 5px;
+  border: 2px solid currentColor;
+  border-radius: 7px;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  background: $paper;
+  box-shadow:
+    0 0 0 4px $paper,
+    0 8px 18px rgba(0, 0, 0, 0.35);
+  color: #e5484d;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.95;
+  transform: rotate(-14deg);
+  animation: cardStamp 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) 0.45s both;
+
+  .stampSmall {
+    font-size: 7px;
+    letter-spacing: 0.2em;
+  }
+
+  .stampBig {
+    margin: 2px 0 1px;
+    font-size: 24px;
+  }
+}
+
+@keyframes cardStamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.9);
+  }
+  to {
+    opacity: 0.95;
+    transform: rotate(-14deg) scale(1);
   }
 }
 
@@ -302,4 +518,12 @@ $paper: #fbfaf6;
     opacity: 0.95;
     transform: rotate(-14deg) scale(1);
   }
+
+  .cardStamp {
+    animation: none;
+  }
+}
+
+.root {
+  @include base.wait-for-view;
 }

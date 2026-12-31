@@ -28,21 +28,43 @@ function AdArt({ image, imageStatic }) {
   );
 }
 
+/** List card: title and CTA on the left, the ad's own art on the right. */
+function ClassicCard({ ad, Cta, gradient }) {
+  return (
+    <div
+      className={`${styles.card} ${ad.trademarkNote ? styles.hasNote : ""}`}
+      style={gradient}
+    >
+      <FromSplashtopTag tone="light" size="card" />
+      <div className={styles.cardArt} aria-hidden="true">
+        <AdArt image={ad.image} imageStatic={ad.imageStatic} />
+      </div>
+      <div className={styles.cardCopy}>
+        <h2 className={styles.cardTitle}>{ad.title}</h2>
+        <Cta className={`${styles.adCta} ${styles.cardCta}`} />
+      </div>
+      {ad.trademarkNote ? <p className={styles.cardNote}>{ad.trademarkNote}</p> : null}
+    </div>
+  );
+}
+
 /**
  * Classic layout: title, subtitle, CTA and trademark note on the left; art
  * image on the right; gradient from the ad's start/end colors. The corner tag
  * carries "From Splashtop", so there is no eyebrow line.
+ * size: "banner" (home), "strip" (detail, same DOM) or "card" (list cell).
  */
-export default function ClassicAd({ ad, Cta }) {
+export default function ClassicAd({ ad, Cta, size = "banner" }) {
+  const gradient = {
+    "--ad-start-color": ad.startColor,
+    "--ad-end-color": ad.endColor,
+  };
+
+  if (size === "card") return <ClassicCard ad={ad} Cta={Cta} gradient={gradient} />;
+
   return (
-    <div
-      className={styles.adSlide}
-      style={{
-        "--ad-start-color": ad.startColor,
-        "--ad-end-color": ad.endColor,
-      }}
-    >
-      <FromSplashtopTag tone="light" />
+    <div className={`${styles.adSlide} ${styles[size] || ""}`} style={gradient}>
+      <FromSplashtopTag tone="light" size={size} />
       <div className={styles.adMedia} aria-hidden="true">
         <AdArt image={ad.image} imageStatic={ad.imageStatic} />
       </div>

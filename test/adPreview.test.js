@@ -2,7 +2,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const homeBannerAds = require("../data/homeBannerAds.json");
-const shelfAds = require("../data/ads.json");
 
 test("readAdPreviewId reads a trimmed ?ad= value", async () => {
   const { readAdPreviewId } = await import("../utils/adPreview.js");
@@ -35,19 +34,22 @@ test("findHomeBannerPreviewAd ignores unknown ids and unknown layouts", async ()
   assert.equal(findHomeBannerPreviewAd(list, "plain").id, "plain");
 });
 
-test("findPreviewAd finds shelf ads, disabled ones included", async () => {
-  const { findPreviewAd } = await import("../utils/pickAd.js");
-  const ads = [
-    { id: "on", enabled: true },
-    { id: "off", enabled: false },
-  ];
-  assert.equal(findPreviewAd(ads, "off").id, "off");
-  assert.equal(findPreviewAd(ads, "missing"), null);
-  assert.equal(findPreviewAd(ads, ""), null);
-  assert.equal(findPreviewAd(shelfAds, shelfAds[0].id), shelfAds[0]);
+test("every banner ad can be previewed in all three slots", async () => {
+  const { findHomeBannerPreviewAd, buildHomeBannerHref, AD_SLOTS } = await import("../utils/homeBannerAd.js");
+  for (const ad of homeBannerAds) {
+    const found = findHomeBannerPreviewAd(homeBannerAds, ad.id);
+    assert.equal(found, ad);
+    for (const slot of Object.values(AD_SLOTS)) {
+      const content = new URL(buildHomeBannerHref(found, slot)).searchParams.get("utm_content");
+      assert.equal(content, `${slot.utm}-${ad.utmVariant}`);
+    }
+  }
 });
 
-test("banner and shelf ad ids do not overlap, so one ?ad= picks one slot", () => {
-  const shelfIds = new Set(shelfAds.map((ad) => ad.id));
-  for (const ad of homeBannerAds) assert.equal(shelfIds.has(ad.id), false, ad.id);
+test("ids outside the banner list are not previewable", async () => {
+  const { findHomeBannerPreviewAd } = await import("../utils/homeBannerAd.js");
+  // Former shelf ad ids (data/ads.json was removed) fall through to the normal flow.
+  for (const id of ["sba-switch-tv", "srs-instant-support", "ssd-guardian-alert"]) {
+    assert.equal(findHomeBannerPreviewAd(homeBannerAds, id), null);
+  }
 });

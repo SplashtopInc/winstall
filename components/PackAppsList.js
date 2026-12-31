@@ -3,7 +3,6 @@ import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
 import styles from "../styles/packsAppList.module.scss";
 import SingleApp from "./SingleApp";
-import DonateCard from "./DonateCard";
 
 import { FiPlus, FiPlusCircle, FiXCircle } from "react-icons/fi";
 import Search from "./Search";
@@ -66,15 +65,11 @@ function PackAppsList({ notLoggedIn = false, providedApps, reorderEnabled, onLis
     if(!reorderEnabled){
         return (
           <ul className={`${styles.appsList} ${styles.noDragList}`}>
-            {apps.map((app, index) => (
+            {apps.map((app) => (
               <React.Fragment key={app._id}>
                 <div className={styles.appCard}>
                   <SingleApp app={app} pack={true}/>
                 </div>
-
-                {index === 3 && (
-                  <DonateCard addMargin="" placement="pack-list" />
-                )}
               </React.Fragment>
             ))}
           </ul>

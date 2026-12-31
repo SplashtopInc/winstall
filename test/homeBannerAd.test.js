@@ -166,7 +166,7 @@ test("buildHomeBannerHref sets fixed source/medium and the ad's own campaign", a
     buildHomeBannerHref({
       targetUrl: "https://www.splashtop.com/products/remote-access",
       utmCampaign: "camp_x",
-      utmContent: "home-a",
+      utmVariant: "a",
     })
   );
   assert.equal(href.origin + href.pathname, "https://www.splashtop.com/products/remote-access");
@@ -176,6 +176,135 @@ test("buildHomeBannerHref sets fixed source/medium and the ad's own campaign", a
   assert.equal(href.searchParams.get("utm_content"), "home-a");
 });
 
+test("buildHomeBannerHref prefixes utm_content with the slot", async () => {
+  const { buildHomeBannerHref, AD_SLOTS } = await load();
+  const ad = { targetUrl: "https://www.splashtop.com/x", utmCampaign: "c", utmVariant: "3" };
+  const content = (slot) => new URL(buildHomeBannerHref(ad, slot)).searchParams.get("utm_content");
+  assert.equal(content(AD_SLOTS.home), "home-3");
+  assert.equal(content(AD_SLOTS.appsList), "apps-list-3");
+  assert.equal(content(AD_SLOTS.appDetail), "app-detail-3");
+  assert.equal(content(), "home-3");
+  const noVariant = new URL(buildHomeBannerHref({ targetUrl: "https://www.splashtop.com/x" }));
+  assert.equal(noVariant.searchParams.has("utm_content"), false);
+});
+
+test("AD_SLOTS names each slot's API placement, GTM placement and size", async () => {
+  const { AD_SLOTS, adsPathForSlot, HOME_BANNER_ADS_PATH } = await load();
+  assert.deepEqual(
+    Object.values(AD_SLOTS).map(({ api, gtm, size }) => [api, gtm, size]),
+    [
+      ["home", "home-carousel", "banner"],
+      ["apps-list", "apps-list", "card"],
+      ["app-detail", "app-detail", "strip"],
+    ]
+  );
+  for (const [key, slot] of Object.entries(AD_SLOTS)) assert.equal(slot.key, key);
+  assert.equal(adsPathForSlot(AD_SLOTS.appsList), "/ads?placement=apps-list");
+  assert.equal(adsPathForSlot(AD_SLOTS.appDetail), "/ads?placement=app-detail");
+  assert.equal(HOME_BANNER_ADS_PATH, "/ads?placement=home");
+});
+
+test("resolveSlotAd shares A/B assignments across slots", async () => {
+  const { resolveSlotAd, AD_SLOTS } = await load();
+  // First visit: no assignment yet, the list slot draws one and must store it.
+  const first = resolveSlotAd(abFirstList, ["e", "c"], AD_SLOTS.appsList, {
+    storedArms: {},
+    random: () => 0.99,
+  });
+  assert.equal(first.ad.id, "c");
+  assert.deepEqual(first.armToStore, { experiment: "ab1", adId: "c" });
+  assert.match(first.ad.href, /^#$|utm_content=apps-list-/);
+
+  // Any other slot reading that assignment shows the same ad and stores nothing.
+  const storedArms = { ab1: "c" };
+  for (const slot of Object.values(AD_SLOTS)) {
+    const result = resolveSlotAd(abFirstList, ["e", "c"], slot, { storedArms, random: () => 0 });
+    assert.equal(result.ad.id, "c", slot.key);
+    assert.equal(result.armToStore, null, slot.key);
+  }
+});
+
+test("resolveSlotAd builds the slot's link and returns null for an empty list", async () => {
+  const { resolveSlotAd, AD_SLOTS } = await load();
+  const result = resolveSlotAd(homeBannerAds, ["sba_bill_cut"], AD_SLOTS.appDetail, {
+    storedArms: { sba_home_ab_2: "sba_bill_cut" },
+  });
+  assert.equal(result.ad.id, "sba_bill_cut");
+  assert.equal(new URL(result.ad.href).searchParams.get("utm_content"), "app-detail-4");
+  assert.equal(resolveSlotAd([], ["a"], AD_SLOTS.home), null);
+});
+
+const MINUTE = 60 * 1000;
+const T0 = Date.UTC(2026, 11, 29, 8, 0, 0);
+
+test("cached ad ids stay valid for 5 minutes after they were written", async () => {
+  const { readCachedAdIds, serializeCachedAdIds, AD_IDS_CACHE_TTL_MS } = await load();
+  assert.equal(AD_IDS_CACHE_TTL_MS, 5 * MINUTE);
+  const raw = serializeCachedAdIds(["sba_fps_hud", "sba_here_there"], "home", T0);
+  assert.deepEqual(readCachedAdIds(raw, T0), ["sba_fps_hud", "sba_here_there"]);
+  assert.deepEqual(readCachedAdIds(raw, T0 + 4 * MINUTE + 59 * 1000), ["sba_fps_hud", "sba_here_there"]);
+  assert.equal(readCachedAdIds(raw, T0 + 5 * MINUTE), null);
+  assert.equal(readCachedAdIds(raw, T0 + 6 * MINUTE), null);
+});
+
+test("one cached result serves every slot, whichever slot wrote it", async () => {
+  const { readCachedAdIds, serializeCachedAdIds, AD_SLOTS } = await load();
+  for (const writer of Object.values(AD_SLOTS)) {
+    const raw = serializeCachedAdIds(["a"], writer.api, T0);
+    assert.equal(JSON.parse(raw).placement, writer.api);
+    // readCachedAdIds takes no slot: the entry is the same for all of them.
+    assert.deepEqual(readCachedAdIds(raw, T0 + MINUTE), ["a"]);
+  }
+});
+
+test("a newer cached result replaces the older one", async () => {
+  const { readCachedAdIds, serializeCachedAdIds } = await load();
+  // Writes replace the single stored value; the newest write decides.
+  let stored = serializeCachedAdIds(["old"], "home", T0);
+  stored = serializeCachedAdIds(["new"], "apps-list", T0 + 4 * MINUTE);
+  assert.deepEqual(readCachedAdIds(stored, T0 + 8 * MINUTE), ["new"]);
+  assert.equal(readCachedAdIds(stored, T0 + 9 * MINUTE), null);
+});
+
+test("an empty adIds result is cached too", async () => {
+  const { readCachedAdIds, serializeCachedAdIds } = await load();
+  assert.deepEqual(readCachedAdIds(serializeCachedAdIds([], "app-detail", T0), T0 + MINUTE), []);
+});
+
+test("unusable or future cache entries count as no cache", async () => {
+  const { readCachedAdIds, serializeCachedAdIds } = await load();
+  for (const raw of [
+    null,
+    undefined,
+    "",
+    "not json",
+    "[]",
+    "null",
+    "42",
+    JSON.stringify({ adIds: "a", at: T0 }),
+    JSON.stringify({ adIds: ["a"] }),
+    JSON.stringify({ adIds: ["a"], at: "yesterday" }),
+  ]) {
+    assert.equal(readCachedAdIds(raw, T0), null, String(raw));
+  }
+  // Written "in the future": the visitor moved the clock back.
+  assert.equal(readCachedAdIds(serializeCachedAdIds(["a"], "home", T0 + MINUTE), T0), null);
+  assert.deepEqual(
+    readCachedAdIds(JSON.stringify({ adIds: ["a", 3, null], at: T0 }), T0),
+    ["a"]
+  );
+});
+
+test("only successful API results are cacheable", async () => {
+  const { cacheableAdIds } = await load();
+  assert.deepEqual(cacheableAdIds({ response: { adIds: ["a"] }, error: null, status: 200 }), ["a"]);
+  assert.deepEqual(cacheableAdIds({ response: { adIds: [] }, error: null, status: 200 }), []);
+  assert.equal(cacheableAdIds({ response: null, error: "Internal Server Error", status: 500 }), null);
+  assert.equal(cacheableAdIds({ response: { ids: ["a"] } }), null);
+  assert.equal(cacheableAdIds({ response: null, error: null, status: null }), null);
+  assert.equal(cacheableAdIds(undefined), null);
+});
+
 test("buildHomeBannerHref returns # without a usable target", async () => {
   const { buildHomeBannerHref } = await load();
   assert.equal(buildHomeBannerHref({}), "#");
@@ -183,7 +312,7 @@ test("buildHomeBannerHref returns # without a usable target", async () => {
   assert.equal(buildHomeBannerHref(null), "#");
 });
 
-const COMMON_KEYS = ["id", "product", "title", "cta", "targetUrl", "utmCampaign", "utmContent"];
+const COMMON_KEYS = ["id", "product", "title", "cta", "targetUrl", "utmCampaign", "utmVariant"];
 const LAYOUT_KEYS = {
   classic: ["subtitle", "image", "startColor", "endColor"],
   hereThere: [],
@@ -192,7 +321,8 @@ const LAYOUT_KEYS = {
 };
 // Illustration text lives in components/homeAds/creativeContent.js, not in the
 // data; eyebrow lines were dropped (the corner tag says "From Splashtop").
-const MOVED_KEYS = ["titleAccent", "here", "there", "stats", "stamp", "eyebrow", "eyebrowIcon"];
+// utm_content is built per slot from utmVariant, so no ad stores it.
+const MOVED_KEYS = ["titleAccent", "here", "there", "stats", "stamp", "eyebrow", "eyebrowIcon", "utmContent"];
 
 function assertText(ad, key) {
   assert.equal(typeof ad[key], "string", `${ad.id} missing ${key}`);
@@ -221,6 +351,31 @@ test("home banner ad list is non-empty with unique ids and complete entries", as
     for (const key of MOVED_KEYS) {
       assert.equal(ad[key], undefined, `${ad.id} still sets ${key}; no layout reads it from the data`);
     }
+  }
+});
+
+test("each ad has its own utmVariant, so every slot's utm_content is unique", async () => {
+  const { buildHomeBannerHref, AD_SLOTS } = await load();
+  const variants = homeBannerAds.map((ad) => String(ad.utmVariant));
+  assert.equal(new Set(variants).size, variants.length);
+  for (const slot of Object.values(AD_SLOTS)) {
+    const contents = homeBannerAds.map((ad) =>
+      new URL(buildHomeBannerHref(ad, slot)).searchParams.get("utm_content")
+    );
+    assert.deepEqual(contents, variants.map((variant) => `${slot.utm}-${variant}`));
+  }
+  // Existing home reports keep their values.
+  assert.deepEqual(
+    homeBannerAds.map((ad) => new URL(buildHomeBannerHref(ad)).searchParams.get("utm_content")),
+    ["home-1", "home-2", "home-3", "home-4"]
+  );
+});
+
+// The list card shows no subtitle, so the title alone has to fit a 186px cell.
+test("ad titles fit the list card: at most 3 lines and 60 characters", () => {
+  for (const ad of homeBannerAds) {
+    assert.ok(ad.title.split("\n").length <= 3, `${ad.id} title has more than 3 lines`);
+    assert.ok(ad.title.replace(/\n/g, " ").length <= 60, `${ad.id} title is longer than 60 characters`);
   }
 });
 

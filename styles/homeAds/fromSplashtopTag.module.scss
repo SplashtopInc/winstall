@@ -36,3 +36,18 @@
   background: rgba(16, 42, 90, 0.07);
   color: rgba(26, 26, 46, 0.72);
 }
+
+// Detail strip and list card.
+.compact {
+  gap: 6px;
+  padding: 6px 11px 7px 8px;
+  border-top-left-radius: 16px;
+  border-bottom-right-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+
+  img {
+    width: 15px;
+    height: 15px;
+  }
+}

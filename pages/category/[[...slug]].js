@@ -5,11 +5,12 @@ import PageWrapper from "../../components/PageWrapper";
 import MetaTags from "../../components/MetaTags";
 import BreadcrumbJsonLd from "../../components/breadcrumbJsonLd";
 import SingleApp from "../../components/SingleApp";
-import DonateCard from "../../components/DonateCard";
+import SiteAdSlot from "../../components/siteAdSlot";
 import Error from "../../components/Error";
 import CategoryTabs from "../../components/categoryTabs";
 import ShelfListSkeleton from "../../components/shelfListSkeleton";
-import useRandomAd from "../../hooks/useRandomAd";
+import useSiteAd from "../../hooks/useSiteAd";
+import { AD_SLOTS } from "../../utils/homeBannerAd";
 import { fetchCategoryApps } from "../../utils/fetchCategoryApps";
 import { getDocumentShellStaticProps } from "../../utils/documentShellStaticProps";
 import { CATEGORY_LABELS, CATEGORY_SLUGS } from "../../utils/categoryMeta";
@@ -59,7 +60,9 @@ function CategoryPage({ categorySlug = DEFAULT_CATEGORY }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const shelfAd = useRandomAd("apps-list");
+  // Page level, not in the grid cell: switching categories or Load more keeps
+  // the ad chosen for this visit and never asks the API again.
+  const adState = useSiteAd("appsList");
 
   const syncCategoryToUrl = useCallback(
     (slug) => {
@@ -221,9 +224,9 @@ function CategoryPage({ categorySlug = DEFAULT_CATEGORY }) {
                 return (
                   <Fragment key={appKey}>
                     <SingleApp app={app} showSelectCheckbox />
-                    {shelfAd && index === SHELF_AD_INDEX && (
+                    {adState.status !== "empty" && index === SHELF_AD_INDEX && (
                       <li className={styles.adCell}>
-                        <DonateCard addMargin="" placement="apps-list" />
+                        <SiteAdSlot slot={AD_SLOTS.appsList} state={adState} />
                       </li>
                     )}
                   </Fragment>

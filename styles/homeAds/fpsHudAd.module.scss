@@ -149,17 +149,164 @@ $share: 52%;
   }
 }
 
+// Home banner only; the strip and the card switch on their slot width below.
 @media (max-width: 900px) {
-  .root {
+  .banner {
     @include base.narrow-root;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+    }
   }
+}
+
+// ── Detail strip ────────────────────────────────────────────────────────────
+.root.strip {
+  @include base.strip-root;
 
   .copy {
-    @include base.narrow-copy;
+    @include base.strip-copy;
   }
 
-  .art {
-    @include base.narrow-art($ratio);
+  .title {
+    @include base.strip-title;
+  }
+
+  .subtitle {
+    @include base.strip-subtitle;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .cta {
+    @include base.strip-cta;
+  }
+
+  // HUD and stats ~1.3x the banner's, so they stay at least 8px tall.
+  .hud {
+    padding: art(7) art(10);
+    border-radius: art(7);
+    font-size: art(16);
+    line-height: 1.4;
+  }
+
+  .stats {
+    top: art(48);
+
+    li {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: art(15);
+    }
+
+    strong {
+      font-size: art(30);
+    }
+  }
+}
+
+@container adSlot (max-width: 880px) {
+  .root.strip {
+    @include base.strip-narrow-root;
+
+    .copy {
+      @include base.narrow-copy;
+    }
+
+    .title {
+      @include base.strip-narrow-title;
+    }
+
+    .art {
+      @include base.narrow-art($ratio);
+      @include base.strip-narrow-art($ratio, 150px, 1);
+    }
+  }
+}
+
+// ── List card ───────────────────────────────────────────────────────────────
+.root.card {
+  @include base.card-root;
+  background:
+    radial-gradient(45% 120% at 82% 50%, rgba(13, 109, 192, 0.5), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+    #05070b;
+
+  .copy {
+    @include base.card-copy;
+  }
+
+  .title {
+    @include base.card-title;
+  }
+
+  .cta {
+    @include base.card-cta;
+  }
+}
+
+.cardArt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cardBigNumber {
+  position: absolute;
+  right: -10px;
+  top: -6px;
+  color: transparent;
+  font-size: 150px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  -webkit-text-stroke: 1.5px rgba(51, 151, 250, 0.45);
+  user-select: none;
+}
+
+.cardScreen {
+  position: absolute;
+  right: 12px;
+  top: 54px;
+  width: 38%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 14px 34px -6px rgba(51, 151, 250, 0.55);
+}
+
+.cardHud {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  z-index: 1;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #7dff9b;
+  font: 700 9.5px / 1.3 ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.cardCursor {
+  width: 7%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.cardStats {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font: 700 10.5px / 1.3 ui-monospace, "Cascadia Code", Consolas, monospace;
+  letter-spacing: 0.02em;
+
+  b {
+    color: #fff;
   }
 }
 
@@ -168,4 +315,8 @@ $share: 52%;
   .cursor {
     animation: none;
   }
+}
+
+.root {
+  @include base.wait-for-view;
 }

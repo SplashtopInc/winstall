@@ -10,12 +10,14 @@ import styles from "../styles/appDetail.module.scss";
 import SelectedContext from "../ctx/SelectedContext";
 import AppIcon from "./AppIcon";
 import VersionSelect from "./versionSelect";
-import DonateCard from "./DonateCard";
+import SiteAdSlot from "./siteAdSlot";
 import Toast from "./Toast";
 import { buildSiteUrl, compareVersion, timeAgo } from "../utils/helpers";
 import { buildPackBadgeMarkdown } from "../utils/packBadgeMarkdown";
 import LikeButton from "./LikeButton";
 import useResourceEngagement from "../hooks/useResourceEngagement";
+import useSiteAd from "../hooks/useSiteAd";
+import { AD_SLOTS } from "../utils/homeBannerAd";
 import { formatCount } from "../utils/engagementStats";
 import { isStatsDisplayEnabled } from "../utils/statsDisplay";
 import { trackAppStats } from "../utils/trackAppStats";
@@ -37,6 +39,8 @@ import { buildDetailCommand } from "../utils/wingetCommand";
 
 export default function AppDetailView({ app }) {
   const { selectedApps, setSelectedApps } = useContext(SelectedContext);
+  // Each app visit (also app to app inside the site) chooses the ad again.
+  const adState = useSiteAd("appDetail", app._id);
 
   const versions = useMemo(() => {
     if (!app.versions?.length) return [];
@@ -752,7 +756,7 @@ export default function AppDetailView({ app }) {
       </section>
 
       <div className={styles.donateWrap}>
-        <DonateCard addMargin="" placement="app-detail" />
+        <SiteAdSlot slot={AD_SLOTS.appDetail} state={adState} />
       </div>
 
       <Toast message={toast} onDismiss={() => setToast("")} duration={2000} />
