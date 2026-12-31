@@ -73,15 +73,3 @@ Service Worker MUST 对任何带 `Authorization` 请求头的 GET 请求只走�
 #### Scenario: 历史缓存名有测试
 - **WHEN** 运行项目的 `npm test`
 - **THEN** 测试 MUST 断言待清理的缓存名列表包含 `cross-origin` 与 `apis`，且不包含预缓存所用缓存名
-
-### Requirement: Service Worker 文档与实际缓存策略一致
-
-`docs/SERVICE_WORKER_GUIDE.md` MUST 描述本能力规定的行为：带 `Authorization` 的请求不缓存、升级时清理历史缓存，并 MUST NOT 保留与实际策略相矛盾的描述。
-
-#### Scenario: 文档说明凭证请求不缓存
-- **WHEN** 开发者阅读 `docs/SERVICE_WORKER_GUIDE.md` 的缓存策略部分
-- **THEN** 文档 MUST 说明带 `Authorization` 的请求只走网络，并说明历史缓存会在 Service Worker 激活时清理
-
-#### Scenario: 文档不再有矛盾表述
-- **WHEN** 开发者查看文档中的策略对照表
-- **THEN** 表中 MUST NOT 把"API"整体笼统标为 NetworkOnly，而 MUST 区分带凭证请求与公共请求

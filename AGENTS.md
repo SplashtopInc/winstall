@@ -7,6 +7,24 @@
 - 包管理器: npm
 - 测试框架: Node.js 原生测试框架
 
+## 项目结构
+
+- components/       - React UI 组件
+- ctx/              - React 上下文模块
+- data/             - 静态配置数据
+- docs/             - 面向开发者和维护人员的说明，指南和手册
+- hooks/            - React 钩子模块
+- lib/              - 公共库文件
+- openspec/         - 面向AI的SDD规范
+- pages/            - React 页面模版
+- public/           - 静态页面资源
+- service/          - 服务模块
+- styles/           - 静态 CSS 式样文件
+- sw/               - Service Worker 缓存策略文件
+- test/             - 单元测试
+- third-party/      - 第三方工程源码，仅作参考，不参与工程依赖和业务逻辑
+- utils/            - 公共库文件
+
 ## 项目规范
 
 所有开发工作必须遵循以下规范文档，如果无法读取规范文档，请明确告知用户，不要自行假设规范内容:
